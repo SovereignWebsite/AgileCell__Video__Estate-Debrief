@@ -26,11 +26,11 @@ const starts = []; let total = 0; for (const s of P.scenes) { starts.push(total)
 const from = +opt('--from', 0), to = Math.min(total, +opt('--to', total)), n = Math.round((to - from) * fps);
 
 const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-const p = await b.newPage({ viewport: { width: Math.max(1300, W + 40), height: Math.max(900, H + 300) } });
+const p = await b.newPage({ viewport: { width: W, height: H } });
 p.on('pageerror', (e) => console.error('pageerror:', e.message));
 await p.goto(`http://localhost:${port}/video/${version}/`);
 await p.waitForFunction(() => document.querySelector('[data-player]')?.dataset.ready === '1', null, { timeout: 60000 });
-await p.evaluate(({ W, H }) => { const a = document.querySelector('[data-player]').__player; a.size(W, H); const cv = document.querySelector('.stage canvas'); cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.style.maxHeight = 'none'; cv.style.maxWidth = 'none'; }, { W, H });
+await p.evaluate(({ W, H }) => { const a = document.querySelector('[data-player]').__player; a.size(W, H); const cv = document.querySelector('.stage canvas'); Object.assign(cv.style, { position: 'fixed', left: '0', top: '0', width: W + 'px', height: H + 'px', maxWidth: 'none', maxHeight: 'none', zIndex: '99999', margin: '0' }); }, { W, H });
 const canvas = await p.$('.stage canvas');
 
 // audio: one input per scene clip, delayed to the scene's start, mixed
@@ -38,13 +38,13 @@ const clips = withAudio ? P.scenes.map((s, i) => (s.audio ? { file: join(site, '
 const ff = ['-y', '-f', 'image2pipe', '-framerate', String(fps), '-i', '-'];
 clips.forEach((c) => ff.push('-i', c.file));
 if (clips.length) ff.push('-filter_complex', clips.map((c, i) => `[${i + 1}:a]adelay=${Math.round(c.at * 1000)}|${Math.round(c.at * 1000)}[a${i}]`).join(';') + ';' + clips.map((_, i) => `[a${i}]`).join('') + `amix=inputs=${clips.length}:normalize=0[aout]`, '-map', '0:v', '-map', '[aout]', '-c:a', 'aac', '-b:a', '160k');
-ff.push('-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', '-preset', 'medium', '-movflags', '+faststart', '-t', String(to - from), out);
+ff.push('-vf', `scale=${W}:${H}`, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', '-preset', 'medium', '-movflags', '+faststart', '-t', String(to - from), out);
 const enc = spawn('ffmpeg', ff, { stdio: ['pipe', 'ignore', 'inherit'] });
 const t0 = Date.now();
 for (let k = 0; k < n; k++) {
   const t = from + k / fps;
   await p.evaluate(async (t) => { const a = document.querySelector('[data-player]').__player; await a.go(t); }, t);
-  const buf = await canvas.screenshot({ type: 'jpeg', quality: 92 });
+  const buf = await p.screenshot({ type: 'jpeg', quality: 92, clip: { x: 0, y: 0, width: W, height: H } });
   if (!enc.stdin.write(buf)) await new Promise((r) => enc.stdin.once('drain', r));
   if (k % (fps * 10) === 0) console.log(`${(t).toFixed(0)} s of ${to.toFixed(0)} (${Math.round((Date.now() - t0) / 1000)} s elapsed)`);
 }
