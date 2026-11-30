@@ -99,7 +99,7 @@ const fullDays = days.filter((d) => d.date < readDay), partDay = days.find((d) =
 const unknownAgents = (D.agents?.by_account || []).filter((a) => a.account === 'unknown').reduce((s2, a) => s2 + (a.count || 0), 0);
 const noWake = accounts.filter((a) => !(n(a.schedules) > 0)).map((a) => a.label || a.id);
 const scenes = [
-  S('ed-cover', 8, 'What waits on you', `Read from public GitHub at ${readHM} UTC: the asks first, then the estate behind them.`, allSrc),
+  S('ed-cover', 8, 'What waits on you', (() => { const by = byStatus(waiting, 'from').filter(([k]) => k !== 'unknown'); return `Read from public GitHub at ${readHM} UTC` + (by.length ? `, from ${list(by.map(([k, v]) => `${k === 'maestro note' ? "the maestros' notes" : 'the ' + k} (${fmt(v)})`))}` : '') + '. The asks first, then the estate behind them.'; })(), allSrc),
   S('ed-waiting', 16, 'What waits on you', waiting.length ? `First: ${waiting[0].what.replace(/\.$/, '')}. Each one has its link on the debrief page.` : 'Nothing waits on you today.', [...new Set(waiting.flatMap((w) => w.src || []))]),
   S('ed-accounts', 9, 'The accounts', (() => { const k = accounts.filter((a) => n(a.agents) > 0).length; return `${plural(accounts.length, 'account')}; ${fmt(k)} ${k === 1 ? 'has' : 'have'} agents listed.`; })() + (topAcc ? ` Of the agents the maestros list, ${topAcc.label || topAcc.id} has the most: ${fmt(topAcc.agents)}.` : ''), [...new Set(accounts.flatMap((a) => a.src || []))]),
   S('ed-cells', 9, 'The cells', `${plural(cells.length, 'cell')}, none archived: ${list(byStatus(cells, cells.some((c) => c.phase) ? 'phase' : 'status').map(([s, k]) => `${fmt(k)} ${s}`))}.`, [...new Set(cells.flatMap((c) => c.src || []))]),
@@ -216,7 +216,7 @@ const dbody = `<div class="mark">Estate debrief · the written debrief</div>
 <li><b>${fmt(D.sessions?.total)}</b><span>sessions described</span></li><li><b>${fmt(D.schedules?.total)}</b><span>schedules</span></li><li><b>${fmt(D.repositories?.total)}</b><span>repositories</span></li>
 </ul>
 <h2 id="needs">What needs Dinis today</h2>
-${waiting.length ? `<ol class="wait">\n${waiting.map((w) => `<li>${link(w.link, w.what)}<span class="who">Asked by ${esc(w.who || 'n/a')}${w.since ? `, since ${esc(w.since)}` : ''}</span></li>`).join('\n')}\n</ol>` : '<p>Nothing waits on you today.</p>'}
+${waiting.length ? `<ol class="wait">\n${waiting.map((w) => `<li>${link(w.link, w.what)}<span class="who">${w.from ? `From the ${esc(w.from)}` : 'Asked'}${w.who ? `, by ${esc(w.who)}` : ''}${w.since ? `, since ${esc(w.since)}` : ''}</span></li>`).join('\n')}\n</ol>` : '<p>Nothing waits on you today.</p>'}
 ${srcLine([...new Set(waiting.flatMap((w) => w.src || []))])}
 <h2 id="accounts">Each account and what it runs</h2>
 <div class="tbl"><table><thead><tr><th scope="col">Account</th><th scope="col">What it runs</th><th scope="col" class="num">Agents</th><th scope="col" class="num">Cells</th><th scope="col" class="num">Sessions</th><th scope="col" class="num">Schedules</th></tr></thead><tbody>

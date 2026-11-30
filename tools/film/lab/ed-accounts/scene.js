@@ -5,7 +5,8 @@ import { C, component, head, text, wrap, measure, ease, win, fmt, arr, num, FLOO
 
 const FIG = ['agents', 'cells', 'sessions', 'schedules'];
 const val = (a, k) => { const m = num(a[k]); if (k === 'schedules' && !m) return 'not written'; return m == null ? 'n/a' : fmt(m); };
-const name = (a) => String(a.label ?? a.id ?? 'n/a');
+// label then id (the other scenes use the ids), once when they are the same
+const name = (a) => { const l = a.label ?? a.id ?? 'n/a', id = a.id; return id && id !== l ? `${l} · ${id}` : String(l); };
 
 const S = component({
   id: 'ed-accounts', title: 'The accounts that make up the estate', seconds: 9,
@@ -26,7 +27,7 @@ const S = component({
   const alsoFor = (over) => {
     const p = [];
     if (over.length) p.push(`+${fmt(over.length)} more with agents: ${over.map(name).join(', ')}.`);
-    if (none.length) p.push(`Also: ${none.map(name).join(', ')} (no agents listed).`);
+    if (none.length) p.push(`No agents listed: ${none.map(name).join(', ')}.`);
     return p.length ? wrap(c, p.join(' '), fs, U, F.w, { weight: 500 }) : [];
   };
   let shown = withAgents, also = alsoFor([]);
