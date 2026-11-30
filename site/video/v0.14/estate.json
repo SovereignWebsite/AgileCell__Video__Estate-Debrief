@@ -2192,7 +2192,7 @@
  "curated_by": {
   "agent": "cl-1.productions.estate-debrief",
   "what": [
-   "sources: 39 links to source files removed (some carry session URLs or trigger ids); repository and path kept as text",
+   "sources: 39 links to source files removed; repository and path kept as text",
    "agents.by_team: 34 teams folded into 8 families (cl-1.critic, 30 Nov)",
    "activity.top_agents (agent ids with commit counts) removed (cl-1.critic, 30 Nov)"
   ]

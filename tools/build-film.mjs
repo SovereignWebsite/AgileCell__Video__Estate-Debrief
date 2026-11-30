@@ -48,7 +48,7 @@ const curated = [];
   const s1 = JSON.stringify(D); const s2 = s1.replace(/OpenRouter voice/g, 'AI voice').replace(/\bOpenRouter\b/g, 'a model service');
   if (s2 !== s1) { Object.assign(D, JSON.parse(s2)); curated.push('a model service named in prose replaced by a plain description'); }
   // no links to source files: drop each source's url (repository, path and commit stay, as text)
-  { let n = 0; for (const x of D.sources || []) if ('url' in x) { delete x.url; n++; } if (n) curated.push(`sources: ${n} links to source files removed (some carry session URLs or trigger ids); repository and path kept as text`); }
+  { let n = 0; for (const x of D.sources || []) if ('url' in x) { delete x.url; n++; } if (n) curated.push(`sources: ${n} links to source files removed; repository and path kept as text`); }
   // the never-list: no per-agent map of reach. Account roles keep families only (cl-1.critic, 30 Nov): no agent ids, services or vault contents
   curated.push(...scrubData(D));
   // a security posture said in public (cl-1.critic's judgement item, b.security to rule): until then, the softer wording
