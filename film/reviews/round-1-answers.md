@@ -83,3 +83,9 @@ Verdict: "it reads clearly and it is the studio's... Ready for Dinis after two c
 - 3. Missing content: ask 1 now summarises the policies file (29 draft policies under 14 core rules; no enforcement modes listed); ask 8's why-you added; Higgsfield now carries cl-1.creative-director's written recommendation. Asked of owners in other accounts: not done (no session here can reach them); no recommendation is invented, so seven asks still say "No recommendation written". Done in part.
 - 4. Link: the card gives the site and "full link on the debrief page (ask N)". Done.
 - 5. Where the asks end: the tour's first caption says "The asks end here; the rest is the estate behind them." Done.
+
+# v0.10 and v0.11 (30 Nov afternoon), from Dinis's note on v0.9 ("very visual")
+- Creative director, last note on v0.10: (a) run 4 s, (b) schedules folded into the map, (c) films 6 s, (1) one short line per branch, (2) no amber question marks: all done in v0.11. Length about 2:20 accepted with the voice: v0.11 is 2:22.
+- Art director, v0.10 frames: (1) real fork, (2) object as hero, (3) short outcomes and "(our reading)" pill, (4) outcome pictures, (5) no overlapping nodes, (6) voice pill: done in v0.11; ask 1's portrait object stays small (deferred, its three cards need the room).
+- Audience panel, v0.10: map labelled early with its legend, ask 3's and ask 6's recommendations on the card, the run announced as short, the cover caption not repeating the headline, every day on the pulse: done in v0.11. Fast-run asks at 6 s: declined (creative director's 4 s).
+- Art director, v0.11 frames (no rule open): (1) films' real cover frames, (2) the hero changing state with the outcome, (3) the cover's C label under the hex cluster, (4) two portrait captions breaking mid-sentence: deferred to a v0.12 if Dinis wants more; (1) needs each frame checked for private material first; (4) needs re-voicing.
