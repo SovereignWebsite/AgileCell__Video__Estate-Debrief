@@ -1735,20 +1735,20 @@
     },
     {
      "choice": "Ask cl-2.abp to define enforcement modes first",
-     "then": "Our reading: nothing is enforced until modes exist. The maestro's note asks 'in which mode', but no file defines any.",
-     "short": "Nothing enforced until modes exist",
+     "then": "Our reading: no more is enforced until modes exist. The maestro's note asks 'in which mode', but no file defines any.",
+     "short": "No more enforced until modes exist",
      "reading": true
     },
     {
      "choice": "Leave them as drafts",
-     "then": "None is enforced; they stay drafts.",
-     "short": "None enforced; they stay drafts",
+     "then": "No more is enforced; they stay drafts.",
+     "short": "No more enforced; they stay drafts",
      "reading": false
     }
    ],
    "recommendation": null,
    "blocks": {
-    "what": "Account B's agent policies stay drafts.",
+    "what": "Account B's agent policy is on, in log-only mode, in its first repository, and not yet in the others.",
     "who": [
      "cl-2.abp"
     ],
@@ -2194,7 +2194,7 @@
   "what": [
    "sources: 39 links to source files removed; repository and path kept as text",
    "agents.by_team: 8 teams folded into 8 families",
-   "abp-policies: the enforcement line softened (posture)"
+   "abp-policies: the enforcement line as b.security states it, in the words its sources support"
   ]
  }
 }
