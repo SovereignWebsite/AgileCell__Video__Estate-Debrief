@@ -47,7 +47,8 @@ const curated = [];
   if (s2 !== s1) { Object.assign(D, JSON.parse(s2)); curated.push('a model service named in prose replaced by a plain description'); }
   // the studio writes "review" for most versions; on its own a viewer reads it as "waiting for me" (audience panel, round 3)
   for (const c of D.cells || []) for (const f of c.films || []) if (/^review$/i.test(f.status || '')) f.status = 'in studio review';
-  if (D.waiting_order) D.waiting_order = String(D.waiting_order).split(' (')[0].split(';')[0];
+  // the count mixes agents, films, questions and repositories: an order, not a priority (story editor, round 3)
+  if (D.waiting_order) D.waiting_order = /unblock/i.test(D.waiting_order) ? 'ordered by things each answer unblocks, not by priority' : String(D.waiting_order).split(' (')[0].split(';')[0];
   // agent names lists are not shown: counts and families only
   for (const t of D.agents?.by_team || []) delete t.names;
   D.curated_by = { agent: 'cl-1.productions.estate-debrief', what: curated };
@@ -110,7 +111,7 @@ const offN = rhythms.filter((r) => /off|not set/i.test(r.rhythm)).reduce((a, r) 
 // in order to make an informed decisions"): what signing does, said once, then one card per ask (ed-asks, CARD seconds each)
 const CARD = 14, signN = waiting.filter((w) => /sign/i.test(`${w.kind || ''} ${w.what || ''}`)).length;
 const askSay = (w, i) => { const r = w.recommendation && w.recommendation.choice ? w.recommendation : null, bl = w.blocks && w.blocks.what;
-  return `Ask ${i + 1}: ${(w.title || w.what || '').replace(/\.$/, '')}. ` + (r ? `${r.by || 'The team'} recommends: ${String(r.choice).replace(/\.$/, '')}.` : bl ? `Held until you answer: ${String(bl).replace(/\.$/, '').replace(/^([A-Z])(?=[a-z])/, (m) => m.toLowerCase())}.` : '') + (w.time_to_act ? ` It takes ${String(w.time_to_act).replace(/\s*\(.*\)$/, '')}.` : ''); };
+  return `Ask ${i + 1}: ${(w.title || w.what || '').replace(/\.$/, '')}. ` + (r ? `${r.by || 'The team'} recommends: ${String(r.choice).replace(/\.$/, '')}${r.why ? `, because ${String(r.why).replace(/^because\s+/i, '').replace(/^([A-Z])(?=[a-z])/, (m) => m.toLowerCase()).replace(/\.+$/, '')}` : ''}.` : bl ? `Held until you answer: ${String(bl).replace(/\.$/, '').replace(/^([A-Z])(?=[a-z])/, (m) => m.toLowerCase())}.` : '') + (w.time_to_act ? ` It takes ${String(w.time_to_act).replace(/\s*\(.*\)$/, '')}.` : ''); };
 const askScenes = [
   ...(signN ? [{ ...S('ed-sign', 8, 'What signing does', `Signing is your yes to one exact version. Only then may it say "Approved by Dinis Cruz", and only then may it be posted.`, []), sources: [{ title: 'Creative direction v0.2, sections 3 and 6', url: 'https://github.com/SovereignWebsite/Site__Agent__Creative-Director/blob/dev/site/factory/dinis-cruz/cl-1/creative-direction.md' }] }] : []),
   ...waiting.map((w, i) => ({ ...S('ed-asks', CARD, `Ask ${i + 1}`, askSay(w, i), w.src || []), id: `ed-asks-${i + 1}`, span: [i * CARD + 0.01, (i + 1) * CARD - 0.01] })),
