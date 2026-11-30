@@ -67,7 +67,7 @@ const sum = (a, k) => (a || []).reduce((s, x) => s + (n(x[k]) || 0), 0);
 const plural = (v, one, many) => `${fmt(v)} ${+v === 1 ? one : many || one + 's'}`;
 const list = (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
 const src = Object.fromEntries((D.sources || []).map((s) => [s.id, s]));
-const srcUrl = (s) => s.url || (s.repo ? `https://github.com/${s.repo}/blob/${s.ref || 'dev'}/${s.path || ''}` : '');
+const srcUrl = (s) => (s.url && !/[*]/.test(s.url) ? s.url : s.repo && /[*]/.test(s.url || s.path || '') ? `https://github.com/${s.repo}` : null) || (s.repo ? `https://github.com/${s.repo}/blob/${s.ref || 'dev'}/${s.path || ''}` : '');
 const sourcesOf = (ids) => (ids || []).map((id) => src[id]).filter(Boolean).map((s) => ({ title: `${s.repo || ''} ${s.path || ''}`.trim(), url: srcUrl(s) }));
 const day = (d) => { const x = new Date(d + 'T12:00:00Z'); return isNaN(x) ? d : x.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }); };
 
