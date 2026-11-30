@@ -6,7 +6,7 @@
   {
    "n": 1,
    "id": "ed2-cover",
-   "say": "10 asks wait on you today, read from public GitHub at 04:51. Here they are, then the estate behind them."
+   "say": "10 asks wait on you today, read from public GitHub at four fifty-one this morning. Here they are, then the estate behind them."
   },
   {
    "n": 2,
@@ -21,7 +21,7 @@
   {
    "n": 4,
    "id": "ed2-asks-1",
-   "say": "Ask 1: Account B's draft behaviour policies. C L 2 abp drafted Agent Behaviour Policies for account B. 3 choices. No recommendation is written. Held until you answer: no policy for account B's agents is enforced."
+   "say": "Ask 1: Account B's draft behaviour policies. C L 2 A B P drafted Agent Behaviour Policies for account B. 3 choices. No recommendation is written. Held until you answer: no policy for account B's agents is enforced."
   },
   {
    "n": 5,
@@ -31,12 +31,12 @@
   {
    "n": 6,
    "id": "ed2-asks-3",
-   "say": "Ask 3: ABP film treatment version 0.3: five open questions. A film for RiskMandate on Agent Behaviour Policies, from one agent to hundreds. 2 choices. C L 3 productions abp recommends: Keep both agent numbers, with their scopes. Held until you answer: the ABP film build."
+   "say": "Ask 3: ABP film treatment version 0.3: five open questions. A film for RiskMandate on Agent Behaviour Policies, from one agent to hundreds. 2 choices. C L 3 productions A B P recommends: Keep both agent numbers, with their scopes. Held until you answer: the ABP film build."
   },
   {
    "n": 7,
    "id": "ed2-asksrun-4",
-   "say": "Ask 4: AgileCells I a C: set its variable and secret, merge its pull request."
+   "say": "Ask number 4: AgileCells I a C: set its variable and secret, merge its pull request."
   },
   {
    "n": 8,
@@ -46,7 +46,7 @@
   {
    "n": 9,
    "id": "ed2-asksrun-6",
-   "say": "Ask 6: Higgsfield showreel version 0.4. It takes a 2:16 watch."
+   "say": "Ask 6: Higgsfield showreel version 0.4. It takes two minutes sixteen to watch."
   },
   {
    "n": 10,
@@ -61,12 +61,12 @@
   {
    "n": 12,
    "id": "ed2-asksrun-9",
-   "say": "Ask 9: How we publish version 0.4. It takes a 1:31 watch."
+   "say": "Ask 9: How we publish version 0.4. It takes one minute thirty-one to watch."
   },
   {
    "n": 13,
    "id": "ed2-asksrun-10",
-   "say": "Ask 10: Let C L 2 instagram make its key."
+   "say": "Ask 10: Let the agent C L 2 instagram make its key."
   },
   {
    "n": 14,
@@ -81,7 +81,7 @@
   {
    "n": 16,
    "id": "ed2-pulse",
-   "say": "4,818 commits since Monday 23 November; the busiest day was Sunday."
+   "say": "Four thousand, eight hundred and eighteen commits since Monday 23 November; the busiest day was Sunday."
   },
   {
    "n": 17,
