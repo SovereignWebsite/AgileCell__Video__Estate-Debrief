@@ -87,7 +87,10 @@ const days = D.activity?.days || [], busiest = [...days].sort((a, b) => (b.commi
 const topAcc = [...accounts].sort((a, b) => (b.agents || 0) - (a.agents || 0))[0];
 
 // ---- the film: one scene per beat, narration made from the data, sources from the data
-const S = (id, seconds, title, narration, ids) => ({ id, kind: 'component', component: id, seconds, title, narration, sources: sourcesOf(ids) });
+// The player splits captions into sentences at every full stop, so a dot inside a name ("b.abp", "v0.3") would cut a
+// sentence in two (the audience panel saw "abp's draft policies" with its "b." lost). Inside words it becomes U+2024.
+const keepDots = (t) => String(t).replace(/(\w)\.(?=\w)/g, '$1\u2024');
+const S = (id, seconds, title, narration, ids) => ({ id, kind: 'component', component: id, seconds, title, narration: keepDots(narration), sources: sourcesOf(ids) });
 const allSrc = Object.keys(src);
 // v0.2 order and wording: the payoff second (creative director, note 2), a shorter tour (note 3), and the story
 // editor's round 1 claims notes (phase not "open", say-so for "active", "not written" for wakes, part-days, the read time).
@@ -96,9 +99,9 @@ const fullDays = days.filter((d) => d.date < readDay), partDay = days.find((d) =
 const unknownAgents = (D.agents?.by_account || []).filter((a) => a.account === 'unknown').reduce((s2, a) => s2 + (a.count || 0), 0);
 const noWake = accounts.filter((a) => !(n(a.schedules) > 0)).map((a) => a.label || a.id);
 const scenes = [
-  S('ed-cover', 8, 'What waits on you', `The maestros' notes list ${plural(waiting.length, 'thing')} for you, read at ${readHM} UTC. Behind them: ${plural(accounts.length, 'account')}, ${plural(cells.length, 'cell')}, ${plural(D.agents?.total, 'agent')} and ${plural(D.repositories?.total, 'repository', 'repositories')}.`, allSrc),
+  S('ed-cover', 8, 'What waits on you', `Read from public GitHub at ${readHM} UTC: the asks first, then the estate behind them.`, allSrc),
   S('ed-waiting', 16, 'What waits on you', waiting.length ? `First: ${waiting[0].what.replace(/\.$/, '')}. Each one has its link on the debrief page.` : 'Nothing waits on you today.', [...new Set(waiting.flatMap((w) => w.src || []))]),
-  S('ed-accounts', 9, 'The accounts', `${plural(accounts.length, 'account')} share the work.` + (topAcc ? ` Of the agents the maestros list, ${topAcc.label || topAcc.id} has the most: ${fmt(topAcc.agents)}.` : ''), [...new Set(accounts.flatMap((a) => a.src || []))]),
+  S('ed-accounts', 9, 'The accounts', (() => { const k = accounts.filter((a) => n(a.agents) > 0).length; return `${plural(accounts.length, 'account')}; ${fmt(k)} ${k === 1 ? 'has' : 'have'} agents listed.`; })() + (topAcc ? ` Of the agents the maestros list, ${topAcc.label || topAcc.id} has the most: ${fmt(topAcc.agents)}.` : ''), [...new Set(accounts.flatMap((a) => a.src || []))]),
   S('ed-cells', 9, 'The cells', `${plural(cells.length, 'cell')}, none archived: ${list(byStatus(cells, cells.some((c) => c.phase) ? 'phase' : 'status').map(([s, k]) => `${fmt(k)} ${s}`))}.`, [...new Set(cells.flatMap((c) => c.src || []))]),
   S('ed-films', 9, 'The films', films.length ? `The cells list ${plural(films.length, 'film')} in ${plural(filmVersions, 'version')}.` : 'No cell lists a film version yet.', [...new Set(cells.flatMap((c) => c.src || []))]),
   S('ed-agents', 9, 'The agents', `${plural(D.agents?.total, 'agent')} in ${families ? plural(families.length, 'family', 'families') : plural(teamsRaw.length, 'team')}` + (teams[0] ? `; the largest is ${teams[0].team.toLowerCase()}, with ${fmt(teams[0].count)}.` : '.') + (unknownAgents ? ` ${fmt(unknownAgents)} ${unknownAgents === 1 ? 'is' : 'are'} not tied to an account.` : ''), D.agents?.src),
