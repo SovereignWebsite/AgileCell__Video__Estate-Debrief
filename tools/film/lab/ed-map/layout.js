@@ -281,7 +281,7 @@ export function drawMap(c, F, L, t, o = {}) {
     if (lines > 0) { c.strokeStyle = rgba(C.amber, 0.55 * k * aa * lines); c.lineWidth = Math.max(1, 0.18 * U * S);
       q.who.forEach((p) => { c.beginPath(); c.moveTo(q.nx, q.ny); c.lineTo(p.x, p.y); c.stroke(); c.fillStyle = rgba(C.ink, 0.9 * k * aa * lines); c.beginPath(); c.arc(p.x, p.y, Math.max(1.5, 0.45 * U * S), 0, 6.283); c.fill(); }); }
     if (L.askRow) { c.strokeStyle = rgba(C.amber, 0.9 * k * aa); c.lineWidth = Math.max(1, 0.2 * U * S); c.beginPath(); c.arc(q.x, q.y, Math.max(3, 1.1 * U * S), 0, 6.283); c.stroke(); }
-    if (Math.hypot(q.nx - q.x, q.ny - q.y) > L.nodeR * 0.9) { c.strokeStyle = rgba(C.amber, 0.6 * k * aa); c.lineWidth = Math.max(1, 0.15 * U * S); c.beginPath(); c.moveTo(q.x, q.y); c.lineTo(q.nx, q.ny); c.stroke(); c.fillStyle = rgba(C.amber, 0.85 * k * aa); c.beginPath(); c.arc(q.x, q.y, Math.max(1.2, 0.3 * U * S), 0, 6.283); c.fill(); }
+    if (Math.hypot(q.nx - q.x, q.ny - q.y) > L.nodeR * 0.9) { c.strokeStyle = rgba(C.amber, 0.8 * k * aa); c.lineWidth = Math.max(1, 0.24 * U * S); c.beginPath(); c.moveTo(q.x, q.y); c.lineTo(q.nx, q.ny); c.stroke(); c.fillStyle = rgba(C.amber, 0.85 * k * aa); c.beginPath(); c.arc(q.x, q.y, Math.max(1.2, 0.3 * U * S), 0, 6.283); c.fill(); }
     const breathe = 1 + 0.04 * Math.sin(t * 2 + i), r = L.nodeR * (v < 1 ? 0.45 + 0.55 * ease(v) + 0.18 * Math.sin(v * Math.PI) : breathe);
     const gr = c.createRadialGradient(q.nx, q.ny, r * 0.6, q.nx, q.ny, r * 2.2); gr.addColorStop(0, rgba(C.amber, 0.35 * k * aa)); gr.addColorStop(1, rgba(C.amber, 0));
     c.fillStyle = gr; c.beginPath(); c.arc(q.nx, q.ny, r * 2.2, 0, 6.283); c.fill();
