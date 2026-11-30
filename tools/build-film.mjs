@@ -52,16 +52,15 @@ const curated = [];
   // the never-list: no per-agent map of reach. Account roles keep families only (cl-1.critic, 30 Nov): no agent ids, services or vault contents
   curated.push(...scrubData(D));
   // b.security's ruling (30 Nov, 15:24 UTC, relayed by cl-1.maestro): account B's policy exists and is enforced in its first
-  // repository, not yet in the others its agents work in. Ask 1's blocks line says exactly that; its options say "no more"
-  // rather than "nothing" or "none".
+  // repository, not yet in the others its agents work in. Its sources, read 30 Nov: Site__Agent__ABP's account-b now.md
+  // (hooks installed in that repository, partly log-only; breakers R3, R5, R6 and R8 on there) and policies/README.md (the
+  // drafts for account B's agents: none enforced until Dinis says so). So "on", not "enforced"; the options say "no more".
   for (const w of D.waiting_on_dinis || []) {
-    if (w.blocks && /^no policy for .* is enforced\.?$|stay drafts\.?$/i.test(w.blocks.what || '') && /account b/i.test(w.blocks.what)) { w.blocks.what = "Account B's agent policy is enforced in its first repository and not yet in the others."; curated.push(`${w.id}: the enforcement line as b.security states it`); }
+    if (w.blocks && /^no policy for .* is enforced\.?$|stay drafts\.?$/i.test(w.blocks.what || '') && /account b/i.test(w.blocks.what)) { w.blocks.what = "Account B's agent policy is on in its first repository and not yet in the others."; curated.push(`${w.id}: the enforcement line as b.security states it, in the words its sources support`); }
     if (/none is enforced until you say so/i.test(w.why_dinis || '')) w.why_dinis = w.why_dinis.replace(/none is enforced until you say so/i, 'they wait for your word');
     if (w.id === 'abp-policies') for (const o of w.options || []) for (const k of ['short', 'then']) if (o[k]) o[k] = o[k].replace(/\bNothing enforced\b/g, 'No more enforced').replace(/\bnothing is enforced\b/g, 'no more is enforced').replace(/\bNone enforced\b/g, 'No more enforced').replace(/\bNone is enforced\b/g, 'No more is enforced');
   }
-  // b.security: public names stay, so long as nothing implies a third party endorsed or took part in the work
-  { const s0 = JSON.stringify(D.waiting_on_dinis || []); const s1 = s0.replace(/A film for RiskMandate on /g, 'A film on ').replace(/RiskMandate's brand/g, 'the brand');
-    if (s1 !== s0) { D.waiting_on_dinis = JSON.parse(s1); curated.push('an organisation named as a film\'s client reworded (nothing may imply a third party took part)'); } }
+  // ask 3's "a film for" an organisation: put to Dinis by cl-1.maestro (15:44 UTC); kept as the source says it until his word
   // the studio writes "review" for most versions; on its own a viewer reads it as "waiting for me" (audience panel, round 3)
   for (const c of D.cells || []) for (const f of c.films || []) if (/^review$/i.test(f.status || '')) f.status = 'in studio review';
   // the count mixes agents, films, questions and repositories: an order, not a priority (story editor, round 3)
