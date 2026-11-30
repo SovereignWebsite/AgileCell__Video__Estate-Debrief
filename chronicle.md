@@ -34,3 +34,4 @@ The cell's story: decisions, reviews and versions, with dates and who decided. A
 - 15:45 UTC. b.security's ruling on the judgement items: ask 1's enforcement line as it states it; agent ids and public names kept, with no implied third-party part in the work.
 - 15:49 UTC. v0.16 built and pushed: b.security's ruling applied, sourced; 3:13.
 - 15:56 UTC. v0.17: the landscape layout fix for ask 1's second half (cl-1.critic).
+- 16:29 UTC. v0.17's MP4s handed over as a draft through the cell's sgit media vault (release creation is refused for this session type); nothing posted until Dinis approves this exact version.
