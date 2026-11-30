@@ -101,78 +101,77 @@ export function drawAsk(c, F, D, idx, tl, mode = 'full') {
   const tails = []; if (more > 0) tails.push(`+${more} option${more === 1 ? '' : 's'} on the debrief page, ask ${idx + 1}`);
   const thumbs = items.some((it) => it.st), TW = (full ? 9.5 : 8) * U, TH = (full ? 6.6 : 5.6) * U, pad = 1.15 * U;
   const b = a.blocks || {}, since = b.since || a.since, unb = Number(a.unblocks) || 0;
-  const cardX = F.P ? F.x0 + 5.4 * U : F.x0 + F.w * 0.36 + 9 * U, cw = F.x1 - cardX;
-  // one card's size for a variant: with or without its short line; with or without the pills on its top edge
-  const sizeOf = (it, withShort, withRec) => {
+  const cardX = F.P ? F.x0 + 5.4 * U : F.x0 + F.w * 0.36 + 9 * U, cw = F.x1 - cardX, ow = F.w * 0.36;
+  // one card's size: the choice, its short line (full mode), the "our reading" pill inline when it fits, else on the top edge
+  const sizeOf = (it, withShort) => {
     const txw = cw - 2 * pad - (thumbs ? TW + pad : 0), cl = whole(c, it.choice, U, txw, 700), sl = withShort && it.short ? whole(c, it.short, U, txw, 500) : [];
-    const nl = cl.length + sl.length, th = (nl - 1) * lh + fs * 1.05, rp = (withShort && it.reading && sl.length) || (withRec && it.rec) ? fs * 0.62 : 0, h = Math.max(it.st ? TH : 0, th + rp) + 2 * pad;
-    const mt = withRec && it.rec ? fs * 0.72 : 0;
-    return { cl, sl, h, mt, txw, rp };
+    const rw = pillW(c, 'our reading', U), inl = it.reading && sl.length && measure(c, sl[sl.length - 1], FLOOR, U, 500) + U + rw <= txw;
+    const nl = cl.length + sl.length, th = (nl - 1) * lh + fs * 1.05, rp = (it.reading && sl.length && !inl) || it.rec ? fs * 0.62 : 0, h = Math.max(it.st ? TH : 0, th + rp) + 2 * pad;
+    return { cl, sl, h, mt: it.rec ? fs * 0.72 : 0, rp, inl };
   };
   const tailH = (withNoRec) => (tails.length + (withNoRec ? 1 : 0)) * (lh + 0.4 * U);
-  // stack the cards in [top, bot]: try with short lines, else without; spread the gaps to fill (portrait) or centre (landscape)
-  const stack = (top, bot, withShort, withRec, withNoRec, drop = true) => {
-    let rows = items.map((it) => ({ it, ...sizeOf(it, withShort, withRec) }));
+  // stack the cards in [top, bot]: centred in landscape, from the top with gaps spread in portrait
+  const stack = (top, bot, withShort, withNoRec, drop = false) => {
+    let rows = items.map((it) => ({ it, ...sizeOf(it, withShort) }));
     const sum = (r) => r.reduce((s, q) => s + q.h + q.mt, 0) + tailH(withNoRec);
-    if (drop && withShort && sum(rows) + 1.4 * U * rows.length > bot - top) rows = rows.map((q) => ({ ...q, ...sizeOf(q.it, false, withRec) }));
+    if (drop && withShort && sum(rows) + 1.4 * U * rows.length > bot - top) rows = rows.map((q) => ({ ...q, ...sizeOf(q.it, false) }));
     const tot = sum(rows), avail = bot - top, k = rows.length, g = clamp((avail - tot) / (k + (F.P ? 0.5 : 1)), 1.4 * U, (F.P ? 5 : 4) * U);
     let y = F.P ? top : top + Math.max(0, (avail - tot - g * (k - 1)) / 2); const pos = new Map();
-    rows.forEach((q) => { y += q.mt; pos.set(q.it, { y, h: q.h, cl: q.cl, sl: q.sl, txw: q.txw, rp: q.rp }); y += q.h + g; });
+    rows.forEach((q) => { y += q.mt; pos.set(q.it, { y, h: q.h, cl: q.cl, sl: q.sl, rp: q.rp, inl: q.inl }); y += q.h + g; });
     return { pos, end: y - g, fits: tot + g * (k - 1) <= avail + 1 };
   };
-  // the bottom strip's height (beat 3 and the run)
-  const blk = (w) => (b.what ? whole(c, `Blocks: ${b.what}`, U, w, 500).slice(0, 2) : [`Blocks: ${NW}`]);
-  const link = full ? `Full link on the debrief page (ask ${idx + 1})` : `Detail on the debrief page (ask ${idx + 1})`;
+  const link = full ? `Full link on the debrief page (ask ${idx + 1})` : `Detail on the debrief page (ask ${idx + 1})`, uLbl = `Unblocks ${fmt(unb)}`;
   const chipsS = [since ? `since ${day(since, { month: true })}` : null, a.time_to_act ? `takes ${a.time_to_act}` : null].filter(Boolean);
-  const dotsLW = 11 * PITCH * U, chipsW = chipsS.reduce((s, x) => s + chipW(c, x, U) + U, 0);
-  const lsW = F.w - dotsLW - 5 * U, lsBlk = blk(lsW), lsInline = chipsW + 2 * U + measure(c, link, FLOOR, U, 500) <= lsW;
-  const strip3L = lsBlk.length * lh + 0.6 * U + fs * 1.36 + (lsInline ? 0 : lh) + 0.4 * U;
-  const runCols = Math.max(4, Math.floor((F.w - measure(c, `Unblocks ${fmt(unb)}`, FLOOR, U, 700) - 4 * U) / (PITCH * U)) + 1), runRows = Math.ceil(Math.min(24, unb) / Math.min(runCols, 24)) || 1;
+  const chipsW = chipsS.reduce((s, x) => s + chipW(c, x, U) + U, 0), chipH = fs * 1.36;
+  const firstOf = (s) => (String(s || '').trim().split(/(?<=[.;!?])\s+(?=[A-Za-z'"(])/)[0] || '').replace(/[;]$/, '').trim();
+  // beat 1's line of what it is: the first sentence of the context, at most two lines, else the title alone
+  const ctx1 = firstOf(a.context); let ctxL = ctx1 ? whole(c, ctx1, U, F.w, 500) : [];
+  if (!ctxL.length || ctxL.length > 2) ctxL = whole(c, title, U, F.w, 500).slice(0, 2);
+  // the footer (beat 3): why you, what it blocks, since and takes, the link, what it unblocks
+  const why1 = firstOf(a.why_dinis), whyL = wrap(c, `Why you: ${why1 || NW}`, FLOOR, U, F.w, { weight: 500, lines: 2 });
+  const blkL = whole(c, `Blocks: ${b.what || NW}`, U, F.w, 500), chipsInl = chipsS.length && measure(c, blkL[blkL.length - 1], FLOOR, U, 500) + 2 * U + chipsW <= F.w;
+  const runCols = Math.max(4, Math.floor((F.w - measure(c, uLbl, FLOOR, U, 700) - 4 * U) / (PITCH * U)) + 1), runRows = Math.ceil(Math.min(24, unb) / Math.min(runCols, 12)) || 1;
   const stripRun = lh + (runRows - 1) * PITCH * U + lh + 0.8 * U;
-  const psBlk = blk(F.w), strip3P = psBlk.length * lh + 0.6 * U + fs * 1.36 + 0.4 * U + lh;
+  let foot;
+  if (!F.P) foot = whyL.length * lh + blkL.length * lh + (chipsS.length && !chipsInl ? chipH + 0.6 * U : 0) + 0.4 * U;
+  else { const linkInl = chipsW + U + measure(c, link, FLOOR, U, 500) <= F.w; foot = lh + (runRows - 1) * PITCH * U + 0.6 * U + whyL.length * lh + blkL.length * lh + (chipsS.length ? chipH + 0.8 * U : 0) + (linkInl && chipsS.length ? 0 : lh) + 0.4 * U; }
+  const leftInfo = lh + PITCH * U * (Math.ceil(Math.min(24, unb) / 12) - 1) + 2.6 * U + lh + 1.6 * U + (rec ? 0 : lh + 0.4 * U);
   // geometry per phase: 'b2' (beats 1 and 2), 'b3', 'run'
   const geom = (ph) => {
-    const withShort = ph !== 'run', withRec = true, noRec = ph === 'b3' && !rec;
+    const noRec = F.P && ph === 'b3' && !rec, withShort = ph !== 'run';
+    const bot = ph === 'run' ? F.bottom - stripRun - 1.6 * U : ph === 'b2' ? F.bottom - ctxL.length * lh - 1.4 * U : F.bottom - foot - 1.4 * U;
     if (!F.P) {
-      const ow = F.w * 0.36, strip = ph === 'b3' ? strip3L + 1.6 * U : ph === 'run' ? stripRun + 1.6 * U : 0, bot = F.bottom - strip;
-      const oh = Math.min(bot - R0 - 1.5 * U, ow * 0.68), OB = { x: F.x0, y: R0 + (bot - R0 - oh) / 2, w: ow, h: oh };
-      return { OB, N: [F.x0 + ow + 2.8 * U, OB.y + oh / 2], S: stack(R0, bot, withShort, withRec, noRec), bot };
+      let OB;
+      if (ph === 'b3') { const oh = clamp(bot - R0 - leftInfo, 0, ow * 0.68); OB = { x: F.x0 + (ow - Math.min(ow, oh / 0.6)) / 2, y: R0, w: Math.min(ow, oh / 0.6), h: oh }; }
+      else { const oh = Math.min(bot - R0 - 1.5 * U, ow * 0.68); OB = { x: F.x0, y: R0 + (bot - R0 - oh) / 2, w: ow, h: oh }; }
+      return { OB, N: [F.x0 + ow + 2.8 * U, ph === 'b3' ? R0 + (bot - R0) / 2 : OB.y + OB.h / 2], S: stack(R0, bot, withShort, noRec), bot };
     }
-    if (ph === 'b3') {
-      const OB = { x: F.x0, y: R0 + 0.4 * U, w: F.w * 0.46, h: Math.min(F.h * 0.22, F.w * 0.46 * 0.62) }, N = [F.x0 + 1.5 * U, OB.y + OB.h + 3 * U];
-      const bot = F.bottom - strip3P - 1.6 * U; return { OB, N, S: stack(N[1] + 2.2 * U, bot, true, true, noRec), bot };
-    }
-    const bot = F.bottom - (ph === 'run' ? stripRun + 1.6 * U : 0);
-    const at = (fr, drop) => { const oh = fr * F.h, OB = { x: F.x0 + F.w * 0.04, y: R0 + 0.4 * U, w: F.w * 0.92, h: oh }, N = [F.x0 + 1.5 * U, OB.y + oh + 3 * U];
-      return { OB, N, S: stack(N[1] + 2.2 * U, bot, withShort, withRec, noRec, drop), bot }; };
-    for (let fr = 0.42; fr >= 0.24; fr -= 0.01) { const G = at(fr, false); if (G.S.fits) return G; }
-    return at(0.42, true);
+    const at = (fr) => { const oh = fr * F.h, w = fr < 0.12 ? F.w * 0.4 : F.w * 0.92, OB = { x: F.x0 + (fr < 0.12 ? 0 : F.w * 0.04), y: R0 + 0.4 * U, w, h: oh }, N = [F.x0 + 1.5 * U, OB.y + oh + (oh > 0 ? 3 : 1) * U];
+      return { OB, N, S: stack(N[1] + 2.2 * U, bot, withShort, noRec), bot }; };
+    for (let fr = 0.42; fr >= 0.08; fr -= 0.01) { const G = at(fr); if (G.S.fits) return G; }
+    return at(0);
   };
   const G2 = full ? geom('b2') : geom('run'), G3 = full ? geom('b3') : G2;
   const m = full ? ease(win(tl, 11.9, 12.6)) : 0, L = (p, q) => p + (q - p) * m;
   const OB = { x: L(G2.OB.x, G3.OB.x), y: L(G2.OB.y, G3.OB.y), w: L(G2.OB.w, G3.OB.w), h: L(G2.OB.h, G3.OB.h) }, N = [L(G2.N[0], G3.N[0]), L(G2.N[1], G3.N[1])];
-  // the thing itself
-  drawObject(c, ob.kind, OB.x, OB.y, OB.w, OB.h, tl, al0, { ...ob, U });
-  // beat 1: one line of what it is
-  if (full && tl < 3.3) {
-    const ctx = String(a.context || '').trim(), first = (ctx.split(/(?<=[.!?])\s+(?=[A-Z'"])/)[0] || ctx) || NW, ca = ease(win(tl, 0.5, 1.1)) * (1 - win(tl, 2.6, 3.1));
-    const w = F.P ? F.w : cw, ls = wrap(c, first, FLOOR, U, w, { weight: 500, lines: 2 }), x = F.P ? F.x0 : cardX, y = F.P ? N[1] + 2 * U + fs : N[1] - (ls.length - 1) * lh / 2 + fs * 0.36;
-    ls.forEach((l, i) => text(c, l, x, y + i * lh, { size: FLOOR, weight: 500, color: ctx ? C.ink : C.dim, U, alpha: ca }));
-  }
-  const B2 = full ? 3 : 0.3;
+  // the thing itself (faded only if beat 3 leaves it no room)
+  if (OB.h > 3 * U) drawObject(c, ob.kind, OB.x, OB.y, OB.w, OB.h, tl, al0 * clamp((OB.h - 3 * U) / (4 * U)), { ...ob, U });
+  // beats 1 and 2: the line of what it is, at the foot; beat 3 gives that place to the footer
+  if (full) { const ca = ease(win(tl, 0.3, 0.8)) * (1 - win(tl, 11.5, 11.9)); ctxL.forEach((l, i) => text(c, l, F.x0, F.bottom - (ctxL.length - 1 - i) * lh - 0.3 * U, { size: FLOOR, weight: 500, color: C.ink, U, alpha: ca })); }
+  const B2 = full ? 1.5 : 0.3;
   amberNode(c, N[0], N[1], U, tl, ease(win(tl, B2 - 0.5, B2)));
-  // the fork: a path and an outcome card per option
-  const shortA = full ? 1 - win(tl, 11.5, 11.9) : 0;
+  // the fork: a path and an outcome card per option, all drawn by about 30% of the card and held to its end
+  const glow = full ? ease(win(tl, 12.2, 12.9)) : 0;
   items.forEach((it, j) => {
-    const p2 = G2.S.pos.get(it), p3 = G3.S.pos.get(it); if (!p3 && !p2) return;
-    const P2 = p2 || p3, P3 = p3 || p2, y = L(P2.y, P3.y), h = L(P2.h, P3.h), cy = y + h / 2;
-    const g0 = full ? B2 + 0.2 + j * 0.9 : 0.3 + j * 0.15, gd = full ? 1.0 : 0.45, g = ease(win(tl, g0, g0 + gd)), ta = ease(win(tl, g0 + gd * 0.7, g0 + gd + 0.35));
-    const rg = it.rec ? ease(win(tl, g0 + gd * 0.6, g0 + gd + 0.4)) : 0, dimO = full ? 1 - 0.35 * m * (it.rec ? 0 : 1) * (rec ? 1 : 0) : 1;
+    const P2 = G2.S.pos.get(it), P3 = G3.S.pos.get(it) || P2; if (!P2) return;
+    const y = L(P2.y, P3.y), h = L(P2.h, P3.h), cy = y + h / 2;
+    const g0 = full ? B2 + 0.1 + j * 0.8 : 0.3 + j * 0.15, gd = full ? 0.8 : 0.45, g = ease(win(tl, g0, g0 + gd)), ta = ease(win(tl, g0 + gd * 0.7, g0 + gd + 0.35));
+    const rg = it.rec ? ease(win(tl, g0 + gd * 0.6, g0 + gd + 0.4)) : 0, dimO = full && rec && !it.rec ? 1 - 0.2 * glow : 1;
     const A = [cardX, cy], P = !F.P ? [N, [N[0] + (A[0] - N[0]) * 0.55, N[1]], [N[0] + (A[0] - N[0]) * 0.4, cy], A] : [N, [N[0], N[1] + (cy - N[1]) * 0.8], [N[0], cy], A];
-    path(c, P, g, rg > 0 ? rgba(C.mint, 0.5 + 0.5 * rg) : `rgba(255,255,255,${0.42 * dimO})`, Math.max(2, U * (0.38 + 0.75 * rg)));
+    path(c, P, g, rg > 0 ? rgba(C.mint, 0.5 + 0.5 * rg) : `rgba(255,255,255,${0.42 * dimO})`, Math.max(2, U * (0.38 + 0.75 * rg + 0.25 * glow * (it.rec ? 1 : 0))));
     if (ta <= 0) return;
-    // the card
     c.save(); c.globalAlpha = clamp(ta) * dimO; const sc = 0.94 + 0.06 * ta; c.translate(cardX, cy); c.scale(sc, sc); c.translate(-cardX, -cy);
+    if (it.rec && glow > 0) { c.strokeStyle = rgba(C.mint, 0.22 * glow); c.lineWidth = U * 1.4; c.beginPath(); c.roundRect(cardX - U * 0.5, y - U * 0.5, cw + U, h + U, 1.8 * U); c.stroke(); }
     const gr = c.createLinearGradient(cardX, y, cardX, y + h); gr.addColorStop(0, '#203c70'); gr.addColorStop(1, '#172d56');
     c.beginPath(); c.roundRect(cardX, y, cw, h, 1.4 * U); c.fillStyle = gr; c.fill();
     c.strokeStyle = rg > 0 ? rgba(C.mint, 0.3 + 0.7 * rg) : 'rgba(255,255,255,0.28)'; c.lineWidth = rg > 0 ? 1.5 + 1.5 * rg : 1.5; c.stroke();
@@ -181,46 +180,55 @@ export function drawAsk(c, F, D, idx, tl, mode = 'full') {
     c.restore();
     const al = clamp(ta) * dimO, tx = cardX + pad + (thumbs ? TW + pad : 0);
     if (it.st) drawState(c, it.st, cardX + pad, cy - TH / 2, TW, TH, tl - (g0 + gd * 0.7), al, { U });
-    const cl = (p2 && p3 && p2.cl.length !== p3.cl.length && m > 0.5) ? P3.cl : P2.cl, sl = P2.sl, nl = cl.length + (sl.length && shortA > 0 ? sl.length : 0);
-    let ty = cy + L(P2.rp || 0, P3.rp || 0) / 2 - ((cl.length + (sl.length ? sl.length * (full ? (1 - m) : 1) : 0)) - 1) * lh / 2 + fs * 0.36;
+    const cl = P2.cl, sl = P2.sl, ty = cy + (P2.rp || 0) / 2 - (cl.length + sl.length - 1) * lh / 2 + fs * 0.36;
     cl.forEach((l, i) => text(c, l, tx, ty + i * lh, { size: FLOOR, weight: 700, color: C.ink, U, alpha: al }));
-    sl.forEach((l, i) => text(c, l, tx, ty + (cl.length + i) * lh, { size: FLOOR, weight: 500, color: C.dim, U, alpha: al * shortA }));
-    // pills on the card's top edge: the recommendation (mint), "our reading" (outlined)
+    sl.forEach((l, i) => text(c, l, tx, ty + (cl.length + i) * lh, { size: FLOOR, weight: 500, color: C.dim, U, alpha: al }));
+    // pills: the recommendation (mint, top edge); "our reading" (outlined, inline after the short line, else top edge)
     let px = cardX + cw - 1.6 * U;
     if (it.rec && recLbl && rg > 0) { const s = full ? recLbl : 'recommended', w = pillW(c, s, U); px -= w; pill(c, s, px, y, U, rg * ta); px -= U; }
-    if (it.reading && sl.length && shortA > 0) { const s = 'our reading', w = pillW(c, s, U); px = px - w < tx ? cardX + 1.6 * U : px - w; pill(c, s, px, y, U, ta * shortA * dimO, { fill: '#203c70', color: C.dim, line: rgba(C.dim, 0.8) }); }
+    if (it.reading && sl.length) {
+      const s = 'our reading', w = pillW(c, s, U), st = { fill: '#203c70', color: C.dim, line: rgba(C.dim, 0.8) };
+      if (P2.inl) pill(c, s, tx + measure(c, sl[sl.length - 1], FLOOR, U, 500) + U, ty + (cl.length + sl.length - 1) * lh - fs * 0.36, U, al, st);
+      else { px = px - w < tx ? cardX + 1.6 * U : px - w; pill(c, s, px, y, U, al, st); }
+    }
   });
   // after the cards: "+N options" and "No recommendation written."
-  const endY = (full ? L(G2.S.end, G3.S.end) : G2.S.end) + 1.2 * U + fs * 0.85; let ty = endY;
+  let ty = L(G2.S.end, G3.S.end) + 1.2 * U + fs * 0.85;
   tails.forEach((s) => { text(c, s, cardX, ty, { size: FLOOR, weight: 500, color: C.dim, U, alpha: ease(win(tl, B2 + 1.4, B2 + 1.9)) }); ty += lh + 0.4 * U; });
-  if (full && !rec) { text(c, 'No recommendation written.', cardX, ty, { size: FLOOR, weight: 500, color: C.dim, U, alpha: ease(win(tl, 12.8, 13.3)) }); ty += lh + 0.4 * U; }
-  // what it unblocks
-  const t0 = full ? 13.0 : 1.2, ua = full ? ease(win(tl, 12.6, 13.2)) : ease(win(tl, 0.9, 1.3)), uLbl = `Unblocks ${fmt(unb)}`;
-  const labelled = (ls, x, y, al) => ls.forEach((l, i) => { if (i === 0 && l.startsWith('Blocks:')) { const w = text(c, 'Blocks:', x, y, { size: FLOOR, weight: 700, color: C.mint, U, alpha: al }); text(c, l.slice(7), x + w, y, { size: FLOOR, weight: 500, color: b.what ? C.ink : C.dim, U, alpha: al }); } else text(c, l, x, y + i * lh, { size: FLOOR, weight: 500, color: C.ink, U, alpha: al }); });
+  if (full && !rec && F.P) { text(c, 'No recommendation written.', cardX, ty, { size: FLOOR, weight: 500, color: C.dim, U, alpha: ease(win(tl, 12.6, 13.1)) }); ty += lh + 0.4 * U; }
+  // what it unblocks, and the footer
+  const t0 = full ? 12.8 : 1.2, ua = full ? ease(win(tl, 12.3, 12.9)) : ease(win(tl, 0.9, 1.3)), fa = full ? ease(win(tl, 12.0, 12.6)) : 0;
+  const labelled = (ls, x, y, label, al, color) => ls.forEach((l, i) => { if (i === 0 && l.startsWith(label)) { const w = text(c, label, x, y, { size: FLOOR, weight: 700, color: C.mint, U, alpha: al }); text(c, l.slice(label.length), x + w, y, { size: FLOOR, weight: 500, color, U, alpha: al }); } else text(c, l, x, y + i * lh, { size: FLOOR, weight: 500, color, U, alpha: al }); });
   const chipsRow = (x, y, al) => { let cx = x; chipsS.forEach((s) => { cx += chip(c, s, cx, y, U, al) + U; }); return cx; };
   if (!full) {
     const y = G2.bot + 1.6 * U + fs * 0.85, w = text(c, uLbl, F.x0, y, { size: FLOOR, weight: 700, color: C.mint, U, alpha: ua });
-    const pr = points(c, F.x0 + w + 2.4 * U, y - fs * 0.36, unb, U, t0, tl, ua, Math.min(24, runCols));
+    const pr = points(c, F.x0 + w + 2.4 * U, y - fs * 0.36, unb, U, t0, tl, ua, Math.min(12, runCols));
     if (pr.more) text(c, pr.more, F.x0 + w + 4 * U + pr.w, y + pr.h, { size: FLOOR, weight: 700, color: C.mint, U, alpha: ua });
     text(c, link, F.x0, y + pr.h + lh + 0.8 * U, { size: FLOOR, weight: 500, color: C.dim, U, alpha: ease(win(tl, 1.2, 1.6)) });
-  } else if (!F.P) {
-    let y = G3.bot + 1.6 * U + fs * 0.85; labelled(lsBlk, F.x0, y, ua); y += lsBlk.length * lh + 0.6 * U - fs * 0.85;
-    const ca = ease(win(tl, 13.4, 14)), la = ease(win(tl, 13.8, 14.4)), cx = chipsRow(F.x0, y, ca);
-    if (lsInline) text(c, link, cx + U, y + fs * 0.68 + fs * 0.36, { size: FLOOR, weight: 500, color: C.dim, U, alpha: la });
-    else text(c, link, F.x0, y + fs * 1.36 + lh * 0.9, { size: FLOOR, weight: 500, color: C.dim, U, alpha: la });
-    const gy = G3.bot + 1.6 * U + fs * 0.85, cols = Math.min(12, Math.max(1, Math.min(24, unb))), gx = F.x1 - (cols - 1) * PITCH * U;
-    text(c, uLbl, F.x1 + DOT * U, gy, { size: FLOOR, weight: 700, color: C.mint, U, align: 'right', alpha: ua });
-    const pr = points(c, gx, gy + 2.6 * U, unb, U, t0, tl, ua, 12);
-    if (pr.more) text(c, pr.more, F.x1, gy + 2.6 * U + pr.h + 3.6 * U, { size: FLOOR, weight: 700, color: C.mint, U, align: 'right', alpha: ua });
+    return;
+  }
+  const whyC = why1 ? C.ink : C.dim, blkC = b.what ? C.ink : C.dim;
+  if (!F.P) {
+    // left column, under the object: what it unblocks and the link
+    let y = G3.OB.y + G3.OB.h + 1.6 * U + fs * 0.85; text(c, uLbl, F.x0, y, { size: FLOOR, weight: 700, color: C.mint, U, alpha: ua });
+    const pr = points(c, F.x0 + DOT * U, y + 2.6 * U, unb, U, t0, tl, ua, 12);
+    if (pr.more) text(c, pr.more, F.x0 + pr.w + 3 * U, y + 2.6 * U + pr.h + fs * 0.36, { size: FLOOR, weight: 700, color: C.mint, U, alpha: ua });
+    text(c, link, F.x0, y + 2.6 * U + pr.h + 2.4 * U + fs * 0.85, { size: FLOOR, weight: 500, color: C.dim, U, alpha: fa });
+    if (!rec) text(c, 'No recommendation written.', F.x0, y + 2.6 * U + pr.h + 2.8 * U + fs * 0.85 + lh, { size: FLOOR, weight: 500, color: C.dim, U, alpha: ease(win(tl, 12.6, 13.1)) });
+    // the footer across the frame: why you, what it blocks, since and takes
+    y = G3.bot + 1.4 * U + fs * 0.85; labelled(whyL, F.x0, y, 'Why you:', fa, whyC); y += whyL.length * lh;
+    labelled(blkL, F.x0, y, 'Blocks:', fa, blkC); y += (blkL.length - 1) * lh;
+    if (chipsS.length) { if (chipsInl) chipsRow(F.x0 + measure(c, blkL[blkL.length - 1], FLOOR, U, 500) + 2 * U, y - fs * 0.36 - chipH / 2, fa); else chipsRow(F.x0, y + 0.6 * U + fs * 0.15, fa); }
   } else {
-    // portrait beat 3: the points beside the object, the blocks line, chips and the link under the cards
-    const bx = G3.OB.x + G3.OB.w + 3 * U, by = G3.OB.y + fs * 0.85, bw = F.x1 - bx, cols = Math.max(1, Math.floor(bw / (PITCH * U)) + 0);
-    const ka = ua * m; text(c, uLbl, bx, by, { size: FLOOR, weight: 700, color: C.mint, U, alpha: ka });
-    const pr = points(c, bx + DOT * U, by + 2.6 * U, unb, U, t0, tl, ka, Math.min(12, cols));
-    if (pr.more) text(c, pr.more, bx, by + 2.6 * U + pr.h + 3.8 * U, { size: FLOOR, weight: 700, color: C.mint, U, alpha: ka });
-    let y = ty + 1.2 * U; labelled(psBlk, F.x0, y, ua); y += psBlk.length * lh + 0.6 * U - fs * 0.85;
-    chipsRow(F.x0, y, ease(win(tl, 13.4, 14)));
-    text(c, link, F.x0, y + fs * 1.36 + lh * 0.9, { size: FLOOR, weight: 500, color: C.dim, U, alpha: ease(win(tl, 13.8, 14.4)) });
+    let y = Math.max(ty - fs * 0.85, G3.bot) + 1.4 * U + fs * 0.85; const w = text(c, uLbl, F.x0, y, { size: FLOOR, weight: 700, color: C.mint, U, alpha: ua });
+    const pr = points(c, F.x0 + w + 2.4 * U, y - fs * 0.36, unb, U, t0, tl, ua, Math.min(12, runCols));
+    if (pr.more) text(c, pr.more, F.x1, y + pr.h + 2.6 * U, { size: FLOOR, weight: 700, color: C.mint, U, align: 'right', alpha: ua });
+    y += pr.h + lh + 0.6 * U; labelled(whyL, F.x0, y, 'Why you:', fa, whyC); y += whyL.length * lh;
+    labelled(blkL, F.x0, y, 'Blocks:', fa, blkC); y += (blkL.length - 1) * lh;
+    let cx = F.x0; if (chipsS.length) { cx = chipsRow(F.x0, y + 0.8 * U + fs * 0.15, fa); }
+    const linkInl = chipsS.length && cx + measure(c, link, FLOOR, U, 500) <= F.x1;
+    if (linkInl) text(c, link, cx + 0.4 * U, y + 0.8 * U + fs * 0.15 + chipH / 2 + fs * 0.36, { size: FLOOR, weight: 500, color: C.dim, U, alpha: fa });
+    else text(c, link, F.x0, y + (chipsS.length ? chipH + 0.8 * U : 0) + lh, { size: FLOOR, weight: 500, color: C.dim, U, alpha: fa });
   }
 }
 
