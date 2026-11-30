@@ -49,6 +49,13 @@ export function mapBox(F) {
   return { x: F.x0, y: y0, w: F.w, h: y1 - y0 };
 }
 
+// the box the asks scenes share (cover, asks map, end card scaled down), so the ten nodes keep one place:
+// under the cover's big headline (which starts at 0.23 of the height in portrait)
+export function asksBox(F) {
+  const U = F.U, y0 = F.P ? F.H * 0.23 + 27 * U : F.top + 16 * U, y1 = F.bottom - (F.P ? 8 : 7.5) * U;
+  return { x: F.x0, y: y0, w: F.w, h: y1 - y0 };
+}
+
 const SQ3 = Math.sqrt(3);
 // axial hex coordinates in spiral order (centre, then ring 1, ring 2 ...)
 function spiral(n) {
@@ -126,13 +133,35 @@ export function layout(D, F, { box: box0 } = {}) {
     const pts = who.map((w) => { const gg = byId[agentAccount(w)] || g, ls = gg?.lights || []; return ls.length ? { x: ls[hash(w) % ls.length].x, y: ls[hash(w) % ls.length].y, who: w } : { x: gg.x, y: gg.y, who: w }; });
     return { a, i, n: i + 1, account: acc, cell: cl, x, y, nx: x, ny: y, who: pts };
   });
-  for (let it = 0; it < 300; it++) {
+  // nodes never overlap: the asks of one account fan out on a ring round its region (and its cells), on the side facing
+  // open space, each with a short leader back to its anchor; then a hard separation pass. If that still cannot fit,
+  // the nodes go in a numbered row under the map (L.askRow), each anchor ringed.
+  const gapN = 1.8 * U * Math.max(S, 0.5), minD = nodeR * 2 + gapN, groups = {};
+  asks.forEach((q) => (groups[q.account] ||= []).push(q));
+  Object.entries(groups).forEach(([acc, qs]) => {
+    const g = byId[acc] || R[0], q0 = K.find((k) => k.g === g); let cx = g.x, cy = g.y, rr = g.r;
+    if (q0 && qs.some((q) => q.cell)) { const d = Math.hypot(q0.x - g.x, q0.y - g.y), R2 = (d + g.r + q0.cr) / 2; if (R2 > g.r && d > 0) { const f = (R2 - g.r) / d; cx = g.x + (q0.x - g.x) * f; cy = g.y + (q0.y - g.y) * f; rr = R2; } }
+    if (qs.length === 1 && !qs[0].cell) { qs[0].tx = qs[0].x; qs[0].ty = qs[0].y; return; }
+    const ring = rr + nodeR + gapN * 0.6, step = 2 * Math.asin(Math.min(1, minD / (2 * ring))) * 1.04;
+    let ox = cx - (box.x + box.w / 2), oy = (cy - (box.y + box.h / 2)) * (box.w / box.h); if (Math.hypot(ox, oy) < 1e-6) { ox = 0; oy = 1; }
+    const mean = Math.atan2(oy, ox);
+    qs.map((q) => ({ q, a: Math.atan2(q.y - cy, q.x - cx) })).sort((x, y) => (((x.a - mean + 9 * Math.PI) % (2 * Math.PI)) - ((y.a - mean + 9 * Math.PI) % (2 * Math.PI))))
+      .forEach(({ q }, k) => { const th = mean + (k - (qs.length - 1) / 2) * step; q.tx = cx + ring * Math.cos(th); q.ty = cy + ring * Math.sin(th); });
+  });
+  asks.forEach((q) => { q.nx = q.tx; q.ny = q.ty; });
+  const inB = (A) => { A.nx = clamp(A.nx, box.x + nodeR, box.x + box.w - nodeR); A.ny = clamp(A.ny, box.y + nodeR, box.y + box.h - nodeR); };
+  for (let it = 0; it < 900; it++) {
+    asks.forEach(inB);
     for (let i = 0; i < asks.length; i++) for (let j = i + 1; j < asks.length; j++) {
-      const A = asks[i], B = asks[j]; let dx = B.nx - A.nx, dy = B.ny - A.ny, d = Math.hypot(dx, dy); const min = nodeR * 2 + 0.8 * U * S; if (d >= min) continue;
-      if (d < 1e-6) { dx = Math.cos(i + j * 1.7); dy = Math.sin(i + j * 1.7); d = 1; } const p = (min - d) / 2; A.nx -= dx / d * p; A.ny -= dy / d * p; B.nx += dx / d * p; B.ny += dy / d * p;
+      const A = asks[i], B = asks[j]; let dx = B.nx - A.nx, dy = B.ny - A.ny, d = Math.hypot(dx, dy); if (d >= minD) continue;
+      if (d < 1e-6) { dx = Math.cos(i + j * 1.7); dy = Math.sin(i + j * 1.7); d = 1; } const p = (minD - d) / 2 * 1.05; A.nx -= dx / d * p; A.ny -= dy / d * p; B.nx += dx / d * p; B.ny += dy / d * p;
     }
-    asks.forEach((A) => { A.nx += (A.x - A.nx) * 0.01; A.ny += (A.y - A.ny) * 0.01; A.nx = clamp(A.nx, box.x + nodeR, box.x + box.w - nodeR); A.ny = clamp(A.ny, box.y + nodeR, box.y + box.h - nodeR); });
+    if (it < 700) asks.forEach((A) => { A.nx += (A.tx - A.nx) * 0.02; A.ny += (A.ty - A.ny) * 0.02; });
   }
+  asks.forEach(inB);
+  let ok = true; for (let i = 0; i < asks.length; i++) for (let j = i + 1; j < asks.length; j++) if (Math.hypot(asks[i].nx - asks[j].nx, asks[i].ny - asks[j].ny) < nodeR * 2 + 0.5) ok = false;
+  let askRow = false;
+  if (!ok) { askRow = true; const m = asks.length, sp = Math.min(minD * 1.2, box.w / Math.max(1, m)); asks.forEach((q, i) => { q.nx = box.x + box.w / 2 + (i - (m - 1) / 2) * sp; q.ny = box.y + box.h - nodeR; }); }
   // labels: one pill per account with agents (name and count, on its region), and one pill for the accounts with none
   const lh = FLOOR * U * 1.18, padX = 1.1 * U, padY = 0.55 * U, pills = [];
   const obst = K.map((q) => ({ x: q.x, y: q.y, r: q.cr }));
@@ -167,7 +196,7 @@ export function layout(D, F, { box: box0 } = {}) {
     emptyLab = tryPlace([`${empties.length} ${empties.length === 1 ? 'account lists' : 'accounts list'} no agents`], ex, ey, Math.min(spread, 3 * U), null, true,
       (rc) => 0.4 * Math.min(...empties.map((g) => Math.hypot(clamp(g.x, rc.x, rc.x + rc.w) - g.x, clamp(g.y, rc.y, rc.y + rc.h) - g.y))));
   }
-  return { box, U, S, emptyLab, regions: R, clusters: K, cells, lights, dust, asks, nodeR, hs, total: { accounts: accs.length, agents: lights.length, cells: cells.length, repos: total } };
+  return { box, U, S, emptyLab, askRow, regions: R, clusters: K, cells, lights, dust, asks, nodeR, hs, total: { accounts: accs.length, agents: lights.length, cells: cells.length, repos: total } };
 }
 // a scratch 2D context for measuring, so layout stays pure (no drawing)
 let _c = null;
@@ -251,6 +280,7 @@ export function drawMap(c, F, L, t, o = {}) {
     const v = clamp(asks - i); if (v <= 0) return; const k = clamp(v * 2.5), aa = alpha * askAlpha;
     if (lines > 0) { c.strokeStyle = rgba(C.amber, 0.55 * k * aa * lines); c.lineWidth = Math.max(1, 0.18 * U * S);
       q.who.forEach((p) => { c.beginPath(); c.moveTo(q.nx, q.ny); c.lineTo(p.x, p.y); c.stroke(); c.fillStyle = rgba(C.ink, 0.9 * k * aa * lines); c.beginPath(); c.arc(p.x, p.y, Math.max(1.5, 0.45 * U * S), 0, 6.283); c.fill(); }); }
+    if (L.askRow) { c.strokeStyle = rgba(C.amber, 0.9 * k * aa); c.lineWidth = Math.max(1, 0.2 * U * S); c.beginPath(); c.arc(q.x, q.y, Math.max(3, 1.1 * U * S), 0, 6.283); c.stroke(); }
     if (Math.hypot(q.nx - q.x, q.ny - q.y) > L.nodeR * 0.9) { c.strokeStyle = rgba(C.amber, 0.6 * k * aa); c.lineWidth = Math.max(1, 0.15 * U * S); c.beginPath(); c.moveTo(q.x, q.y); c.lineTo(q.nx, q.ny); c.stroke(); c.fillStyle = rgba(C.amber, 0.85 * k * aa); c.beginPath(); c.arc(q.x, q.y, Math.max(1.2, 0.3 * U * S), 0, 6.283); c.fill(); }
     const breathe = 1 + 0.04 * Math.sin(t * 2 + i), r = L.nodeR * (v < 1 ? 0.45 + 0.55 * ease(v) + 0.18 * Math.sin(v * Math.PI) : breathe);
     const gr = c.createRadialGradient(q.nx, q.ny, r * 0.6, q.nx, q.ny, r * 2.2); gr.addColorStop(0, rgba(C.amber, 0.35 * k * aa)); gr.addColorStop(1, rgba(C.amber, 0));
