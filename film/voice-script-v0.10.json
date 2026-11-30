@@ -1,0 +1,97 @@
+{
+ "film": "estate-debrief",
+ "version": "v0.10",
+ "speed": 1.1,
+ "scenes": [
+  {
+   "n": 1,
+   "id": "ed2-cover",
+   "say": "10 asks wait on you today, read from public GitHub at 04:51. Here they are, then the estate behind them."
+  },
+  {
+   "n": 2,
+   "id": "ed2-asksmap",
+   "say": "Each light is an ask, placed where it lives in your estate. They are ordered by how much each answer unblocks, not by priority."
+  },
+  {
+   "n": 3,
+   "id": "ed2-sign",
+   "say": "4 asks are to watch and sign. Signing is your yes to one exact version; until then, nothing is posted."
+  },
+  {
+   "n": 4,
+   "id": "ed2-asks-1",
+   "say": "Ask 1: Account B's draft behaviour policies. C L 2 abp drafted Agent Behaviour Policies for account B. 3 choices. No recommendation is written. Held until you answer: no policy for account B's agents is enforced."
+  },
+  {
+   "n": 5,
+   "id": "ed2-asks-2",
+   "say": "Ask 2: Newsreel version 0.4 and version 0.5, and five questions. A mock-up of the PrompTugal news newsreel. 2 choices. No recommendation is written. Held until you answer: the next newsreel version and any public cut; nothing is published."
+  },
+  {
+   "n": 6,
+   "id": "ed2-asks-3",
+   "say": "Ask 3: ABP film treatment version 0.3: five open questions. A film for RiskMandate on Agent Behaviour Policies, from one agent to hundreds. 2 choices. C L 3 productions abp recommends: Keep both agent numbers, with their scopes. Held until you answer: the ABP film build."
+  },
+  {
+   "n": 7,
+   "id": "ed2-asksrun-4",
+   "say": "Ask 4: AgileCells I a C: set its variable and secret, merge its pull request."
+  },
+  {
+   "n": 8,
+   "id": "ed2-asksrun-5",
+   "say": "Ask 5: Start three waiting film cells."
+  },
+  {
+   "n": 9,
+   "id": "ed2-asksrun-6",
+   "say": "Ask 6: Higgsfield showreel version 0.4. It takes a 2:16 watch."
+  },
+  {
+   "n": 10,
+   "id": "ed2-asksrun-7",
+   "say": "Ask 7: SSC folk heritage: two films."
+  },
+  {
+   "n": 11,
+   "id": "ed2-asksrun-8",
+   "say": "Ask 8: Merge two agent home repositories."
+  },
+  {
+   "n": 12,
+   "id": "ed2-asksrun-9",
+   "say": "Ask 9: How we publish version 0.4. It takes a 1:31 watch."
+  },
+  {
+   "n": 13,
+   "id": "ed2-asksrun-10",
+   "say": "Ask 10: Let C L 2 instagram make its key."
+  },
+  {
+   "n": 14,
+   "id": "ed2-estate",
+   "say": "Every ask has its detail on the debrief page. Behind them: 11 accounts, 75 agents, 16 cells and 159 repositories. Agents name 73 sessions; 44 say they are active."
+  },
+  {
+   "n": 15,
+   "id": "ed2-films",
+   "say": "The cells list 11 films in 54 versions."
+  },
+  {
+   "n": 16,
+   "id": "ed2-pulse",
+   "say": "4,818 commits since Monday 23 November; the busiest day was Sunday."
+  },
+  {
+   "n": 17,
+   "id": "ed2-clocks",
+   "say": "8 schedules are written down; 2 accounts with agents write none."
+  },
+  {
+   "n": 18,
+   "id": "ed2-end",
+   "say": "10 asks need you. The detail, with every link, is on the debrief page."
+  }
+ ]
+}
