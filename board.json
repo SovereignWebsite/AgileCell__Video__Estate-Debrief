@@ -51,9 +51,14 @@
       "what": "Head of production puts the cell on the slate"
     },
     {
+      "id": "B11",
+      "column": "done",
+      "what": "v0.4: the informed-decision version (Dinis's note on v0.2): a card per ask with context, options, advice, blocks, time and link; mirrored on /debrief/"
+    },
+    {
       "id": "B10",
       "column": "todo",
-      "what": "Morning refresh: the analyst's final data (about 04:50) and the panel's second read; rebuild only if the data or a note changes the film"
+      "what": "Morning refresh: the analyst's final data (by 04:30) and the panel's read of v0.4; rebuild as v0.5 only if they change the film"
     }
   ]
 }

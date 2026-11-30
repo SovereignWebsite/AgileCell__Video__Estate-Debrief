@@ -42,6 +42,12 @@ const curated = [];
   // "[left out]" markers: drop the marker and tidy what is left, so the prose reads cleanly
   const tidy = (v) => (typeof v === 'string' ? v.replace(/(\s*\[left out\])+/g, '').replace(/\(\s+/g, '(').replace(/\(\s*\)/g, '').replace(/,\s*,/g, ',').replace(/\s+([,.;])/g, '$1').replace(/,\s*$/, '').trim() : Array.isArray(v) ? v.map(tidy) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, tidy(x)])) : v);
   const s0 = JSON.stringify(D); Object.assign(D, tidy(D)); if (JSON.stringify(D) !== s0) curated.push('"[left out]" markers removed from prose');
+  // a voice or model provider named in prose comes close to the never-list's service names: when unsure, leave it out
+  const s1 = JSON.stringify(D); const s2 = s1.replace(/OpenRouter voice/g, 'AI voice').replace(/\bOpenRouter\b/g, 'a model service');
+  if (s2 !== s1) { Object.assign(D, JSON.parse(s2)); curated.push('a model service named in prose replaced by a plain description'); }
+  // the studio writes "review" for most versions; on its own a viewer reads it as "waiting for me" (audience panel, round 3)
+  for (const c of D.cells || []) for (const f of c.films || []) if (/^review$/i.test(f.status || '')) f.status = 'in studio review';
+  if (D.waiting_order) D.waiting_order = String(D.waiting_order).split(' (')[0].split(';')[0];
   // agent names lists are not shown: counts and families only
   for (const t of D.agents?.by_team || []) delete t.names;
   D.curated_by = { agent: 'cl-1.productions.estate-debrief', what: curated };
@@ -103,15 +109,15 @@ const offN = rhythms.filter((r) => /off|not set/i.test(r.rhythm)).reduce((a, r) 
 // v0.4 (Dinis's note on v0.2, relayed by cl-1.maestro: "include these details in a way that i have the required context,
 // in order to make an informed decisions"): what signing does, said once, then one card per ask (ed-asks, CARD seconds each)
 const CARD = 14, signN = waiting.filter((w) => /sign/i.test(`${w.kind || ''} ${w.what || ''}`)).length;
-const askSay = (w, i) => { const r = w.recommendation && w.recommendation.choice ? w.recommendation : null;
-  return `Ask ${i + 1}: ${(w.title || w.what || '').replace(/\.$/, '')}. ` + (r ? `${r.by || 'The team'} recommends: ${String(r.choice).replace(/\.$/, '')}.` : 'No recommendation is written.') + (w.time_to_act ? ` It takes ${w.time_to_act}.` : ''); };
+const askSay = (w, i) => { const r = w.recommendation && w.recommendation.choice ? w.recommendation : null, bl = w.blocks && w.blocks.what;
+  return `Ask ${i + 1}: ${(w.title || w.what || '').replace(/\.$/, '')}. ` + (r ? `${r.by || 'The team'} recommends: ${String(r.choice).replace(/\.$/, '')}.` : bl ? `Held until you answer: ${String(bl).replace(/\.$/, '').replace(/^([A-Z])(?=[a-z])/, (m) => m.toLowerCase())}.` : '') + (w.time_to_act ? ` It takes ${String(w.time_to_act).replace(/\s*\(.*\)$/, '')}.` : ''); };
 const askScenes = [
   ...(signN ? [{ ...S('ed-sign', 8, 'What signing does', `Signing is your yes to one exact version. Only then may it say "Approved by Dinis Cruz", and only then may it be posted.`, []), sources: [{ title: 'Creative direction v0.2, sections 3 and 6', url: 'https://github.com/SovereignWebsite/Site__Agent__Creative-Director/blob/dev/site/factory/dinis-cruz/cl-1/creative-direction.md' }] }] : []),
   ...waiting.map((w, i) => ({ ...S('ed-asks', CARD, `Ask ${i + 1}`, askSay(w, i), w.src || []), id: `ed-asks-${i + 1}`, span: [i * CARD + 0.01, (i + 1) * CARD - 0.01] })),
 ];
 const scenes = [
   S('ed-cover', 8, 'What waits on you', `Read from public GitHub at ${readHM} UTC. The asks first, then the estate behind them.`, allSrc),
-  S('ed-waiting', 12, 'What waits on you', waiting.length ? `${plural(waiting.length, 'ask')}, ${D.waiting_order ? String(D.waiting_order).replace(/\.$/, '') : 'in the order the sources give'}. Each one follows, with what you need to decide.` : 'Nothing waits on you today.', [...new Set(waiting.flatMap((w) => w.src || []))]),
+  S('ed-waiting', 16, 'What waits on you', waiting.length ? `${plural(waiting.length, 'ask')}, ${D.waiting_order ? String(D.waiting_order).replace(/\.$/, '') : 'in the order the sources give'}. Each one follows, with what you need to decide.` : 'Nothing waits on you today.', [...new Set(waiting.flatMap((w) => w.src || []))]),
   ...askScenes,
   S('ed-accounts', 9, 'The accounts', (() => { const k = accounts.filter((a) => n(a.agents) > 0).length; return `${plural(accounts.length, 'account')}; ${fmt(k)} ${k === 1 ? 'has' : 'have'} agents listed.`; })() + (topAcc ? ` Of the agents the maestros list, ${topAcc.label || topAcc.id} has the most: ${fmt(topAcc.agents)}.` : ''), [...new Set(accounts.flatMap((a) => a.src || []))]),
   S('ed-cells', 9, 'The cells', `${plural(cells.length, 'cell')} as their own files list them, archived ones left out: ${list(byStatus(cells, cells.some((c) => c.phase) ? 'phase' : 'status').map(([s, k]) => `${fmt(k)} ${s}`))}.`, [...new Set(cells.flatMap((c) => c.src || []))]),
@@ -234,7 +240,7 @@ const askSections = `<p>${esc(D.waiting_order ? String(D.waiting_order).replace(
   return `<section class="ask" aria-labelledby="ask-${i + 1}"><h3 id="ask-${i + 1}">${i + 1}. ${esc(w.title || w.what)}</h3>
 <p class="who">${esc(w.kind || 'ask')}${w.from ? ` · from the ${esc(w.from)}` : ''}${w.who ? ` · asked by ${esc(w.who)}` : ''}</p>
 <dl>${fld('The ask', esc(w.what))}${fld('What it is', w.context && esc(w.context))}${fld('Why you', w.why_dinis && esc(w.why_dinis))}
-${fld('Options', opts.length ? `<ul>${opts.map((o) => `<li>${esc(o.choice)}${o.then ? `: then ${esc(String(o.then).replace(/^then\s+/i, ''))}` : ''}${r && String(o.choice).toLowerCase().trim() === String(r.choice).toLowerCase().trim() ? ' <strong>(recommended)</strong>' : ''}</li>`).join('')}</ul>` : null)}
+${fld('Options', opts.length ? `<ul>${opts.map((o) => `<li>${esc(o.choice)}${o.then ? `: then ${esc(String(o.then).replace(/^then\s+/i, '').replace(/^([A-Z])(?=[a-z])/, (m) => m.toLowerCase()))}` : ''}${r && String(o.choice).toLowerCase().trim() === String(r.choice).toLowerCase().trim() ? ' <strong>(recommended)</strong>' : ''}</li>`).join('')}</ul>` : null)}
 ${fld('Advice', r ? `${esc(r.by || 'The team')} recommends: ${esc(r.choice)}${r.why ? `, because ${esc(String(r.why).replace(/^because\s+/i, ''))}` : ''}.` : 'No recommendation written.')}
 ${fld('Blocks', b.what ? `${esc(b.what)}${who.length ? ` (${esc(who.join(', '))})` : ''}` : null)}${fld('Waiting since', (b.since || w.since) && esc(day(b.since || w.since)))}${fld('Takes', w.time_to_act && esc(w.time_to_act))}
 ${fld('Act here', (w.act_link || w.link) ? link(w.act_link || w.link, String(w.act_link || w.link).replace(/^https:\/\//, '')) : null)}</dl></section>`; }).join('\n');

@@ -4,14 +4,14 @@ import { C, component, head, text, wrap, measure, ease, win, fmt, arr, day, FLOO
 
 const MAXN = 10, PAGE = 5; // v0.2: five asks a page, so each is read whole (the payoff is never cut short)
 const S = component({
-  id: 'ed-waiting', title: 'What waits on you', seconds: 20,
+  id: 'ed-waiting', title: 'What waits on you', seconds: 16,
   beat: 'Every open item waiting on Dinis, one row at a time: what it is, who asked, and since when.',
 }, (c, F, t, D) => {
   const U = F.U, all = arr(D.waiting_on_dinis).filter(Boolean), n = all.length, nw = fmt(n);
   const yh = head(c, F, [nw, n === 1 ? 'ask' : 'asks', n === 1 ? 'waits' : 'wait', 'on', 'you.'], nw, t);
   if (!n) { text(c, 'Nothing waits on you in this reading.', F.x0, yh + 9 * U, { size: FLOOR, weight: 500, color: C.dim, U, alpha: ease(win(t, 0.3, 1)) }); return; }
-  const shown = all.slice(0, MAXN), more = n - shown.length, fs = FLOOR, lh0 = fs * U * 1.2;
-  const pages = Math.ceil(shown.length / PAGE), T = 20 / pages, pg = Math.min(pages - 1, Math.floor(t / T)), off = pg * PAGE;
+  const shown = all.slice(0, MAXN), more = n - shown.length, fs = FLOOR, lh0 = fs * U * 1.2; // 16 s: 8 s a page (panel, round 2)
+  const pages = Math.ceil(shown.length / PAGE), T = 16 / pages, pg = Math.min(pages - 1, Math.floor(t / T)), off = pg * PAGE;
   const items = shown.slice(off, off + PAGE); t = t - pg * T;
   if (pages > 1) text(c, `${off + 1} to ${off + items.length} of ${fmt(shown.length)}`, F.x1, yh, { size: fs, weight: 600, color: C.dim, U, align: 'right' });
   const top = yh + 3.6 * U, bottom = F.bottom - (more > 0 ? lh0 + 0.6 * U : 0);

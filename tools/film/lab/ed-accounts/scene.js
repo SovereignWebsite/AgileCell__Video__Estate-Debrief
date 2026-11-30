@@ -38,7 +38,7 @@ const S = component({
   const alsoFor = (over) => {
     const p = [];
     if (over.length) p.push(`+${fmt(over.length)} more with agents: ${over.map(name).join(', ')}.`);
-    if (none.length) p.push(`No agents listed: ${none.map(name).join(', ')}.`);
+    if (none.length) p.push(`No agents listed: ${none.map((a) => (a.label && a.id && a.label !== a.id ? `${a.label} (${a.id})` : String(a.id ?? a.label ?? 'n/a'))).join(', ')}.`);
     return p.length ? wrap(c, p.join(' '), fs, U, F.w, { weight: 500 }) : [];
   };
   let shown = withAgents, also = alsoFor([]);

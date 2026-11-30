@@ -36,7 +36,7 @@ const S = component({
   const lh = fs * U * 1.3, gap = 1.6 * U;
   const opts = arr(a.options).filter(Boolean), rec = a.recommendation && a.recommendation.choice ? a.recommendation : null;
   const isRec = (o) => rec && String(o.choice || '').toLowerCase().trim() === String(rec.choice).toLowerCase().trim();
-  const recLine = () => (rec ? `${rec.by || 'The team'} recommends: ${rec.choice}${rec.why ? `, because ${String(rec.why).replace(/^because\s+/i, '')}` : ''}.` : null);
+  const recLine = () => (rec ? `${rec.by || 'The team'} recommends: ${rec.choice}${rec.why ? `, because ${String(rec.why).replace(/^because\s+/i, '').replace(/^([A-Z])(?=[a-z])/, (m) => m.toLowerCase()).replace(/\.+$/, '')}` : ''}.` : null);
   const optionsBlock = (x, y, w, s0, withRec, optLines = 2) => {
     const al = fade(s0); text(c, 'Options', x, y, { size: fs, weight: 700, color: C.mint, U, alpha: al });
     if (!opts.length) { text(c, NW, x + measure(c, 'Options ', fs, U, 700), y, { size: fs, weight: 500, color: C.dim, U, alpha: al }); return y; }
@@ -44,7 +44,7 @@ const S = component({
     opts.slice(0, 3).forEach((o) => {
       yy += lh; const mark = isRec(o) ? '✓ ' : '○ ', m = measure(c, mark, fs, U, 700);
       text(c, mark, x, yy, { size: fs, weight: 700, color: isRec(o) ? C.mint : C.dim, U, alpha: al });
-      const s = `${o.choice || 'n/a'}${o.then ? `: then ${String(o.then).replace(/^then\s+/i, '')}` : ''}${isRec(o) ? ' (recommended)' : ''}`;
+      const s = `${o.choice || 'n/a'}${o.then ? `: then ${String(o.then).replace(/^then\s+/i, '').replace(/^([A-Z])(?=[a-z])/, (m) => m.toLowerCase())}` : ''}${isRec(o) ? ' (recommended)' : ''}`;
       yy = para(c, s, x + m, yy, { size: fs, U, max: w - m, color: C.ink, weight: 500, lh: 1.3, alpha: al, lines: optLines });
     });
     if (!withRec) return yy;
