@@ -1,0 +1,18 @@
+{
+  "cell": "AgileCell__Video__Estate-Debrief",
+  "title": "Estate debrief",
+  "topic": "video",
+  "name": "estate-debrief",
+  "address": "https://estate-debrief.video.cells.sovereignweb.site",
+  "description": "A film and visual debrief for Dinis of every account, session, cell, agent, schedule, repository and activity that is active or not archived, from public GitHub data only.",
+  "lead": "cl-1.productions.estate-debrief@SovereignWebsite.dinis",
+  "maintainer": "conductor.c@SovereignWebsite.dinis",
+  "members": [],
+  "status": "forming",
+  "started": "",
+  "ends": "",
+  "outputs": {
+    "video": "GitHub Releases of this repository, one per approved version",
+    "working_media": "sgit vault (not git)"
+  }
+}
