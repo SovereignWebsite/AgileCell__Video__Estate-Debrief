@@ -9,8 +9,13 @@ const S = component({
   const U = F.U, A = D.activity || {}, days = arr(A.days), L = FLOOR * U * 1.3;
   const today = String(D.read_at || '').slice(0, 10), part = (d) => today && String(d?.date || '').slice(0, 10) === today;
   const full = days.filter((d) => today && String(d?.date || '').slice(0, 10) < today);
-  const fsum = full.reduce((a, d) => a + (num(d?.commits) || 0), 0), tw = fmt(fsum);
-  const yh = head(c, F, full.length ? [tw, 'commits', 'in', fmt(full.length), full.length === 1 ? 'day' : 'days'] : days.length ? ['Commits', 'each', 'day'] : ['No', 'activity', 'in', 'this', 'reading'], full.length ? tw : days.length ? 'Commits' : 'No', t);
+  // one total, as the analyst reports it (cl-1.maestro, 06:49): every day of the window, today's part-day included, with the split said under it
+  const asum = days.reduce((a, d) => a + (num(d?.commits) || 0), 0), tw = fmt(asum), hasPart = days.some(part);
+  const fsum = full.reduce((a, d) => a + (num(d?.commits) || 0), 0);
+  const first = days[0]?.date ? day(days[0].date, { month: true }) : null;
+  const yh0 = head(c, F, full.length ? (first ? [tw, 'commits', 'since', ...first.split(' ')] : [tw, 'commits']) : days.length ? ['Commits', 'each', 'day'] : ['No', 'activity', 'in', 'this', 'reading'], full.length ? tw : days.length ? 'Commits' : 'No', t);
+  if (full.length && hasPart) text(c, `${fmt(fsum)} in ${fmt(full.length)} full days, ${fmt(asum - fsum)} so far today`, F.x0, yh0 + 4.2 * U, { size: FLOOR, weight: 500, color: C.dim, U, alpha: ease(win(t, 0.3, 0.9)) });
+  const yh = full.length && hasPart ? yh0 + 4.2 * U : yh0;
   // the foot line, from the activity fields that exist
   const ra = num(A.repos_active), branch = /default branch/i.test(String(A.note || ''));
   const foot = [branch ? 'Default branches only' : null, ra != null ? `${fmt(ra)} repositories with commits` : null].filter(Boolean).join('; ');

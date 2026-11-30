@@ -1,0 +1,21 @@
+/* The player's styles, from Site__Agent__Studio site/productions/assets/productions.css (dev, 3ace7da), the player section only, with this site's colours. */
+:root{--card:#ffffff;--code:#f1efe8}@media (prefers-color-scheme:dark){:root{--card:#1b1c1a;--code:#22231f}}
+.player{margin:1.2rem 0;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:.8rem}
+.player:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.stage{background:#05070b;border-radius:6px;display:grid;place-items:center;overflow:hidden}
+.stage canvas{display:block;width:100%;height:auto;max-height:82vh}
+.player.portrait .stage canvas{width:auto;max-width:100%;height:auto;max-height:82vh}
+.stage:fullscreen canvas{max-height:100vh;width:auto;max-width:100vw}
+.cap{min-height:3.2em;margin:.6rem .2rem .2rem;font-size:1.05rem;max-width:none}
+.bar{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin-top:.4rem}
+.bar input[type=range]{flex:1 1 12rem;min-width:8rem;accent-color:var(--accent)}
+button,select{font:inherit;font-size:.93rem;padding:.4rem .8rem;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer;min-height:2.4rem}
+button:hover{border-color:var(--accent)}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button[disabled]{opacity:.55;cursor:not-allowed}button.primary{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:700}
+[data-role=status]{min-height:1.5em;margin:.4rem .2rem;color:var(--muted);font-size:.93rem;max-width:none}
+.tele{border-top:1px solid var(--line);margin-top:.6rem;padding-top:.6rem}
+.tele .script{height:11.5rem;overflow-y:auto;border:1px solid var(--line);border-radius:6px;padding:4rem 1rem;background:var(--bg);font-size:1.35rem;line-height:1.4}
+.tele .script p{margin:.5rem 0;color:var(--muted);max-width:none}.tele .script p.on{color:var(--fg);font-weight:700}
+[data-role=out] video{max-width:100%;max-height:60vh;border-radius:6px;margin-top:.6rem}
+.transcript li{margin:.7rem 0}.transcript .src{display:block;font-size:.86rem;color:var(--muted)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

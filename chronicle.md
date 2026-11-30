@@ -19,3 +19,4 @@ The cell's story: decisions, reviews and versions, with dates and who decided. A
 - 01:59 UTC. v0.7 built and pushed from the panel's last read (data dd53b4b).
 - 04:54 UTC. v0.8 built and pushed from the analyst's final refresh (read 04:51 UTC). The version for Dinis.
 - 06:49 UTC. Final check passed; v0.8 is the version for Dinis. Eight versions overnight (v0.1 to v0.8), four studio seats and the data analyst; links sent to cl-1.maestro.
+- 06:51 UTC. v0.9: the commit count reconciled with the analyst's (4,818 = 4,539 full days + 279 today), at cl-1.maestro's check.
