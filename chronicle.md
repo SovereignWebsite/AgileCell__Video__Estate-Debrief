@@ -15,3 +15,4 @@ The cell's story: decisions, reviews and versions, with dates and who decided. A
 - 01:43 UTC. v0.4 built and pushed: the informed-decision version, from the analyst's per-ask data (1f4e83a). Art director withdrew its floor note (half-size sheet); story editor cleared the words. Only one ask has a written team recommendation; the others say so.
 - 01:48 UTC. v0.5 built and pushed: the story editor's round 3 on the ask cards, through the analyst's data (a972f69) and the build.
 - 01:53 UTC. v0.6 built and pushed from the panel's round 4 and data b4b1639.
+- 01:58 UTC. cl-1.audience-panel's last read: v0.6 is as decidable as its sources allow (7 of 10 asks decidable from the card).
