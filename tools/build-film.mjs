@@ -116,7 +116,7 @@ const askScenes = [
   ...(signN ? [{ ...S('ed-sign', 8, 'What signing does', `Signing is your yes to one exact version. Only then may it say "Approved by Dinis Cruz", and only then may it be posted.`, []), sources: [{ title: 'Creative direction v0.2, sections 3 and 6', url: 'https://github.com/SovereignWebsite/Site__Agent__Creative-Director/blob/dev/site/factory/dinis-cruz/cl-1/creative-direction.md' }] }] : []),
   ...waiting.map((w, i) => ({ ...S('ed-asks', CARD, `Ask ${i + 1}`, askSay(w, i), w.src || []), id: `ed-asks-${i + 1}`, span: [i * CARD + 0.01, (i + 1) * CARD - 0.01] })),
 ];
-const scenes = [
+const textScenes = [
   S('ed-cover', 8, 'What waits on you', `Read from public GitHub at ${readHM} UTC. The asks first, then the estate behind them.`, allSrc),
   S('ed-waiting', 16, 'What waits on you', waiting.length ? `${plural(waiting.length, 'ask')}, ${D.waiting_order ? String(D.waiting_order).replace(/\.$/, '') : 'in the order the sources give'}. Each one follows, with what you need to decide.` : 'Nothing waits on you today.', [...new Set(waiting.flatMap((w) => w.src || []))]),
   ...askScenes,
@@ -130,7 +130,29 @@ const scenes = [
   S('ed-activity', 10, 'The last days', days.length ? (partDay ? `${plural(sum(days, 'commits'), 'commit')} since ${day(days[0].date)}: ${fmt(sum(fullDays, 'commits'))} in ${plural(fullDays.length, 'full day')} and ${fmt(partDay.commits)} so far today` : `${plural(sum(fullDays, 'commits'), 'commit')} in ${plural(fullDays.length, 'day')}`) + `, on default branches of ${plural(D.activity?.repos_active ?? D.repositories?.total, 'repository', 'repositories')}. ${plural(sum(days, 'cells_started'), 'cell')} started in these days.` + (busiest ? ` The busiest day was ${day(busiest.date)}.` : '') : 'No activity was read for these days.', D.activity?.src),
   S('ed-end', 7, 'End card', `${plural(waiting.length, 'ask')} need you. The estate as its agents describe it at ${readHM} UTC. Read it all on the debrief page.`, []),
 ];
-const said = (id) => scenes.find((x) => x.id === id)?.narration || '';
+const said = (id) => textScenes.find((x) => x.id === id)?.narration || '';
+// v0.10 on: the visual film (film/design-v0.10.md, from Dinis's note on v0.9, with the creative director's and art
+// director's notes): the asks right after the cover, the top three in full, the other seven as a fast run, then the
+// estate as one living map. Narration is written to be spoken (a voice comes next): short, one idea a scene.
+const visual = (() => { const m = version.match(/^v(\d+)\.(\d+)$/); return +m[1] > 0 || +m[2] >= 10; })();
+const FULL = 3, ACARD = 16, RUN = 6, top = waiting.slice(0, FULL), rest = waiting.slice(FULL);
+const first = (t) => String(t || '').split(/(?<=[.;:])\s/)[0].replace(/[.;:]$/, '');
+const sayFull = (w, i) => { const r = w.recommendation && w.recommendation.choice ? w.recommendation : null, k = (w.options || []).length, bl = w.blocks && w.blocks.what;
+  return `Ask ${i + 1}: ${(w.title || w.what || '').replace(/\.$/, '')}. ${w.context ? first(w.context) + '. ' : ''}${k ? `${k === 1 ? 'One choice' : `${fmt(k)} choices`}. ` : ''}` + (r ? `${r.by || 'The team'} recommends: ${String(r.choice).replace(/\.$/, '')}.` : 'No recommendation is written.') + (bl ? ` Held until you answer: ${String(bl).replace(/\.$/, '').replace(/^([A-Z])(?=[a-z])/, (m) => m.toLowerCase())}.` : ''); };
+const sayRun = (w, i) => `Ask ${i + 1}: ${(w.title || w.what || '').replace(/\.$/, '')}.` + (w.time_to_act ? ` It takes ${String(w.time_to_act).replace(/\s*\(.*\)$/, '').replace(/, v\d.*$/, '')}.` : '');
+const visualScenes = [
+  S('ed2-cover', 8, 'What waits on you', `${plural(waiting.length, 'ask')} wait on you today, read from public GitHub at ${readHM}. Here they are, then the estate behind them.`, allSrc),
+  S('ed2-asksmap', 8, 'Where the asks live', `Each light is an ask, placed where it lives in your estate. They are ordered by how much each answer unblocks, not by priority.`, [...new Set(waiting.flatMap((w) => w.src || []))]),
+  ...(top.some((w) => /sign/i.test(`${w.kind || ''} ${w.what || ''}`)) || signN ? [{ ...S('ed2-sign', 6, 'What signing does', `${plural(signN, 'ask')} ${signN === 1 ? 'is' : 'are'} to watch and sign. Signing is your yes to one exact version; until then, nothing is posted.`, []), sources: [{ title: 'Creative direction v0.2, sections 3 and 6', url: 'https://github.com/SovereignWebsite/Site__Agent__Creative-Director/blob/dev/site/factory/dinis-cruz/cl-1/creative-direction.md' }] }] : []),
+  ...top.map((w, i) => ({ ...S('ed2-asks', ACARD, `Ask ${i + 1}`, sayFull(w, i), w.src || []), id: `ed2-asks-${i + 1}`, span: [i * ACARD + 0.01, (i + 1) * ACARD - 0.01] })),
+  ...rest.map((w, j) => ({ ...S('ed2-asksrun', RUN, `Ask ${FULL + j + 1}`, sayRun(w, FULL + j), w.src || []), id: `ed2-asksrun-${FULL + j + 1}`, span: [j * RUN + 0.01, (j + 1) * RUN - 0.01] })),
+  S('ed2-estate', 10, 'The estate', `${rest.length ? 'Every ask has its detail on the debrief page. ' : ''}Behind them: ${plural(accounts.length, 'account')}, ${plural(D.agents?.total, 'agent')}, ${plural(cells.length, 'cell')} and ${plural(D.repositories?.total, 'repository', 'repositories')}. Agents name ${fmt(D.sessions?.total)} sessions; ${fmt(D.sessions?.active)} say they are active.`, [...new Set([...accounts.flatMap((a) => a.src || []), ...(D.agents?.src || []), ...(D.repositories?.src || [])])]),
+  S('ed2-films', 6, 'The films', films.length ? `The cells list ${plural(films.length, 'film')} in ${plural(filmVersions, 'version')}.` : 'No cell lists a film yet.', [...new Set(cells.flatMap((c) => c.src || []))]),
+  S('ed2-pulse', 6, 'The last days', days.length ? `${plural(sum(days, 'commits'), 'commit')} since ${new Date(days[0].date + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })}` + (busiest ? `; the busiest day was ${new Date(busiest.date + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' })}.` : '.') : 'No activity was read for these days.', D.activity?.src),
+  S('ed2-clocks', 5, 'The schedules', `${plural(D.schedules?.total, 'schedule')} ${n(D.schedules?.total) === 1 ? 'is' : 'are'} written down${noWake.length ? `; ${fmt(noWake.length)} ${noWake.length === 1 ? 'account' : 'accounts'} with agents ${noWake.length === 1 ? 'writes' : 'write'} none` : ''}.`, D.schedules?.src),
+  S('ed2-end', 7, 'End card', `${plural(waiting.length, 'ask')} need you. The detail, with every link, is on the debrief page.`, []),
+];
+const scenes = visual ? visualScenes : textScenes;
 const total = scenes.reduce((s, x) => s + x.seconds, 0);
 const vdir = join(root, 'site/video', version), base = `/video/${version}/`;
 const production = {
@@ -206,6 +228,12 @@ cpSync(join(root, 'tools/film/assets'), join(vdir, 'assets'), { recursive: true 
 for (const id of readdirSync(join(root, 'tools/film/lab'))) if (statSync(join(root, 'tools/film/lab', id)).isDirectory()) cpSync(join(root, 'tools/film/lab', id), join(vdir, 'lab', id), { recursive: true });
 writeFileSync(join(vdir, 'estate.json'), raw);
 writeFileSync(join(vdir, 'scenes.json'), JSON.stringify(production, null, 1) + '\n');
+// captions as an SRT file (cl-1.distribution: captions in a separate file per cut), timed the way player2.js splits them
+{ const ts = (x) => { const ms = Math.round(x * 1000), h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, sec = Math.floor(ms / 1000) % 60; return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')},${String(ms % 1000).padStart(3, '0')}`; };
+  const cues = []; let t0 = 0;
+  for (const sc of scenes) { const parts = (sc.narration || '').match(/[^.!?]+[.!?]+["”]?|[^.!?]+$/g) || []; const len = parts.reduce((a, x) => a + x.length, 0) || 1, span = Math.max(0.5, sc.seconds - (sc.tail ?? 0.5)); let t = t0;
+    for (const x of parts) { const d = span * x.length / len; cues.push([t, t + d, x.trim().replace(/․/g, '.')]); t += d; } t0 += sc.seconds; }
+  writeFileSync(join(vdir, 'captions.srt'), cues.map(([a, b2, x], i) => `${i + 1}\n${ts(a)} --> ${ts(b2)}\n${x}\n`).join('\n')); }
 const vtitle = `Estate debrief, film ${version}`, vdesc = `Version ${version} of the estate debrief film: ${scenes.length} scenes, ${Math.round(total)} seconds, every figure read from the data of ${String(D.read_at || '').slice(0, 10)}.`;
 const vbody = (live) => `<div class="mark">Estate debrief · the film</div>
 <h1>${live ? 'The film' : `The film, ${version}`}</h1>
