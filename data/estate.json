@@ -1191,208 +1191,44 @@
   "total": 75,
   "by_team": [
    {
-    "team": "Customer and tool sites",
-    "family": "sites and customers",
-    "count": 13,
-    "names": []
+    "team": "sites and customers",
+    "count": 23,
+    "family": "sites and customers"
    },
    {
-    "team": "Design",
-    "family": "studio",
+    "team": "studio",
+    "count": 18,
+    "family": "studio"
+   },
+   {
+    "team": "maestros and routers",
+    "count": 10,
+    "family": "maestros and routers"
+   },
+   {
+    "team": "security and policy",
+    "count": 9,
+    "family": "security and policy"
+   },
+   {
+    "team": "decisions and strategy",
     "count": 6,
-    "names": []
+    "family": "decisions and strategy"
    },
    {
-    "team": "Maestro",
-    "family": "maestros and routers",
-    "count": 6,
-    "names": []
-   },
-   {
-    "team": "Crm",
-    "family": "CRM",
+    "team": "CRM",
     "count": 5,
-    "names": []
+    "family": "CRM"
    },
    {
-    "team": "Router",
-    "family": "maestros and routers",
-    "count": 4,
-    "names": []
-   },
-   {
-    "team": "Conductor",
-    "family": "sites and customers",
+    "team": "audio and social",
     "count": 3,
-    "names": []
+    "family": "audio and social"
    },
    {
-    "team": "Observability",
-    "family": "security and policy",
-    "count": 3,
-    "names": []
-   },
-   {
-    "team": "Sites",
-    "family": "sites and customers",
-    "count": 3,
-    "names": []
-   },
-   {
-    "team": "Strategy",
-    "family": "decisions and strategy",
-    "count": 3,
-    "names": []
-   },
-   {
-    "team": "Abp",
-    "family": "security and policy",
-    "count": 2,
-    "names": []
-   },
-   {
-    "team": "Accountant",
-    "family": "security and policy",
-    "count": 2,
-    "names": []
-   },
-   {
-    "team": "Decisions",
-    "family": "decisions and strategy",
-    "count": 2,
-    "names": []
-   },
-   {
-    "team": "Social",
-    "family": "audio and social",
-    "count": 2,
-    "names": []
-   },
-   {
-    "team": "Art director",
-    "family": "studio",
+    "team": "other",
     "count": 1,
-    "names": []
-   },
-   {
-    "team": "Audience panel",
-    "family": "studio",
-    "count": 1,
-    "names": []
-   },
-   {
-    "team": "Cartographer",
-    "family": "decisions and strategy",
-    "count": 1,
-    "names": []
-   },
-   {
-    "team": "Creative director",
-    "family": "studio",
-    "count": 1,
-    "names": []
-   },
-   {
-    "team": "Data analyst",
-    "family": "other",
-    "count": 1,
-    "names": []
-   },
-   {
-    "team": "Devops",
-    "family": "security and policy",
-    "count": 1,
-    "names": []
-   },
-   {
-    "team": "Distribution",
-    "family": "studio",
-    "count": 1,
-    "names": []
-   },
-   {
-    "team": "Factory",
-    "family": "sites and customers",
-    "count": 1,
-    "names": []
-   },
-   {
-    "team": "Feedback",
-    "family": "sites and customers",
-    "count": 1,
-    "names": []
-   },
-   {
-    "team": "Finance",
-    "family": "studio",
-    "count": 1,
-    "names": []
-   },
-   {
-    "team": "Head of production",
-    "family": "studio",
-    "count": 1,
-    "names": []
-   },
-   {
-    "team": "Library",
-    "family": "studio",
-    "count": 1,
-    "names": []
-   },
-   {
-    "team": "Onboarding",
-    "family": "sites and customers",
-    "count": 1,
-    "names": []
-   },
-   {
-    "team": "Slides",
-    "family": "studio",
-    "count": 1,
-    "names": []
-   },
-   {
-    "team": "Startups",
-    "family": "sites and customers",
-    "count": 1,
-    "names": []
-   },
-   {
-    "team": "Stories",
-    "family": "studio",
-    "count": 1,
-    "names": []
-   },
-   {
-    "team": "Story editor",
-    "family": "studio",
-    "count": 1,
-    "names": []
-   },
-   {
-    "team": "Studio manager",
-    "family": "studio",
-    "count": 1,
-    "names": []
-   },
-   {
-    "team": "Studio",
-    "family": "studio",
-    "count": 1,
-    "names": []
-   },
-   {
-    "team": "Suno",
-    "family": "audio and social",
-    "count": 1,
-    "names": []
-   },
-   {
-    "team": "Vault keeper",
-    "family": "security and policy",
-    "count": 1,
-    "names": []
+    "family": "other"
    }
   ],
   "by_account": [
@@ -1704,48 +1540,6 @@
    {
     "repo": "Site__Agent__CRM",
     "commits": 130
-   }
-  ],
-  "top_agents": [
-   {
-    "agent": "maestro.b",
-    "commits": 290
-   },
-   {
-    "agent": "cl-6.maestro",
-    "commits": 232
-   },
-   {
-    "agent": "decisions.b",
-    "commits": 209
-   },
-   {
-    "agent": "c.productions",
-    "commits": 175
-   },
-   {
-    "agent": "cl-6.decisions",
-    "commits": 146
-   },
-   {
-    "agent": "design.b.rounds",
-    "commits": 129
-   },
-   {
-    "agent": "conductor.b",
-    "commits": 124
-   },
-   {
-    "agent": "startups.b",
-    "commits": 124
-   },
-   {
-    "agent": "instagram.c",
-    "commits": 118
-   },
-   {
-    "agent": "suno.b",
-    "commits": 117
    }
   ],
   "by_account_per_day": {
@@ -2436,7 +2230,9 @@
  ],
  "curated_by": {
   "what": [
-   "account roles reduced to families (no agent ids, services or vault contents), after cl-1.critic, 30 Nov"
+   "account roles reduced to families (no agent ids, services or vault contents), after cl-1.critic, 30 Nov",
+   "agents.by_team: 34 teams folded into 8 families (cl-1.critic, 30 Nov)",
+   "activity.top_agents (agent ids with commit counts) removed (cl-1.critic, 30 Nov)"
   ]
  }
 }

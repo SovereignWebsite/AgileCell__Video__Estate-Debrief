@@ -15,11 +15,25 @@ export function scrubRole(role, agents) {
   const out = items.join(', ').replace(/\s+/g, ' ').trim();
   return out || (agents ? `${agents} agents listed` : 'no agents listed');
 }
+// Teams named after a service or a vault role tell a reader what one agent reaches, and a list of agent ids with commit counts
+// is a per-agent list (cl-1.critic, 30 Nov): keep families with counts; drop the per-agent list. Returns what it changed.
+export function scrubData(D) {
+  const did = [];
+  let n = 0; for (const a of D.accounts || []) { const r = scrubRole(a.role, a.agents); if (r !== a.role) { a.role = r; n++; } }
+  if (n) did.push(`account roles: ${n} reduced to families (no agent ids, third-party services or vault contents)`);
+  const bt = D.agents?.by_team;
+  if (Array.isArray(bt) && bt.some((t) => t.team !== (t.family || 'other'))) {
+    const m = new Map(); for (const t of bt) { const f = t.family || 'other'; m.set(f, (m.get(f) || 0) + (+t.count || 0)); }
+    D.agents.by_team = [...m].sort((a, b) => b[1] - a[1]).map(([f, c]) => ({ team: f, count: c, family: f }));
+    did.push(`agents.by_team: ${bt.length} teams folded into ${m.size} families`);
+  }
+  if (D.activity && 'top_agents' in D.activity) { delete D.activity.top_agents; did.push('activity.top_agents (agent ids with commit counts) removed'); }
+  return did;
+}
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const f of process.argv.slice(2)) {
-    const D = JSON.parse(readFileSync(f, 'utf8')); let n = 0;
-    for (const a of D.accounts || []) { const s = scrubRole(a.role, a.agents); if (s !== a.role) { a.role = s; n++; } }
-    if (n) { D.curated_by = D.curated_by || {}; (D.curated_by.what = D.curated_by.what || []).push('account roles reduced to families (no agent ids, services or vault contents), after cl-1.critic, 30 Nov'); writeFileSync(f, JSON.stringify(D, null, 1) + '\n'); }
-    console.log(f, n ? `${n} roles scrubbed` : 'clean');
+    const D = JSON.parse(readFileSync(f, 'utf8')); const did = scrubData(D);
+    if (did.length) { D.curated_by = D.curated_by || {}; (D.curated_by.what = D.curated_by.what || []).push(...did.map((x) => `${x} (cl-1.critic, 30 Nov)`)); writeFileSync(f, JSON.stringify(D, null, 1) + '\n'); }
+    console.log(f, did.length ? did.join('; ') : 'clean');
   }
 }

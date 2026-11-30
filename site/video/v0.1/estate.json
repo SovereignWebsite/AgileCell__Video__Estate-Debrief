@@ -909,19 +909,29 @@
   "total": 74,
   "by_team": [
    {
-    "team": "Customer and tool sites",
-    "count": 13,
+    "team": "sites and customers",
+    "count": 23,
     "family": "sites and customers"
    },
    {
-    "team": "Design",
-    "count": 6,
+    "team": "studio",
+    "count": 18,
     "family": "studio"
    },
    {
-    "team": "Maestro",
-    "count": 6,
+    "team": "maestros and routers",
+    "count": 10,
     "family": "maestros and routers"
+   },
+   {
+    "team": "security and policy",
+    "count": 9,
+    "family": "security and policy"
+   },
+   {
+    "team": "decisions and strategy",
+    "count": 6,
+    "family": "decisions and strategy"
    },
    {
     "team": "CRM",
@@ -929,149 +939,9 @@
     "family": "CRM"
    },
    {
-    "team": "Router",
-    "count": 4,
-    "family": "maestros and routers"
-   },
-   {
-    "team": "Conductor",
+    "team": "audio and social",
     "count": 3,
-    "family": "sites and customers"
-   },
-   {
-    "team": "Observability",
-    "count": 3,
-    "family": "security and policy"
-   },
-   {
-    "team": "Sites",
-    "count": 3,
-    "family": "sites and customers"
-   },
-   {
-    "team": "Strategy",
-    "count": 3,
-    "family": "decisions and strategy"
-   },
-   {
-    "team": "ABP",
-    "count": 2,
-    "family": "security and policy"
-   },
-   {
-    "team": "Accountant",
-    "count": 2,
-    "family": "security and policy"
-   },
-   {
-    "team": "Decisions",
-    "count": 2,
-    "family": "decisions and strategy"
-   },
-   {
-    "team": "Social",
-    "count": 2,
     "family": "audio and social"
-   },
-   {
-    "team": "Art director",
-    "count": 1,
-    "family": "studio"
-   },
-   {
-    "team": "Audience panel",
-    "count": 1,
-    "family": "studio"
-   },
-   {
-    "team": "Cartographer",
-    "count": 1,
-    "family": "decisions and strategy"
-   },
-   {
-    "team": "Creative director",
-    "count": 1,
-    "family": "studio"
-   },
-   {
-    "team": "Devops",
-    "count": 1,
-    "family": "security and policy"
-   },
-   {
-    "team": "Distribution",
-    "count": 1,
-    "family": "studio"
-   },
-   {
-    "team": "Factory",
-    "count": 1,
-    "family": "sites and customers"
-   },
-   {
-    "team": "Feedback",
-    "count": 1,
-    "family": "sites and customers"
-   },
-   {
-    "team": "Finance",
-    "count": 1,
-    "family": "studio"
-   },
-   {
-    "team": "Head of production",
-    "count": 1,
-    "family": "studio"
-   },
-   {
-    "team": "Library",
-    "count": 1,
-    "family": "studio"
-   },
-   {
-    "team": "Onboarding",
-    "count": 1,
-    "family": "sites and customers"
-   },
-   {
-    "team": "Slides",
-    "count": 1,
-    "family": "studio"
-   },
-   {
-    "team": "Startups",
-    "count": 1,
-    "family": "sites and customers"
-   },
-   {
-    "team": "Stories",
-    "count": 1,
-    "family": "studio"
-   },
-   {
-    "team": "Story editor",
-    "count": 1,
-    "family": "studio"
-   },
-   {
-    "team": "Studio manager",
-    "count": 1,
-    "family": "studio"
-   },
-   {
-    "team": "Studio",
-    "count": 1,
-    "family": "studio"
-   },
-   {
-    "team": "Suno",
-    "count": 1,
-    "family": "audio and social"
-   },
-   {
-    "team": "Vault keeper",
-    "count": 1,
-    "family": "security and policy"
    }
   ],
   "by_account": [
@@ -1378,48 +1248,6 @@
    {
     "repo": "Site__Agent__Security",
     "commits": 99
-   }
-  ],
-  "top_agents": [
-   {
-    "agent": "cl-6.maestro",
-    "commits": 222
-   },
-   {
-    "agent": "maestro.b",
-    "commits": 215
-   },
-   {
-    "agent": "decisions.b",
-    "commits": 209
-   },
-   {
-    "agent": "c.productions",
-    "commits": 166
-   },
-   {
-    "agent": "cl-6.decisions",
-    "commits": 129
-   },
-   {
-    "agent": "design.b.rounds",
-    "commits": 129
-   },
-   {
-    "agent": "startups.b",
-    "commits": 124
-   },
-   {
-    "agent": "conductor.b",
-    "commits": 123
-   },
-   {
-    "agent": "suno.b",
-    "commits": 114
-   },
-   {
-    "agent": "instagram.c",
-    "commits": 111
    }
   ],
   "by_account_per_day": {
@@ -1738,7 +1566,9 @@
  "curated_by": {
   "agent": "cl-1.productions.estate-debrief",
   "what": [
-   "account roles reduced to families (no agent ids, services or vault contents), after cl-1.critic, 30 Nov"
+   "account roles reduced to families (no agent ids, services or vault contents), after cl-1.critic, 30 Nov",
+   "agents.by_team: 33 teams folded into 7 families (cl-1.critic, 30 Nov)",
+   "activity.top_agents (agent ids with commit counts) removed (cl-1.critic, 30 Nov)"
   ]
  }
 }
