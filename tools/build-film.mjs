@@ -296,6 +296,9 @@ function columns(ds) {
   const w = 640, h = 220, pad = 30, max = Math.max(1, ...ds.map((d) => d.commits || 0)), cw = (w - pad) / Math.max(1, ds.length);
   return `<svg class="chart" viewBox="0 0 ${w} ${h + 40}" role="img" aria-label="Commits per day: ${esc(ds.map((d) => `${day(d.date)} ${fmt(d.commits)}`).join('; '))}">${ds.map((d, i) => { const bh = (h - 30) * (d.commits || 0) / max, x = pad + i * cw; return `<rect class="bar" x="${(x + cw * 0.15).toFixed(1)}" y="${(h - bh).toFixed(1)}" width="${(cw * 0.7).toFixed(1)}" height="${bh.toFixed(1)}" rx="3"/><text x="${(x + cw / 2).toFixed(1)}" y="${(h - bh - 6).toFixed(1)}" text-anchor="middle">${fmt(d.commits)}</text><text class="dim" x="${(x + cw / 2).toFixed(1)}" y="${h + 18}" text-anchor="middle">${esc(day(d.date).split(' ').slice(0, 2).join(' '))}</text>`; }).join('')}</svg>`;
 }
+// "Act here": a live page is linked; a file in another repository is named by its repository only (no path), since some of
+// those files hold session URLs and trigger ids (cl-1.critic, 30 Nov)
+const actHere = (u) => { if (!u) return null; const g = String(u).match(/^https:\/\/github\.com\/([^/]+\/[^/]+)\/(blob|tree|raw)\//); return g ? `in ${esc(g[1])}, in its agent's own session` : link(u, String(u).replace(/^https:\/\//, '')); };
 const srcLine = (ids) => { const s = sourcesOf(ids); return s.length ? `<p class="src">Source: ${s.map((x) => link(x.url, x.title)).join(', ')}</p>` : ''; };
 const hasExc = existsSync(join(dirname(dataPath), 'excluded.md'));
 const link = (u, t) => (u && /^https:\/\//.test(u) ? `<a href="${esc(u)}">${esc(t)}</a>` : esc(t));
@@ -310,7 +313,7 @@ const askSections = `<p>${esc(D.waiting_order ? String(D.waiting_order).replace(
 ${fld('Options', opts.length ? `<ul>${opts.map((o) => `<li>${esc(o.choice)}${o.then ? `: ${/^our reading:/i.test(String(o.then)) ? '(our reading) ' : ''}then ${esc(String(o.then).replace(/^our reading:\s*/i, '').replace(/^then\s+/i, '').replace(/^([A-Z])(?=[a-z])/, (m) => m.toLowerCase()))}` : ''}${r && String(o.choice).toLowerCase().trim() === String(r.choice).toLowerCase().trim() ? ' <strong>(recommended)</strong>' : ''}</li>`).join('')}</ul>` : null)}
 ${fld('Advice', r ? `${esc(r.by || 'The team')} recommends: ${esc(r.choice)}${r.why ? `, because ${esc(String(r.why).replace(/^because\s+/i, ''))}` : ''}.` : 'No recommendation written.')}
 ${fld('Blocks', b.what ? `${esc(b.what)}${who.length ? ` (${esc(who.join(', '))})` : ''}` : null)}${fld('Waiting since', (b.since || w.since) && esc(day(b.since || w.since)))}${fld('Takes', w.time_to_act && esc(w.time_to_act))}
-${fld('Act here', (w.act_link || w.link) ? link(w.act_link || w.link, String(w.act_link || w.link).replace(/^https:\/\//, '')) : null)}</dl></section>`; }).join('\n');
+${fld('Act here', actHere(w.act_link || w.link))}</dl></section>`; }).join('\n');
 const debriefLede = `${plural(waiting.length, 'ask')} wait on you today` + (() => { const by = byStatus(waiting, 'from').filter(([k]) => k !== 'unknown'); return by.length ? `, from ${list(by.map(([k, v]) => `${k === 'maestro note' ? "the maestros' notes" : 'the ' + k} (${fmt(v)})`))}` : ''; })() + `. Behind them: ${plural(accounts.length, 'account')}, ${plural(cells.length, 'cell')}, ${plural(D.agents?.total, 'agent')} and ${plural(D.repositories?.total, 'repository', 'repositories')}.`;
 const dbody = `<div class="mark">Estate debrief · the written debrief</div>
 <h1>The estate at ${esc(readNice)}</h1>
