@@ -48,7 +48,7 @@ const curated = [];
   // the studio writes "review" for most versions; on its own a viewer reads it as "waiting for me" (audience panel, round 3)
   for (const c of D.cells || []) for (const f of c.films || []) if (/^review$/i.test(f.status || '')) f.status = 'in studio review';
   // the count mixes agents, films, questions and repositories: an order, not a priority (story editor, round 3)
-  if (D.waiting_order) D.waiting_order = /unblock/i.test(D.waiting_order) ? 'ordered by things each answer unblocks, not by priority' : String(D.waiting_order).split(' (')[0].split(';')[0];
+  if (D.waiting_order) D.waiting_order = /unblock|names as waiting/i.test(D.waiting_order) ? 'ordered by things unblocked, not by priority' : String(D.waiting_order).split(' (')[0].split(';')[0];
   // agent names lists are not shown: counts and families only
   for (const t of D.agents?.by_team || []) delete t.names;
   D.curated_by = { agent: 'cl-1.productions.estate-debrief', what: curated };
@@ -241,7 +241,7 @@ const askSections = `<p>${esc(D.waiting_order ? String(D.waiting_order).replace(
   return `<section class="ask" aria-labelledby="ask-${i + 1}"><h3 id="ask-${i + 1}">${i + 1}. ${esc(w.title || w.what)}</h3>
 <p class="who">${esc(w.kind || 'ask')}${w.from ? ` · from the ${esc(w.from)}` : ''}${w.who ? ` · asked by ${esc(w.who)}` : ''}</p>
 <dl>${fld('The ask', esc(w.what))}${fld('What it is', w.context && esc(w.context))}${fld('Why you', w.why_dinis && esc(w.why_dinis))}
-${fld('Options', opts.length ? `<ul>${opts.map((o) => `<li>${esc(o.choice)}${o.then ? `: then ${esc(String(o.then).replace(/^then\s+/i, '').replace(/^([A-Z])(?=[a-z])/, (m) => m.toLowerCase()))}` : ''}${r && String(o.choice).toLowerCase().trim() === String(r.choice).toLowerCase().trim() ? ' <strong>(recommended)</strong>' : ''}</li>`).join('')}</ul>` : null)}
+${fld('Options', opts.length ? `<ul>${opts.map((o) => `<li>${esc(o.choice)}${o.then ? `: ${/^our reading:/i.test(String(o.then)) ? '(our reading) ' : ''}then ${esc(String(o.then).replace(/^our reading:\s*/i, '').replace(/^then\s+/i, '').replace(/^([A-Z])(?=[a-z])/, (m) => m.toLowerCase()))}` : ''}${r && String(o.choice).toLowerCase().trim() === String(r.choice).toLowerCase().trim() ? ' <strong>(recommended)</strong>' : ''}</li>`).join('')}</ul>` : null)}
 ${fld('Advice', r ? `${esc(r.by || 'The team')} recommends: ${esc(r.choice)}${r.why ? `, because ${esc(String(r.why).replace(/^because\s+/i, ''))}` : ''}.` : 'No recommendation written.')}
 ${fld('Blocks', b.what ? `${esc(b.what)}${who.length ? ` (${esc(who.join(', '))})` : ''}` : null)}${fld('Waiting since', (b.since || w.since) && esc(day(b.since || w.since)))}${fld('Takes', w.time_to_act && esc(w.time_to_act))}
 ${fld('Act here', (w.act_link || w.link) ? link(w.act_link || w.link, String(w.act_link || w.link).replace(/^https:\/\//, '')) : null)}</dl></section>`; }).join('\n');

@@ -65,3 +65,14 @@ Verdict: "it reads clearly and it is the studio's... Ready for Dinis after two c
 
 ## Creative director, safeguard
 - The films scene and its words say "the cells' own files list 10 films"; with data 0b5cbe2 both films are in. Done.
+
+# Story editor round 3, in v0.5 (01:48 UTC)
+- 1. Second person in the ask fields (data a972f69: none of "he", "him", "his", "Dinis" left in them). Done.
+- 2. Ask 1 option 2: "None is enforced; they stay drafts." Done.
+- 3. Order: "Ordered by things unblocked, not by priority" on every card and on the debrief. Done.
+- 4. Our readings marked "(our reading)" in the options. Done.
+- 5. Provider name: replaced by "a new AI voice" in the data and by the build's guard. Done.
+- 6. Higgsfield judgement attributed to the film. Done.
+- 7. SSC: "made by the Studio's agents, not by the conservatoire". Done.
+- 8. Times name their version ("a 1:19 watch, v0.5"). Done.
+- 9. A recommendation's caption gives its why. Done.

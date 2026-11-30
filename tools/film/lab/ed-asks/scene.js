@@ -44,7 +44,7 @@ const S = component({
     opts.slice(0, 3).forEach((o) => {
       yy += lh; const mark = isRec(o) ? '✓ ' : '○ ', m = measure(c, mark, fs, U, 700);
       text(c, mark, x, yy, { size: fs, weight: 700, color: isRec(o) ? C.mint : C.dim, U, alpha: al });
-      const s = `${o.choice || 'n/a'}${o.then ? `: then ${String(o.then).replace(/^then\s+/i, '').replace(/^([A-Z])(?=[a-z])/, (m) => m.toLowerCase())}` : ''}${isRec(o) ? ' (recommended)' : ''}`;
+      const s = `${o.choice || 'n/a'}${o.then ? `: ${/^our reading:/i.test(String(o.then)) ? '(our reading) ' : ''}then ${String(o.then).replace(/^our reading:\s*/i, '').replace(/^then\s+/i, '').replace(/^([A-Z])(?=[a-z])/, (m) => m.toLowerCase())}` : ''}${isRec(o) ? ' (recommended)' : ''}`;
       yy = para(c, s, x + m, yy, { size: fs, U, max: w - m, color: C.ink, weight: 500, lh: 1.3, alpha: al, lines: optLines });
     });
     if (!withRec) return yy;
