@@ -1,56 +1,60 @@
-// The films the cells made: one row per film, published and later versions first, with its cell, version and status
-// (a dot and the word). Rows that do not fit are counted as "+K more". All from estate.json cells[].films.
-import { C, component, headline, text, rrect, measure, ease, win, fmt, source } from '../ed-kit/kit.js';
+// The films the cells made: a film is one title in a cell, and each entry the cell lists is one of its versions.
+// One row per film, most versions first: title, latest version, status word (anything in brackets left out) and the
+// number of versions; the cell only when it differs from the title. Rows that do not fit are counted as "+K more".
+import { C, component, head, text, wrap, rrect, measure, ease, win, fmt, arr, FLOOR } from '../ed-kit/kit.js';
 
-const dot = (s) => (/published|approved|finished/.test(s) ? C.mint : /review|building|running|sprint/.test(s) ? C.teal : C.dim);
 const ver = (v) => (typeof v === 'string' && /\d/.test(v) ? v.replace(/^[^\d]*/, '').split('.').map((x) => parseInt(x, 10) || 0) : null);
 const cmpVer = (a, b) => { const x = ver(a) || [-1], y = ver(b) || [-1]; for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] ?? 0) - (y[i] ?? 0); if (d) return d; } return 0; };
+const word = (s) => String(s ?? 'n/a').replace(/\s*\([^)]*\)?/g, ' ').replace(/\s+/g, ' ').trim() || 'n/a';
+const vers = (k) => `${fmt(k)} ${k === 1 ? 'version' : 'versions'}`;
 
 const S = component({
-  id: 'ed-films', title: 'The films the cells made', seconds: 14,
-  beat: 'Every film in the estate, published first: its cell, its latest version and where it stands.',
+  id: 'ed-films', title: 'The films the cells made', seconds: 9,
+  beat: 'Every film in the estate, most versions first: its latest version, where it stands and how many versions it has had.',
 }, (c, F, t, D) => {
-  const U = F.U, hk = ease(win(t, 0, 0.8));
-  // a film is one title in a cell; the data lists one entry per version, so group by title and keep the latest
-  const films = (Array.isArray(D.cells) ? D.cells : []).filter(Boolean).flatMap((x) => { const by = {}; for (const f of (Array.isArray(x.films) ? x.films : []).filter(Boolean)) (by[f.title || x.title || 'n/a'] = by[f.title || x.title || 'n/a'] || []).push(f);
-    return Object.entries(by).map(([title, vs]) => { const last = [...vs].sort((a, b) => cmpVer(b.version, a.version))[0]; return { ...last, title, status: String(last.status || 'n/a').replace(/\s*\(.*\)$/, ''), versions: vs.length, cell: (x.title || x.name) === title ? '' : (x.title || x.name || 'n/a') }; }); });
-  films.sort((a, b) => (b.versions - a.versions) || cmpVer(b.version, a.version));
-  const n = films.length, nv = films.reduce((a, f) => a + f.versions, 0);
-  const yh = headline(c, F, [String(n) + (n === 1 ? ' film,' : ' films,'), String(nv), nv === 1 ? 'version.' : 'versions.'], String(nv), F.top + 7 * U, { alpha: hk });
-  if (!n) { text(c, 'No films in this reading yet.', F.x0, yh + 8 * U, { size: 3, color: C.dim, U }); source(c, F, 'estate.json cells, the films each cell lists'); return; }
-
-  const gy = yh + 3.4 * U, gh = F.bottom - gy, cols = F.P ? 1 : 2, gap = 3 * U, rh = F.P ? 8.6 * U : 5.6 * U;
-  const fit = Math.max(1, Math.floor(gh / rh)), cap = fit * cols, more = n > cap ? n - (cap - 1) : 0, shown = more ? films.slice(0, cap - 1) : films;
-  const per = Math.min(fit, Math.ceil((shown.length + (more ? 1 : 0)) / cols)), cw = (F.w - gap * (cols - 1)) / cols;
-  // fixed columns for the status word and the version badge, so they line up down the list
-  const stW = Math.max(...shown.map((f) => measure(c, f.status || 'n/a', 2.4, U, 500))), bW = Math.max(...shown.map((f) => measure(c, f.version || 'n/a', 2.4, U, 700))) + 1.6 * U;
-  shown.forEach((f, i) => {
-    const ki = ease(win(t, 0.3 + i * (1.4 / shown.length), 0.9 + i * (1.4 / shown.length)));
-    const x = F.x0 + Math.floor(i / per) * (cw + gap), y = gy + (i % per) * rh;
-    c.save(); c.globalAlpha = ki * 0.9; c.strokeStyle = C.line; c.lineWidth = Math.max(1, 0.2 * U); c.beginPath(); c.moveTo(x, y + rh); c.lineTo(x + cw, y + rh); c.stroke(); c.restore();
-    const st = f.status || 'n/a', v = f.version || 'n/a', l1 = F.P ? y + 3.8 * U : y + rh * 0.66;
-    // right side: status word, then the version badge
-    let right = x + cw - stW;
-    text(c, st, right, l1, { size: 2.4, weight: 500, color: C.dim, U, alpha: ki });
-    c.save(); c.globalAlpha = ki; c.fillStyle = dot(st); c.beginPath(); c.arc(right - 1.6 * U, l1 - 0.85 * U, 0.8 * U, 0, 7); c.fill(); c.restore();
-    right -= 3.6 * U;
-    const bw = bW;
-    c.save(); c.globalAlpha = ki; rrect(c, right - bw, l1 - 2.45 * U, bw, 3.2 * U, 0.8 * U, null, C.teal, Math.max(1, 0.2 * U)); c.restore();
-    text(c, v, right - bw / 2, l1, { size: 2.4, weight: 700, color: C.teal, U, align: 'center', alpha: ki });
-    right -= bw + 1.6 * U;
+  const U = F.U, fs = FLOOR, lh = fs * U * 1.22;
+  const films = arr(D.cells).filter(Boolean).flatMap((x) => {
+    const by = new Map(), cell = x.title || x.name || 'n/a';
+    for (const f of arr(x.films).filter(Boolean)) { const k = f.title || cell; by.set(k, [...(by.get(k) || []), f]); }
+    return [...by.entries()].map(([title, vs]) => { const last = [...vs].sort((a, b) => cmpVer(b.version, a.version))[0];
+      return { title, version: last.version || 'n/a', status: word(last.status), versions: vs.length, cell: cell === title ? '' : cell }; });
+  }).sort((a, b) => (b.versions - a.versions) || cmpVer(b.version, a.version));
+  const n = films.length, nv = films.reduce((s, f) => s + f.versions, 0), nw = fmt(n), vw = fmt(nv);
+  const yh = head(c, F, [nw, n === 1 ? 'film' : 'films', 'in', vw, nv === 1 ? 'version.' : 'versions.'], vw, t);
+  if (!n) { text(c, 'No films in this reading yet.', F.x0, yh + 9 * U, { size: fs, color: C.dim, U, weight: 500 }); return; }
+  // fixed columns for badge, status and count, sized to their longest entry
+  const bW = Math.max(...films.map((f) => measure(c, f.version, fs, U, 700))) + 1.6 * U;
+  const sW = Math.max(...films.map((f) => measure(c, f.status, fs, U, 500))), vW = Math.max(...films.map((f) => measure(c, vers(f.versions), fs, U, 500)));
+  const anyCell = films.some((f) => f.cell), g = 3 * U;
+  // landscape: title | cell | badge | status | versions; portrait: title and badge, then status, versions (and cell) under it
+  const titleW = F.P ? F.w - bW - g : (F.w - bW - sW - vW - 3 * g) * (anyCell ? 0.6 : 1) - g;
+  const cellX = F.x0 + titleW + g, cellW = F.P ? F.w : F.w - bW - sW - vW - 4 * g - titleW;
+  const layout = (f) => { const tl = wrap(c, f.title, fs, U, titleW, { weight: 700, lines: 2 }), cl = !F.P && f.cell ? wrap(c, f.cell, fs, U, cellW, { weight: 500, lines: 2 }) : [];
+    return { tl, cl, nl: F.P ? tl.length + 1 : Math.max(tl.length, cl.length) }; };
+  const L = films.map(layout), top = yh + 4 * U, minPad = 1.4 * U;
+  let k = n; const need = (m, extra) => L.slice(0, m).reduce((s, l) => s + l.nl * lh + minPad, 0) + (extra ? lh + minPad : 0);
+  while (k > 1 && need(k, k < n) > F.bottom - top) k--;
+  const more = n - k, pad = Math.min(4.4 * U, (F.bottom - top - need(k, more > 0) + k * minPad + (more ? minPad : 0)) / (k + (more ? 1 : 0)));
+  let y = top;
+  films.slice(0, k).forEach((f, i) => {
+    const ki = ease(win(t, 0.3 + i * 0.16, 0.9 + i * 0.16)), { tl, cl, nl } = L[i], h = nl * lh + pad, b0 = y + pad / 2 + 0.8 * lh;
+    if (i) { c.save(); c.globalAlpha = ki; c.strokeStyle = C.line; c.lineWidth = Math.max(1, 0.2 * U); c.beginPath(); c.moveTo(F.x0, y); c.lineTo(F.x1, y); c.stroke(); c.restore(); }
+    tl.forEach((l, j) => text(c, l, F.x0, b0 + j * lh, { size: fs, weight: 700, U, alpha: ki, max: titleW }));
+    const bx = F.P ? F.x1 - bW : F.x1 - vW - sW - 2 * g - bW, bh = fs * U * 1.15;
+    c.save(); c.globalAlpha = ki; rrect(c, bx, b0 - fs * U * 0.36 - bh / 2, bW, bh, 0.8 * U, null, C.mint, Math.max(1, 0.2 * U)); c.restore();
+    text(c, f.version, bx + bW / 2, b0, { size: fs, weight: 700, color: C.mint, U, align: 'center', alpha: ki });
+    const sc = /published|approved/.test(f.status) ? C.mint : C.dim;
     if (F.P) {
-      text(c, f.title || 'n/a', x, l1, { size: 3, weight: 700, U, alpha: ki, max: right - x });
-      text(c, f.cell, x, y + 7.2 * U, { size: 2.4, weight: 500, color: C.dim, U, alpha: ki, max: cw });
+      const yl = b0 + tl.length * lh; let x = F.x0;
+      const bits = [[f.status, sc], [vers(f.versions), C.dim], ...(f.cell ? [[f.cell, C.dim]] : [])];
+      bits.forEach(([s, col], j) => { const w = text(c, (j ? ' · ' : '') + s, x, yl, { size: fs, weight: 500, color: j ? C.dim : col, U, alpha: ki, max: F.x1 - x }); x += w; });
     } else {
-      const tw = (right - x) * 0.56;
-      text(c, f.title || 'n/a', x, l1, { size: 2.9, weight: 700, U, alpha: ki, max: tw - 1.4 * U });
-      text(c, f.cell, x + tw, l1, { size: 2.4, weight: 500, color: C.dim, U, alpha: ki, max: right - x - tw });
+      cl.forEach((l, j) => text(c, l, cellX, b0 + j * lh, { size: fs, weight: 500, color: C.dim, U, alpha: ki, max: cellW }));
+      text(c, f.status, F.x1 - vW - g - sW, b0, { size: fs, weight: 500, color: sc, U, alpha: ki });
+      text(c, vers(f.versions), F.x1, b0, { size: fs, weight: 500, color: C.dim, U, align: 'right', alpha: ki });
     }
+    y += h;
   });
-  if (more) {
-    const i = cap - 1, x = F.x0 + Math.floor(i / per) * (cw + gap), y = gy + (i % per) * rh;
-    text(c, `+${fmt(more)} more`, x, y + (F.P ? 4.8 * U : rh * 0.66), { size: 2.8, weight: 700, color: C.mint, U, alpha: ease(win(t, 1.6, 2.2)) });
-  }
-  source(c, F, 'estate.json cells, the films each cell lists', hk);
+  if (more) text(c, `+${fmt(more)} more ${more === 1 ? 'film' : 'films'} on the debrief page`, F.x0, y + pad / 2 + 0.8 * lh, { size: fs, weight: 700, color: C.mint, U, alpha: ease(win(t, 1.6, 2.2)) });
 });
 export const meta = S.meta, create = S.create;

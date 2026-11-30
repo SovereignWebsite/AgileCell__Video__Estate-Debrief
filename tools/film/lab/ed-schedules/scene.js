@@ -1,68 +1,76 @@
-// Schedules: the total, then each rhythm drawn as its own pulse over one week (hourly ones dense, daily seven, weekly one),
-// the split by account, and how they were counted. A teal playhead walks the week once the lanes are in.
-import { C, component, head, tile, text, para, wrap, rrect, measure, ease, win, fmt, source, arr, num } from '../ed-kit/kit.js';
+// Schedules: how many are written down, each rhythm as its own lane of ticks across one week, which accounts
+// write wakes and which write none (no wake written is not zero), and where the count comes from.
+import { C, component, head, text, para, wrap, rrect, measure, FLOOR, ease, win, fmt, arr, num } from '../ed-kit/kit.js';
 
-const PER_WEEK = { hourly: 168, 'twice daily': 14, daily: 7, weekdays: 5, weekly: 1, fortnightly: 0.5, monthly: 0.25 };
+const PER_WEEK = { hourly: 168, 'every 2 hours': 84, 'every 3 hours': 56, 'every 4 hours': 42, 'every 6 hours': 28, 'a few times a day': 21, 'twice daily': 14, 'twice a day': 14, daily: 7, weekdays: 5, weekly: 1 };
+const OFF = /^(off|none|disabled|off or not set|not set)$/i;
 
 const S = component({
-  id: 'ed-schedules', title: 'Schedules, by rhythm', seconds: 14,
-  beat: 'How many schedules wake the agents, each rhythm as a pulse across one week, and the split by account.',
+  id: 'ed-schedules', title: 'Schedules, by rhythm', seconds: 8,
+  beat: 'How many schedules agents write down, each rhythm as a lane across one week, and which accounts write them.',
 }, (c, F, t, D) => {
-  const U = F.U, S0 = D.schedules || {}, total = num(S0.total), tw = fmt(total);
-  const yh = head(c, F, [tw, 'schedules', 'keep', 'the', 'agents', 'waking'], tw, t);
-  const k = ease(win(t, 0.4, 2)), gap = 2.4 * U, ty = yh + 6 * U;
-  const acc = arr(S0.by_account).map((r) => `${r?.account ?? "n/a"}\u00a0${fmt(num(r?.count))}`);
-  const accS = 'By account: ' + (acc.length ? acc.join("\u00a0· ") : 'n/a');
-  const note = `How counted: ${String(S0.how_counted || "n/a").replace(/[.\s]+$/, "")}. Counted from what agents write in public, never read from Claude.`;
-  const fa = ease(win(t, 1.4, 2.2));
+  const U = F.U, S0 = D.schedules || {}, total = num(S0.total), tw = fmt(total), L = FLOOR * U * 1.35;
+  const yh = head(c, F, [tw, total === 1 ? 'schedule' : 'schedules', 'written', 'down'], total == null ? null : tw, t);
+  // accounts: those with a count, then the rest by name ("not written" is not the same as zero)
+  const withN = arr(S0.by_account).filter((r) => (num(r?.count) || 0) > 0).sort((a, b) => num(b.count) - num(a.count));
+  const has = new Set(withN.map((r) => String(r.account)));
+  const others = arr(D.accounts).map((a) => String(a?.id ?? '')).filter((id) => id && !has.has(id));
+  const accS = withN.length ? withN.map((r) => `${r.account} ${fmt(num(r.count))}`).join('  ·  ') : 'none';
+  const notS = others.length ? `Not written: ${others.join(', ')}` : '';
+  const note = 'From what agents write in their own areas.';
+  const a1 = ease(win(t, 1.0, 1.8)), a2 = ease(win(t, 1.3, 2.1)), a3 = ease(win(t, 1.6, 2.4));
   let lx, lw, ly, lb;
   if (F.P) {
-    const th = 20 * U; tile(c, F, F.x0, ty, F.w * 0.48, th, total == null ? 'n/a' : fmt(Math.round(total * k)), 'schedules in all', { alpha: ease(win(t, 0.2, 0.9)) });
-    para(c, accS, F.x0 + F.w * 0.48 + gap, ty + 6 * U, { size: 2.6, U, max: F.w * 0.52 - gap, alpha: ease(win(t, 1.2, 2)), lines: 4 });
-    const lh = 2.5 * U * 1.35, fy = F.bottom - 1.2 * U - 2 * lh;
-    para(c, note, F.x0, fy, { size: 2.5, U, max: F.w, alpha: fa, lines: 3 });
-    lx = F.x0; lw = F.w; ly = ty + th + 8 * U; lb = fy - 9 * U;
+    const nn = notS ? wrap(c, notS, FLOOR, U, F.w).length : 0;
+    let y = F.bottom - 1.2 * U;
+    text(c, note, F.x0, y, { size: FLOOR, weight: 500, color: C.dim, U, alpha: a3 });
+    y -= 4 * U + L;
+    if (nn) { para(c, notS, F.x0, y - (nn - 1) * L, { size: FLOOR, U, max: F.w, color: C.dim, alpha: a2 }); y -= nn * L; }
+    text(c, accS, F.x0, y, { size: FLOOR, weight: 700, color: C.ink, U, alpha: a1, max: F.w }); y -= L;
+    text(c, 'Wakes written by account', F.x0, y, { size: FLOOR, weight: 600, color: C.dim, U, alpha: a1 });
+    lx = F.x0; lw = F.w; ly = yh + 11 * U; lb = y - 7 * U;
   } else {
-    const cw = 50 * U, th = 21 * U;
-    tile(c, F, F.x0, ty, cw, th, total == null ? 'n/a' : fmt(Math.round(total * k)), 'schedules in all', { alpha: ease(win(t, 0.2, 0.9)) });
-    const ya = para(c, accS, F.x0, ty + th + 5 * U, { size: 2.6, U, max: cw, color: C.ink, alpha: ease(win(t, 1.2, 2)), lines: 3 });
-    para(c, note, F.x0, ya + 5 * U, { size: 2.5, U, max: cw, alpha: fa, lines: 4 });
-    lx = F.x0 + cw + 8 * U; lw = F.x1 - lx; ly = ty + 3 * U; lb = F.bottom - 8 * U;
+    const cw = 50 * U; let y = yh + 9 * U;
+    text(c, 'Wakes written by account', F.x0, y, { size: FLOOR, weight: 600, color: C.dim, U, alpha: a1 }); y += L * 1.2;
+    withN.slice(0, 4).forEach((r) => { text(c, String(r.account), F.x0, y, { size: FLOOR, weight: 700, U, alpha: a1 }); text(c, fmt(num(r.count)), F.x0 + 16 * U, y, { size: FLOOR, weight: 700, U, alpha: a1 }); y += L; });
+    if (!withN.length) { text(c, 'none', F.x0, y, { size: FLOOR, weight: 600, color: C.dim, U, alpha: a1 }); y += L; }
+    if (notS) y = para(c, notS, F.x0, y + 1.5 * U, { size: FLOOR, U, max: cw, color: C.dim, alpha: a2, lines: 3 }) + L;
+    para(c, note, F.x0, Math.max(y + 1.5 * U, F.bottom - 1.2 * U - L), { size: FLOOR, U, max: cw, color: C.dim, alpha: a3, lines: 2 });
+    lx = F.x0 + cw + 8 * U; lw = F.x1 - lx; ly = yh + 11 * U; lb = F.bottom - 1 * U;
   }
-  const rows = arr(S0.by_rhythm).map((r) => ({ name: String(r?.rhythm ?? 'n/a'), n: num(r?.count) }));
-  text(c, 'Each rhythm across one week', lx, ly - 3 * U, { size: 2.6, weight: 700, U, alpha: ease(win(t, 0.5, 1.1)) });
-  if (!rows.length) { text(c, 'No rhythms listed in this reading.', lx, ly + 5 * U, { size: 2.8, weight: 500, color: C.dim, U }); }
-  else {
-    const rh = Math.min((lb - ly) / rows.length, 11 * U), maxN = Math.max(1, ...rows.map((r) => r.n || 0));
-    const labW = Math.min(lw * 0.36, Math.max(...rows.map((r) => measure(c, r.name, 2.8, U, 600) + measure(c, fmt(r.n) + ' ', 3.4, U, 800))) + 3 * U);
-    const tx = lx + labW, trk = lw - labW, sweep = ease(win(t, 0.6, 2.2));
-    rows.forEach((r, i) => {
-      const y = ly + i * rh, h = rh * 0.62, yb = y + (rh - h) / 2, a = ease(win(t, 0.4 + i * 0.12, 1 + i * 0.12));
-      const wn = text(c, fmt(r.n) + ' ', lx, yb + h * 0.66, { size: 3.4, weight: 800, color: C.teal, U, alpha: a });
-      text(c, r.name, lx + wn, yb + h * 0.66, { size: 2.8, weight: 600, U, alpha: a, max: labW - wn - U });
-      c.save(); c.globalAlpha = a; rrect(c, tx, yb, trk, h, 0.6 * U, 'rgba(255,255,255,0.04)', C.line, Math.max(1, 0.2 * U)); c.restore();
-      const per = PER_WEEK[r.name.toLowerCase().trim()], th2 = h * (0.35 + 0.55 * (r.n || 0) / maxN);
-      c.save(); c.fillStyle = C.mint;
-      if (per && r.n) {
-        // one tick per wake across the week
-        const nT = Math.max(1, Math.round(per)), step = trk / nT, tkw = Math.max(1, Math.min(0.5 * U, step * 0.45));
-        for (let j = 0; j < nT; j++) { const x = tx + step * (j + 0.5); if (x - tx > trk * sweep) break; c.fillRect(x - tkw / 2, yb + (h - th2) / 2, tkw, th2); }
-      } else if (r.n) {
-        // a rhythm the film does not know: one dot per schedule
-        const nD = Math.min(r.n, 40), step = trk / nD;
-        for (let j = 0; j < nD; j++) { const x = tx + step * (j + 0.5); if (x - tx > trk * sweep) break; c.beginPath(); c.arc(x, yb + h / 2, Math.min(h * 0.18, step * 0.35), 0, 7); c.fill(); }
-      }
-      c.restore();
-    });
-    // day marks under the lanes, and a teal playhead walking the week after the lanes are in
-    const yb2 = ly + rows.length * rh;
-    ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].forEach((d, j) => text(c, d, tx + trk * (j + 0.5) / 7, yb2 + 2.6 * U, { size: 2.4, weight: 500, color: C.dim, U, align: 'center', alpha: ease(win(t, 1.4, 2)) }));
-    if (t > 2.2) {
-      const p = ((t - 2.2) / 8) % 1, x = tx + trk * p;
-      c.save(); c.globalAlpha = 0.85 * ease(win(t, 2.2, 2.8)); c.strokeStyle = C.teal; c.lineWidth = Math.max(1, 0.3 * U);
-      c.beginPath(); c.moveTo(x, ly); c.lineTo(x, yb2); c.stroke(); c.restore();
+  let rows = arr(S0.by_rhythm).map((r) => ({ name: String(r?.rhythm ?? 'n/a'), n: num(r?.count) })).sort((a, b) => (OFF.test(a.name) ? 1 : 0) - (OFF.test(b.name) ? 1 : 0));
+  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  if (!rows.length) { text(c, 'No rhythms listed in this reading.', lx, ly + 5 * U, { size: FLOOR, weight: 500, color: C.dim, U }); return; }
+  // fewer, bigger lanes: as many as fit at 9 units, the rest as '+K more'
+  const fit = Math.max(1, Math.floor((lb - ly) / (6.4 * U)));
+  let more = 0; if (rows.length > fit) { more = rows.length - (fit - 1); rows = rows.slice(0, fit - 1); }
+  const rh = Math.min((lb - ly) / (rows.length + (more ? 1 : 0)), 11 * U);
+  const labW = Math.min(lw * 0.4, Math.max(...rows.map((r) => measure(c, fmt(r.n) + '  ' + (OFF.test(r.name.trim()) ? '' : r.name), FLOOR, U, 700))) + 3 * U);
+  const tx = lx + labW, trk = lw - labW, sweep = ease(win(t, 0.6, 2.2));
+  // day marks over the lanes
+  const dw = Math.max(...days.map((d) => measure(c, d, FLOOR, U, 500))) + 1.6 * U <= trk / 7;
+  days.forEach((d, j) => text(c, dw ? d : d.slice(0, 2), tx + trk * (j + 0.5) / 7, ly - 2 * U, { size: FLOOR, weight: 500, color: C.dim, U, align: 'center', alpha: ease(win(t, 0.6, 1.2)) }));
+  rows.forEach((r, i) => {
+    const y = ly + i * rh, h = rh * 0.7, yb = y + (rh - h) / 2, a = ease(win(t, 0.4 + i * 0.12, 1 + i * 0.12)), base = y + rh / 2 + FLOOR * U * 0.36;
+    const off = OFF.test(r.name.trim());
+    const wn = text(c, fmt(r.n), lx, base, { size: FLOOR, weight: 800, color: C.ink, U, alpha: a });
+    const ls = off ? [] : wrap(c, r.name, FLOOR, U, labW - wn - 3 * U, { weight: 600 });
+    ls.slice(0, 2).forEach((l, j) => text(c, l, lx + wn + 1.6 * U, base + (j - (Math.min(2, ls.length) - 1) / 2) * FLOOR * U * 1.1, { size: FLOOR, weight: 600, color: C.dim, U, alpha: a }));
+    c.save(); c.globalAlpha = a; rrect(c, tx, yb, trk, h, 0.8 * U, 'rgba(255,255,255,0.04)', C.line, Math.max(1, 0.2 * U)); c.restore();
+    if (off) { text(c, 'off or not set', tx + 2.4 * U, base, { size: FLOOR, weight: 500, color: C.dim, U, alpha: a }); return; }
+    const per = PER_WEEK[r.name.toLowerCase().trim()];
+    c.save(); c.globalAlpha = a; c.fillStyle = C.mint;
+    if (per && r.n) {
+      // one tick per wake across the week
+      const nT = Math.max(1, Math.round(per)), step = trk / nT, tkw = Math.max(1, Math.min(0.6 * U, step * 0.45)), th2 = h * 0.6;
+      for (let j = 0; j < nT; j++) { const x = tx + step * (j + 0.5); if (x - tx > trk * sweep) break; c.fillRect(x - tkw / 2, yb + (h - th2) / 2, tkw, th2); }
+    } else if (r.n) {
+      // a rhythm the film cannot place on a clock: one dot per schedule
+      const nD = Math.min(r.n, 40), step = trk / nD;
+      for (let j = 0; j < nD; j++) { const x = tx + step * (j + 0.5); if (x - tx > trk * sweep) break; c.beginPath(); c.arc(x, yb + h / 2, Math.min(h * 0.18, step * 0.35), 0, 7); c.fill(); }
     }
-  }
-  source(c, F, 'estate.json, schedules', ease(win(t, 1, 2)));
+    c.restore();
+  });
+  if (more) text(c, `+${more} more`, lx, ly + rows.length * rh + rh / 2 + FLOOR * U * 0.36, { size: FLOOR, weight: 500, color: C.dim, U });
 });
 export const meta = S.meta, create = S.create;

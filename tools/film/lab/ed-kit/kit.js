@@ -61,24 +61,30 @@ export function headline(c, F, words, accent, y, { size, alpha = 1, align = 'lef
 // v0.2 (art director, note 2): no source line on running scenes; sources are in the transcript, the debrief page and the end card
 export function source() {}
 
-// Horizontal bars: rows of { label, value }, scaled to the largest, with the value at the end of each bar
+// Horizontal bars: rows of { label, value }, scaled to the largest, with the value at the end of each bar.
+// v0.2: every word at the floor; the label column fits the longest label (capped at 48% of the width) and a longer label
+// wraps to two lines, never an ellipsis. Returns the height the rows use.
 export function bars(c, F, rows, x, y, w, h, t, { color = C.mint, accentFirst = false, labelW } = {}) {
-  const n = rows.length || 1, rowH = Math.min(h / n, 9 * F.U), max = Math.max(1, ...rows.map((r) => r.value || 0)), U = F.U;
-  const lw = labelW ?? Math.min(w * 0.38, Math.max(...rows.map((r) => measure(c, r.label, 2.8, U, 600))) + 2 * U);
+  const U = F.U, n = rows.length || 1, max = Math.max(1, ...rows.map((r) => r.value || 0)), lh = FLOOR * U * 1.12;
+  const cap = w * 0.48, lw = labelW ?? Math.min(cap, Math.max(0, ...rows.map((r) => measure(c, r.label, FLOOR, U, 600))) + 2.4 * U);
+  const lines = rows.map((r) => { const ls = wrap(c, r.label, FLOOR, U, lw - 2 * U, { weight: 600 }); return ls.length > 2 ? [ls[0], ls.slice(1).join(' ')] : ls; });
+  const rowH = Math.min(h / n, 9 * U), vw = Math.max(0, ...rows.map((r) => measure(c, fmt(r.value || 0), FLOOR, U, 700))) + 2 * U;
   rows.forEach((r, i) => {
-    const k = ease(win(t, 0.15 + i * 0.12, 0.9 + i * 0.12)), yy = y + i * rowH, bw = (w - lw - 9 * U) * (r.value || 0) / max * k;
-    text(c, r.label, x, yy + rowH * 0.62, { size: 2.8, weight: 600, color: C.ink, U, max: lw - 1.5 * U, alpha: win(t, i * 0.1, 0.3 + i * 0.1) });
-    rrect(c, x + lw, yy + rowH * 0.22, bw, rowH * 0.56, rowH * 0.12, i === 0 && accentFirst ? C.amber : color);
-    text(c, fmt(Math.round((r.value || 0) * k)), x + lw + bw + 1.4 * U, yy + rowH * 0.64, { size: 2.8, weight: 700, color: C.ink, U, alpha: k });
+    const k = ease(win(t, 0.15 + i * 0.12, 0.9 + i * 0.12)), yy = y + i * rowH, mid = yy + rowH / 2, bw = Math.max(0, w - lw - vw) * (r.value || 0) / max * k;
+    const ls = lines[i], la = win(t, i * 0.1, 0.3 + i * 0.1), bh = Math.min(rowH * 0.56, 4.4 * U);
+    ls.forEach((l, j) => text(c, l, x, mid + (j - (ls.length - 1) / 2) * lh + FLOOR * U * 0.36, { size: FLOOR, weight: 600, color: C.ink, U, alpha: la }));
+    rrect(c, x + lw, mid - bh / 2, bw, bh, bh * 0.2, i === 0 && accentFirst ? C.amber : color);
+    text(c, fmt(Math.round((r.value || 0) * k)), x + lw + bw + 1.2 * U, mid + FLOOR * U * 0.36, { size: FLOOR, weight: 700, color: C.ink, U, alpha: k });
   });
+  return rowH * rows.length;
 }
 
-// A tile: a big number with a label under it
+// A tile: a big number with a label under it (the label at the floor)
 export function tile(c, F, x, y, w, h, value, label, { color = C.mint, alpha = 1, big = 9 } = {}) {
   const U = F.U; c.save(); c.globalAlpha = clamp(alpha);
   rrect(c, x, y, w, h, 2 * U, 'rgba(255,255,255,0.05)', C.line, Math.max(1, 0.25 * U)); c.restore();
   text(c, value, x + 2.5 * U, y + h * 0.55, { size: big, weight: 800, color, U, alpha });
-  text(c, label, x + 2.5 * U, y + h * 0.84, { size: 2.6, weight: 600, color: C.dim, U, alpha, max: w - 4 * U });
+  text(c, label, x + 2.5 * U, y + h * 0.84, { size: FLOOR, weight: 600, color: C.dim, U, alpha, max: w - 4 * U });
 }
 
 export function component(meta, draw) {
