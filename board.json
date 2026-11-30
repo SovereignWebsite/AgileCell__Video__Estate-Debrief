@@ -57,8 +57,13 @@
     },
     {
       "id": "B10",
-      "column": "todo",
+      "column": "done",
       "what": "Morning refresh: the analyst's final data (by 04:30) and the panel's read of v0.4; rebuild as v0.5 only if they change the film"
+    },
+    {
+      "id": "B12",
+      "column": "todo",
+      "what": "Dinis watches v0.8; his notes make v0.9, or his approval of the exact version makes a release (RELEASES.md)"
     }
   ]
 }

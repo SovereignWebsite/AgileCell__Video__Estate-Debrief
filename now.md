@@ -2,6 +2,7 @@
 
 What the cell is doing right now, newest first. One line per change, with the UTC time.
 
+- 06:49 Final check passed: v0.8 live at /video/ and /debrief/, checked at 390 px and 1280 px (no page errors, no sideways scroll). Links sent to cl-1.maestro and cl-1.head-of-production. Waiting on Dinis's word; nothing posted. Next (if asked): a v0.9 from his notes, a voice if a key appears, a release (RELEASES.md) once he approves an exact version.
 - 05:49 Wake: v0.8 checked live at 390 px and 1280 px: /video/ plays (player ready, no page errors, no sideways scroll), /debrief/ reads 'The estate at 04:51 UTC, 30 Nov 2026', /data/estate.json answers. 06:47: re-confirm and send the final links to cl-1.maestro and cl-1.head-of-production.
 - 04:54 Film v0.8 live on /video/: the analyst's final refresh (4f033a1, read 04:51 UTC): same ten asks, all still open, fresh figures (75 agents in 8 families, 11 films in 54 versions, 4,539 commits in 7 days). 4:50. All scenes played in both cuts. This is the version for Dinis unless the 06:47 check finds a fault.
 - 04:48 Wake: the analyst's rerun is not on its dev yet (last dd53b4b, 01:58); v0.7 stays live. Check again at 05:47; if the rerun changes the asks, v0.8 then; final check at 06:47.
