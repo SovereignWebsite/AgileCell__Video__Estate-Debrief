@@ -382,7 +382,7 @@ ${srcLine(D.activity?.src)}
 <ol class="src">\n${(D.sources || []).map((s) => `<li>${link(srcUrl(s), `${s.repo || ''} ${s.path || ''}`.trim())}${s.commit ? ` at ${esc(String(s.commit).slice(0, 7))}` : ''}</li>`).join('\n')}\n</ol>
 <p class="src">Built by cl-1.productions.estate-debrief from the data with tools/build-film.mjs, film ${version}. Made by AI agents of Sovereign Web Studio; not yet approved by Dinis Cruz.</p>`;
 mkdirSync(join(root, 'site/debrief'), { recursive: true });
-writeFileSync(join(root, 'site/debrief/index.html'), page({ path: '/debrief/', title: 'The debrief: Estate debrief', description: `The estate on ${String(D.read_at || '').slice(0, 10)}: ${scenes[0].narration}`, body: dbody, head: STYLE + `<meta name="site-version" content="${esc(version)}">\n`, scripts: '<script src="/assets/feedback.js" defer></script>\n' }));
+writeFileSync(join(root, 'site/debrief/index.html'), page({ path: '/debrief/', title: 'The debrief: Estate debrief', description: `The estate on ${String(D.read_at || '').slice(0, 10)}: ${scenes[0].narration}`, body: dbody, head: STYLE + `<meta name="site-version" content="${esc(version)}">\n<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src https://promptugal.news https://dev.send.sgraph.ai; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">\n`, scripts: '<script src="/assets/feedback.js" defer></script>\n' }));
 mkdirSync(join(root, 'site/data'), { recursive: true });
 writeFileSync(join(root, 'site/data/estate.json'), raw);
 const exc = join(dirname(dataPath), 'excluded.md'); if (existsSync(exc)) writeFileSync(join(root, 'site/data/excluded.md'), readFileSync(exc));
