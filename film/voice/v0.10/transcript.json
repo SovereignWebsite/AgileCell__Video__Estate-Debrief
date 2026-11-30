@@ -1,0 +1,110 @@
+[
+ {
+  "id": "ed2-cover",
+  "say": "10 asks wait on you today, read from public GitHub at four fifty-one this morning. Here they are, then the estate behind them.",
+  "heard": "10. Asks, wait on you today? Read from public GitHub at 4.51 this morning. Here they are. Then the estate behind them.",
+  "match": 0.91
+ },
+ {
+  "id": "ed2-asksmap",
+  "say": "Each light is an ask, placed where it lives in your estate. They are ordered by how much each answer unblocks, not by priority.",
+  "heard": "Each light is an ask, placed where it lives in your estate. They are ordered by how much each answer unblocks, not by priority.",
+  "match": 1.0
+ },
+ {
+  "id": "ed2-sign",
+  "say": "4 asks are to watch and sign. Signing is your yes to one exact version; until then, nothing is posted.",
+  "heard": "Four asks are to watch and sign. Signing is your yes to one exact version. Until then, nothing is posted.",
+  "match": 0.95
+ },
+ {
+  "id": "ed2-asks-1",
+  "say": "Ask 1: Account B's draft behaviour policies. C L 2 A B P drafted Agent Behaviour Policies for account B. 3 choices. Held until you answer: no policy for account B's agents is enforced.",
+  "heard": "Ask 1. Account B's Draft Behavior Policies. CL2ABP. Drafted Agent Behavior Policies for Account B. Three choices. Held until you answer. No policy for Account B's agents is enforced.",
+  "match": 0.79
+ },
+ {
+  "id": "ed2-asks-2",
+  "say": "Ask 2: Newsreel version 0.4 and version 0.5, and five questions. A mock-up of the PrompTugal news newsreel. 2 choices. Held until you answer: the next newsreel version and any public cut; nothing is published.",
+  "heard": "Ask 2. Newsreel version 0.4 and version 0.5. And 5 questions. A mock-up of the Promptical News Newsreel. Two choices. Held until you answer. The next newsreel version and any public cut. Nothing is published.",
+  "match": 0.92
+ },
+ {
+  "id": "ed2-asks-3",
+  "say": "Ask 3: ABP film treatment version 0.3: five open questions. A film for RiskMandate on Agent Behaviour Policies, from one agent to hundreds. 2 choices. C L 3 productions A B P recommends: Keep both agent numbers, with their scopes. Held until you answer: the ABP film build.",
+  "heard": "Ask 3. ABP Film Treatment Version 0.3. K5 Open Questions. A film for risk mandate on agent behavior policies. From one agent to hundreds. Two choices. CL3 Productions. ABP recommends. Keep both agent numbers with their scopes. Held until you answer. The ABP Film Build.",
+  "match": 0.82
+ },
+ {
+  "id": "ed2-asksrun-4",
+  "say": "Ask number 4: AgileCells I a C: set its variable and secret, merge its pull request.",
+  "heard": "Ask number four, Agile cells, I a C, set its variable in secret. Merge its pull request.",
+  "match": 0.79
+ },
+ {
+  "id": "ed2-asksrun-5",
+  "say": "Ask 5: Start three waiting film cells.",
+  "heard": "Ask 5. Start 3 waiting film cells.",
+  "match": 0.86
+ },
+ {
+  "id": "ed2-asksrun-6",
+  "say": "Ask 6: Higgsfield showreel version 0.4. It takes two minutes sixteen to watch.",
+  "heard": "Ask 6. Higgs Field Showreel Version 0.4. It takes 2 minutes 16 to watch.",
+  "match": 0.74
+ },
+ {
+  "id": "ed2-asksrun-7",
+  "say": "Ask 7: SSC folk heritage: two films.",
+  "heard": "Ask 7. SSC Folk Heritage. Two films.",
+  "match": 1.0
+ },
+ {
+  "id": "ed2-asksrun-8",
+  "say": "Ask 8: Merge two agent home repositories.",
+  "heard": "Ask 8. Merge two agent home repositories.",
+  "match": 1.0
+ },
+ {
+  "id": "ed2-asksrun-9",
+  "say": "Ask 9: How we publish version 0.4. It takes one minute thirty-one to watch.",
+  "heard": "Ask 9. How we publish version 0.4. It takes 1 minute 31 to watch.",
+  "match": 0.83
+ },
+ {
+  "id": "ed2-asksrun-10",
+  "say": "Ask 10: Let the agent C L 2 instagram make its key.",
+  "heard": "Ask 10. Let the agent CL2, Instagram, make its key.",
+  "match": 0.82
+ },
+ {
+  "id": "ed2-estate",
+  "say": "Every ask has its detail on the debrief page. Behind them: 11 accounts, 75 agents, 16 cells and 159 repositories. Agents name 73 sessions; 44 say they are active.",
+  "heard": "Every ask has its detail on the debrief page. Behind them, 11 accounts, 75 agents, 16 cells, and 159 repositories. Agents name 73 sessions. 44 say they are active.",
+  "match": 1.0
+ },
+ {
+  "id": "ed2-films",
+  "say": "The cells list 11 films in 54 versions.",
+  "heard": "The cells list 11 films in 54 versions.",
+  "match": 1.0
+ },
+ {
+  "id": "ed2-pulse",
+  "say": "Four thousand, eight hundred and eighteen commits since Monday 23 November; the busiest day was Sunday.",
+  "heard": "4,818 commits since Monday the 23rd November. The busiest day was Sunday.",
+  "match": 0.64
+ },
+ {
+  "id": "ed2-clocks",
+  "say": "8 schedules are written down; 2 accounts with agents write none.",
+  "heard": "Eight schedules are written down. Two accounts with agents write none.",
+  "match": 0.82
+ },
+ {
+  "id": "ed2-end",
+  "say": "10 asks need you. The detail, with every link, is on the debrief page.",
+  "heard": "10 asks need you. The detail with every link is on the debrief page.",
+  "match": 1.0
+ }
+]

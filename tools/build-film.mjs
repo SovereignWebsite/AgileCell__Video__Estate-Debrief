@@ -153,11 +153,18 @@ const visualScenes = [
   S('ed2-end', 7, 'End card', `${plural(waiting.length, 'ask')} need you. The detail, with every link, is on the debrief page.`, []),
 ];
 const scenes = visual ? visualScenes : textScenes;
+// --voice <dir>: voice clips made for this version (clips.json of {id, audio, lead, tail, seconds}); each scene takes its
+// clip, and its length becomes the clip's (lead + clip + tail), never shorter than 0.6 of the picture's own length.
+const voiceDir = opt('--voice', null) ? resolve(root, opt('--voice')) : null, clipsOf = {};
+if (voiceDir) for (const c of JSON.parse(readFileSync(join(voiceDir, 'clips.json'), 'utf8'))) clipsOf[c.id] = c;
+for (const sc of scenes) { const c = clipsOf[sc.id]; if (!c) continue; sc.audio = c.audio; sc.lead = c.lead; sc.tail = c.tail; sc.seconds = Math.round(Math.max(c.seconds, sc.seconds * 0.6) * 100) / 100; }
+const voiced = scenes.some((x) => x.audio);
 const total = scenes.reduce((s, x) => s + x.seconds, 0);
 const vdir = join(root, 'site/video', version), base = `/video/${version}/`;
 const production = {
   id: 'estate-debrief', version, player: 2, title: 'Estate debrief', theme: 'navy', format: { w: 1280, h: 720 },
-  label: 'Made by AI agents · no voice · sources on the page', brand_logo: `${base}assets/brand/sws-wordmark-navy.svg`, brand_corner: true,
+  label: voiced ? 'Voice made by AI · sources on the page' : 'Made by AI agents · no voice · sources on the page',
+  ...(voiced ? { voice: { made_by_ai: true, provider: 'Mistral', model: 'voxtral-mini-tts-3', voice: 'voice_3150 (a stock preset)', speed: 1.1, made_by: 'cl-1.productions.sovereign-creation, from this cell\'s script', checked: 'machine transcript; a person listens once before approval' } } : {}), brand_logo: `${base}assets/brand/sws-wordmark-navy.svg`, brand_corner: true,
   captions_in_frame: true, studio_line: false, label_end_only: false,
   // v0.2: the pill wholly above the bottom fifth (creative director), the words band below it, scenes above both (kit F.bottom)
   safe_area: { scale: 1, top: 0, captions: 0.86, label: 0.68, landscape: { captions: 0.9, label: 0.7 } },
@@ -225,6 +232,7 @@ if (existsSync(vdir) && !force) { console.error(`${version} exists: earlier vers
 
 mkdirSync(join(vdir, 'lab'), { recursive: true });
 cpSync(join(root, 'tools/film/assets'), join(vdir, 'assets'), { recursive: true });
+if (voiceDir) cpSync(join(voiceDir, 'audio'), join(vdir, 'audio'), { recursive: true });
 for (const id of readdirSync(join(root, 'tools/film/lab'))) if (statSync(join(root, 'tools/film/lab', id)).isDirectory()) cpSync(join(root, 'tools/film/lab', id), join(vdir, 'lab', id), { recursive: true });
 writeFileSync(join(vdir, 'estate.json'), raw);
 writeFileSync(join(vdir, 'scenes.json'), JSON.stringify(production, null, 1) + '\n');
@@ -238,7 +246,7 @@ const vtitle = `Estate debrief, film ${version}`, vdesc = `Version ${version} of
 const vbody = (live) => `<div class="mark">Estate debrief · the film</div>
 <h1>${live ? 'The film' : `The film, ${version}`}</h1>
 <p class="lede">${esc(scenes[0].narration)}</p>
-<p>Version ${version}${live ? ' (the latest)' : ''}, data read ${esc(readNice)}. It plays in your browser, silent with the words on screen; no voice yet. In review: not yet approved by Dinis Cruz.</p>
+<p>Version ${version}${live ? ' (the latest)' : ''}, data read ${esc(readNice)}. ${voiced ? 'It plays in your browser with an AI voice (press Play for sound) and the words on screen.' : 'It plays in your browser, silent with the words on screen; no voice yet.'} In review: not yet approved by Dinis Cruz.</p>
 ${playerBlock(version, vtitle)}
 <p>The same story as a page, with every link: <a href="/debrief/">the debrief</a>. The data: <a href="/video/${version}/estate.json">estate.json for this version</a>.</p>
 ${live ? '<h2>Versions</h2>\n<ul class="versions">\n' + [{ version, date: new Date().toISOString().slice(0, 16).replace('T', ' '), note }, ...versions.filter((x) => x.version !== version)].map((x) => `<li><a href="/video/${x.version}/">${x.version}</a>, ${esc(x.date)} UTC${x.note ? `: ${esc(x.note)}` : ''}</li>`).join('\n') + '\n</ul>' : ''}

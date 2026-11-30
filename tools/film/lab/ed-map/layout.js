@@ -117,7 +117,7 @@ export function layout(D, F, { box: box0 } = {}) {
   const order = kinds.map((kd, i) => ({ kd, o: pd() })).sort((x, y) => x.o - y.o);
   for (let i = 0; i < total; i++) { const cxi = i % cols, ryi = Math.floor(i / cols); dust.push({ x: box.x + (cxi + 0.15 + pd() * 0.7) * box.w / cols, y: box.y + (ryi + 0.15 + pd() * 0.7) * box.h / rowsN, kind: order[i].kd, ph: pd() * 6.28, i }); }
   // asks: an anchor in the region (or at the cell) each concerns, and a node nudged clear of the others
-  const nodeR = Math.max(3.9 * U * Math.min(1, S * 1.15), 1.1 * U), byId = Object.fromEntries(R.map((g) => [g.id, g]));
+  const nodeR = S > 0.55 ? 3.9 * U : Math.max(1.1 * U, 3.9 * U * S), byId = Object.fromEntries(R.map((g) => [g.id, g]));
   const perAcc = {};
   const asks = arr(D.waiting_on_dinis).map((a, i) => {
     const acc = askAccount(a, ids), g = byId[acc] || R[0], cl = askCell(a, g ? g.cells : []), hx = cl && cells.find((h) => h.cell === cl);
