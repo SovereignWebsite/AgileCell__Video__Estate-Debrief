@@ -26,7 +26,7 @@ const S = component({
     bx = F.x0 + tw + 8 * U; bw = F.x1 - bx; by = ty + 4 * U; bb = ny - 6 * U;
   }
   // by account, only accounts with sessions: a mint bar for all named, its active part in teal
-  const rows = arr(S0.by_account).map((r) => ({ label: String(r?.account ?? 'n/a'), n: num(r?.count), a: num(r?.active) })).filter((r) => (r.n || 0) > 0);
+  const rows = arr(S0.by_account).map((r) => ({ label: r?.account === 'unknown' ? 'no account' : String(r?.account ?? 'n/a'), n: num(r?.count), a: num(r?.active) })).filter((r) => (r.n || 0) > 0);
   const ha = ease(win(t, 0.6, 1.2));
   let lx = bx + text(c, 'By account', bx, by - 1.6 * U, { size: FLOOR, weight: 700, color: C.ink, U, alpha: ha }) + 4 * U;
   [[C.mint, 'all named'], [C.teal, 'say active']].forEach(([col, s]) => {

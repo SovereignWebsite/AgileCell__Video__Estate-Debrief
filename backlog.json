@@ -34,17 +34,22 @@
     {
       "id": "B7",
       "what": "Review round 2 and the creative director's last note",
-      "status": "doing"
+      "status": "done"
     },
     {
       "id": "B8",
       "what": "v0.3: polish, checked at phone and desktop width",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "B9",
       "what": "Head of production puts the cell on the slate",
       "status": "done"
+    },
+    {
+      "id": "B10",
+      "what": "Morning refresh: the analyst's final data (about 04:50) and the panel's second read; rebuild only if the data or a note changes the film",
+      "status": "todo"
     }
   ]
 }

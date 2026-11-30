@@ -14,9 +14,10 @@ const S = component({
   // accounts: those with a count, then the rest by name ("not written" is not the same as zero)
   const withN = arr(S0.by_account).filter((r) => (num(r?.count) || 0) > 0).sort((a, b) => num(b.count) - num(a.count));
   const has = new Set(withN.map((r) => String(r.account)));
-  const others = arr(D.accounts).map((a) => String(a?.id ?? '')).filter((id) => id && !has.has(id));
+  // only accounts with agents listed can write a wake down (story editor, round 2): the rest are not counted here
+  const others = arr(D.accounts).filter((a) => (num(a?.agents) || 0) > 0).map((a) => String(a?.id ?? '')).filter((id) => id && !has.has(id));
   const accS = withN.length ? withN.map((r) => `${r.account} ${fmt(num(r.count))}`).join('  ·  ') : 'none';
-  const notS = others.length ? `Not written: ${others.join(', ')}` : '';
+  const notS = others.length ? `No wake written: ${others.join(', ')}` : '';
   const note = 'From what agents write in their own areas.';
   const a1 = ease(win(t, 1.0, 1.8)), a2 = ease(win(t, 1.3, 2.1)), a3 = ease(win(t, 1.6, 2.4));
   let lx, lw, ly, lb;

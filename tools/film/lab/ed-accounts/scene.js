@@ -8,6 +8,17 @@ const val = (a, k) => { const m = num(a[k]); if (k === 'schedules' && !m) return
 // label then id (the other scenes use the ids), once when they are the same
 const name = (a) => { const l = a.label ?? a.id ?? 'n/a', id = a.id; return id && id !== l ? `${l} · ${id}` : String(l); };
 
+// a role is a list ("router.c, c.decisions, ..."): cut at a whole item and say how many more, never mid-word (art director, round 2)
+function roleLines(c, s, fs, U, w, L) {
+  const items = String(s).split(/,\s*/).filter(Boolean), fits = (x) => measure(c, x, fs, U, 500) <= w;
+  for (let keep = items.length; keep >= 1; keep--) {
+    const more = items.length - keep, lines = [[]];
+    for (const it of items.slice(0, keep)) { const cur = lines[lines.length - 1]; if (cur.length && !fits([...cur, it].join(', ') + ',')) lines.push([it]); else cur.push(it); }
+    const out = lines.map((l, i) => l.join(', ') + (i < lines.length - 1 ? ',' : '')); if (more) out[out.length - 1] += `, +${more} more`;
+    if (out.length <= L && out.every(fits)) return out;
+  }
+  return [`${items.length} roles`];
+}
 const S = component({
   id: 'ed-accounts', title: 'The accounts that make up the estate', seconds: 9,
   beat: 'The accounts with agents, each with its role and its agents, cells, sessions and schedules; the rest in one line.',
@@ -45,7 +56,7 @@ const S = component({
   shown.forEach((a, i) => {
     const ki = ease(win(t, 0.4 + i * 0.15, 1 + i * 0.15)), y = ry + i * rh;
     c.save(); c.globalAlpha = ki; c.strokeStyle = C.line; c.lineWidth = Math.max(1, 0.2 * U); c.beginPath(); c.moveTo(F.x0, y); c.lineTo(F.x1, y); c.stroke(); c.restore();
-    const role = wrap(c, a.role ?? 'n/a', fs, U, roleW, { weight: 500, lines: roleL });
+    const role = roleLines(c, a.role ?? 'n/a', fs, U, roleW, roleL);
     const bh = F.P ? (1 + role.length) * lh : lh + (role.length - 1) * rlh, y0 = y + (rh - bh) / 2 + 0.8 * lh;
     text(c, name(a), F.x0, y0, { size: fs, weight: 700, U, alpha: ki });
     FIG.forEach((k, j) => { const s = val(a, k); text(c, s, right[j], y0, { size: fs, weight: /\d/.test(s) ? 700 : 500, color: /\d/.test(s) ? C.mint : C.dim, U, align: 'right', alpha: ki }); });

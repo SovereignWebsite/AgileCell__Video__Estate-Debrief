@@ -25,7 +25,7 @@ const S = component({
 }, (c, F, t, D) => {
   const U = F.U, cells = arr(D.cells).filter(Boolean), n = cells.length, nw = fmt(n), fs = FLOOR, hk = ease(win(t, 0, 0.8));
   const archived = cells.filter((x) => /archiv/i.test(`${x.phase || ''} ${x.status || ''}`)).length;
-  const yh = head(c, F, [nw, n === 1 ? 'cell,' : 'cells,', archived ? fmt(archived) : 'none', 'archived.'], nw, t);
+  const yh = head(c, F, archived ? [nw, n === 1 ? 'cell,' : 'cells,', fmt(archived), 'archived.'] : [nw, n === 1 ? 'cell;' : 'cells;', 'archived', 'ones', 'left', 'out.'], nw, t); // story editor, round 2: not a finding
   if (!n) { text(c, 'No cells in this reading.', F.x0, yh + 9 * U, { size: fs, color: C.dim, U, weight: 500 }); return; }
   // count by phase, most common first, flowing onto a second line if it must
   const by = new Map(); cells.forEach((x) => by.set(phase(x), (by.get(phase(x)) || 0) + 1));

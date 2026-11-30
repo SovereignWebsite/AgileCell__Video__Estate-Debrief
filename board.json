@@ -37,18 +37,23 @@
     },
     {
       "id": "B7",
-      "column": "doing",
+      "column": "done",
       "what": "Review round 2 and the creative director's last note"
     },
     {
       "id": "B8",
-      "column": "todo",
+      "column": "done",
       "what": "v0.3: polish, checked at phone and desktop width"
     },
     {
       "id": "B9",
       "column": "done",
       "what": "Head of production puts the cell on the slate"
+    },
+    {
+      "id": "B10",
+      "column": "todo",
+      "what": "Morning refresh: the analyst's final data (about 04:50) and the panel's second read; rebuild only if the data or a note changes the film"
     }
   ]
 }

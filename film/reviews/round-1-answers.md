@@ -47,3 +47,21 @@ Verdict: "it reads clearly and it is the studio's... Ready for Dinis after two c
 - 1. Sessions 73 against 72 by account: the scene and the words now say "1 is not tied to an account" (computed from the data, as the agents scene does). Done for v0.3.
 - 2. Films leave out Sovereign creation and SSC folk heritage: their cells list no films in the data; asked cl-1.data-analyst to read each cell's own published versions for its final refresh (about 04:50). Deferred to v0.3, with the data.
 - Small: third segment of the repositories strip labelled with its percentage; landscape cover tiles lifted under the headline. Done for v0.3.
+
+# Round 2: answers, in v0.3 (01:35 UTC)
+
+## Story editor, round 2 (estate-debrief-round-2.md in its area)
+- 1. Schedules sum: "2 hourly, 2 a few times a day, 1 other, 1 every 2 hours and 2 off or not set". Done.
+- 2. "Of the 5 accounts with agents listed, 2 write no schedule down"; the scene's "No wake written" lists only accounts with agents. Done.
+- 3. "As their own files list them" on cells and films, and a debrief note that unlisted versions are not counted. The analyst's data 0b5cbe2 now reads each cell's own versions: 10 films in 44 versions (Sovereign creation and SSC folk heritage included). Done.
+- 4. "Archived ones left out" in place of "none archived". Done.
+- Should fix: "13 cells started in these days"; a debrief line on the agent with no account; 44 versions and the per-day "film versions" labelled as different counts on the debrief. Done.
+
+## Art director, round 2
+- 1. Floor: declined, with the measurement. Every line is drawn through the kit at FLOOR 3.4 units, 24.5 px at 720 (U = 7.2 px); the half-size sheet shows them at about 12 px, which reads as 16 to 20 px. The frames at full size are in the preview script's output on request.
+- 2. Ellipsis in data: account roles now cut at a whole item with "+N more" (no word is cut). Done.
+- 3. Frame 0 caption: shortened to one sentence that does not break ("Read from public GitHub at HH:MM UTC."), followed by "The asks first, then the estate behind them." Not the headline word for word, which the audience panel failed in round 1. Done, in part.
+- 4 and 5. A stack of ten numbered chips on the cover, and the landscape width of the cover and the asks: deferred; the asks scene follows the cover at 8 s and pages the asks whole. Open for the morning if time allows.
+
+## Creative director, safeguard
+- The films scene and its words say "the cells' own files list 10 films"; with data 0b5cbe2 both films are in. Done.
