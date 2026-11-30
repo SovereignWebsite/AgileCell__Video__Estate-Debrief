@@ -24,3 +24,4 @@ The cell's story: decisions, reviews and versions, with dates and who decided. A
 - 14:16 UTC. v0.10 built and pushed: the visual film, with an AI voice; two scene-builders, the creative director's and art director's notes on the treatment.
 - 14:29 UTC. v0.11 built and pushed: the creative director's last note, the art director's frame check and the audience panel's read of v0.10 answered; the voice re-cut to 2:22 and matched to the 14:19 data.
 - 14:43 UTC. v0.12 built and pushed: the panel's compare of v0.11 answered; the analyst's corrected commit counts (shallow clones had undercounted).
+- 14:48 UTC. v0.13 built and pushed: the audience panel's last two notes on v0.12; the panel has nothing further.

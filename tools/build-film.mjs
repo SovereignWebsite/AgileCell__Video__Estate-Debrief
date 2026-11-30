@@ -157,7 +157,7 @@ const scenes = visual ? visualScenes : textScenes;
 // clip, and its length becomes the clip's (lead + clip + tail), never shorter than 0.6 of the picture's own length.
 const voiceDir = opt('--voice', null) ? resolve(root, opt('--voice')) : null, clipsOf = {};
 if (voiceDir) for (const c of JSON.parse(readFileSync(join(voiceDir, 'clips.json'), 'utf8'))) clipsOf[c.id] = c;
-for (const sc of scenes) { const c = clipsOf[sc.id]; if (!c) continue; sc.audio = c.audio; sc.lead = c.lead; sc.tail = c.tail; sc.seconds = Math.round(Math.max(c.seconds, sc.seconds * 0.6) * 100) / 100; }
+for (const sc of scenes) { const c = clipsOf[sc.id]; if (!c) continue; sc.audio = c.audio; sc.lead = c.lead; sc.tail = c.tail; sc.seconds = Math.round(Math.max(c.seconds, sc.seconds * (/^ed2-asks-/.test(sc.id) ? 0.95 : 0.6)) * 100) / 100; } // the full asks keep about their designed 16 s, so the footer is up long enough (audience panel, v0.12)
 const voiced = scenes.some((x) => x.audio);
 // voice and words must agree: every number in a voiced scene's caption must be spoken in its clip's script (clips.json "say")
 if (voiceDir) { const nums = (t) => (String(t).replace(/\u2024/g, '.').match(/\d[\d,]*/g) || []).map((x) => x.replace(/,/g, '')).filter((x) => x.length > 1).sort().join(' ');

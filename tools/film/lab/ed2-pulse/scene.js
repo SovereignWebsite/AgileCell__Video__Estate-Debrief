@@ -16,7 +16,9 @@ const S = component({
   drawMap(c, F, L, t, { alpha: 0.22, labels: 0, boost: Math.min(1, boost) });
   const yh = head(c, F, [fmt(total), 'commits', 'since', day(days[0]?.date, { month: true })], null, t);
   const sub = part ? `${fmt(fullSum)} in ${fmt(full.length)} full ${full.length === 1 ? 'day' : 'days'}, ${fmt(val(part))} so far today` : `${fmt(fullSum)} in ${fmt(full.length)} full ${full.length === 1 ? 'day' : 'days'}`;
-  const ys = para(c, sub, F.x0, yh + 5.2 * U, { size: FLOOR, U, max: F.w, color: C.dim, weight: 500, alpha: ease(win(t, 0.3, 0.9)) });
+  // when the analyst states a change of basis, say it once on screen (audience panel, v0.12): totals moved between reads
+  const rebased = /basis change|shallow clones/i.test(String(D.activity?.note || ''));
+  const ys = para(c, rebased ? `${sub}; counted again from full history, earlier reads were low` : sub, F.x0, yh + 5.2 * U, { size: FLOOR, U, max: F.w, color: C.dim, weight: 500, alpha: ease(win(t, 0.3, 0.9)) });
   // geometry: the baseline low in the band, day numbers under it, the tallest beat reaching just under the line above
   const yLab = F.bottom - 1.2 * U, base = yLab - (F.P ? 6 : 5.6) * U, top = ys + (F.P ? 10 : 8.5) * U, H = Math.max(6 * U, base - top);
   const x0 = F.x0, w = F.w, step = w / n, X = (i) => x0 + step * (i + 0.5), hh = (d) => H * (0.12 + 0.88 * val(d) / max);
