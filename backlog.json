@@ -24,17 +24,17 @@
     {
       "id": "B5",
       "what": "Review round 1: audience panel, story editor, art director (by PR or message)",
-      "status": "doing"
+      "status": "done"
     },
     {
       "id": "B6",
       "what": "v0.2 from round 1's notes",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "B7",
       "what": "Review round 2 and the creative director's last note",
-      "status": "todo"
+      "status": "doing"
     },
     {
       "id": "B8",
@@ -44,7 +44,7 @@
     {
       "id": "B9",
       "what": "Head of production puts the cell on the slate",
-      "status": "todo"
+      "status": "done"
     }
   ]
 }

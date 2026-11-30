@@ -1,5 +1,10 @@
 [
  {
+  "version": "v0.2",
+  "date": "2026-11-30 01:29",
+  "note": "round 1: asks first and whole, 1:46, 24 px floor, claims reworded, data set v4"
+ },
+ {
   "version": "v0.1",
   "date": "2026-11-30 01:13",
   "note": "first cut: 11 scenes from data set v3"

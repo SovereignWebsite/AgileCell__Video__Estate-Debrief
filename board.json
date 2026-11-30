@@ -27,17 +27,17 @@
     },
     {
       "id": "B5",
-      "column": "doing",
+      "column": "done",
       "what": "Review round 1: audience panel, story editor, art director (by PR or message)"
     },
     {
       "id": "B6",
-      "column": "todo",
+      "column": "done",
       "what": "v0.2 from round 1's notes"
     },
     {
       "id": "B7",
-      "column": "todo",
+      "column": "doing",
       "what": "Review round 2 and the creative director's last note"
     },
     {
@@ -47,7 +47,7 @@
     },
     {
       "id": "B9",
-      "column": "todo",
+      "column": "done",
       "what": "Head of production puts the cell on the slate"
     }
   ]

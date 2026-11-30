@@ -18,7 +18,7 @@ function addressLines(c, s, size, U, maxW) {
 const S = component({ id: 'ed-end', title: 'End card', seconds: 7, beat: 'The point in one line, where to read it all, and how it was made.' }, (c, F, t, D) => {
   c.fillStyle = C.navy; c.fillRect(0, 0, F.W, F.H); // flat ground over the kit's gradient
   const U = F.U, wait = arr(D.waiting_on_dinis).length, nw = fmt(wait), r = readAt(D.read_at), nsrc = arr(D.sources).length;
-  const words = [nw, wait === 1 ? 'thing' : 'things', wait === 1 ? 'needs' : 'need', 'you.', 'Read', 'the', 'debrief.'], hs = F.P ? 6.6 : 6.8, y1 = F.top + (F.P ? 9 : 8) * U;
+  const words = [nw, wait === 1 ? 'ask' : 'asks', wait === 1 ? 'needs' : 'need', 'you.', 'Read', 'the', 'debrief.'], hs = F.P ? 6.6 : 6.8, y1 = F.top + (F.P ? 9 : 8) * U;
   // portrait: one sentence a line
   const yh = F.P ? headline(c, F, words.slice(4), nw, headline(c, F, words.slice(0, 4), nw, y1, { size: hs }) + hs * U * 1.15, { size: hs })
     : headline(c, F, words, nw, y1, { size: hs });

@@ -1,0 +1,415 @@
+{
+ "id": "estate-debrief",
+ "version": "v0.2",
+ "player": 2,
+ "title": "Estate debrief",
+ "theme": "navy",
+ "format": {
+  "w": 1280,
+  "h": 720
+ },
+ "label": "Made by AI agents · no voice · sources on the page",
+ "brand_logo": "/video/v0.2/assets/brand/sws-wordmark-navy.svg",
+ "brand_corner": true,
+ "captions_in_frame": true,
+ "studio_line": false,
+ "label_end_only": false,
+ "safe_area": {
+  "scale": 1,
+  "top": 0,
+  "captions": 0.86,
+  "label": 0.68,
+  "landscape": {
+   "captions": 0.9,
+   "label": 0.7
+  }
+ },
+ "from": {
+  "what": "The brief, from Dinis Cruz's words of 30 Nov 2026",
+  "page": "https://github.com/SovereignWebsite/Site__Agent__Maestro__Claude__1/blob/dev/site/factory/dinis-cruz/cl-1/studio/estate-debrief-brief.md"
+ },
+ "data": {
+  "file": "estate.json",
+  "read_at": "2026-11-30T01:25Z",
+  "schema": "estate-debrief/1"
+ },
+ "scenes": [
+  {
+   "id": "ed-cover",
+   "kind": "component",
+   "component": "ed-cover",
+   "seconds": 8,
+   "title": "What waits on you",
+   "narration": "Read from public GitHub at 01:25 UTC, from the studio pipeline (6), the maestros' notes (3) and the production office (1). The asks first, then the estate behind them.",
+   "sources": [
+    {
+     "title": "SovereignWebsite/Site__Agent__Maestro site/factory/dinis-cruz/account-b/now.md",
+     "url": "https://github.com/SovereignWebsite/Site__Agent__Maestro/blob/dev/site/factory/dinis-cruz/account-b/now.md"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__AWS-Debrief-01 cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__AWS-Debrief-01/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__Agile-Cells cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__Agile-Cells/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__Agile-History cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__Agile-History/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__Build-Not-Run cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__Build-Not-Run/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__CRM cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__CRM/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__Estate-Debrief cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__Estate-Debrief/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__Higgsfield-Showreel cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__Higgsfield-Showreel/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__How-We-Publish cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__How-We-Publish/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__Newsreel cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__Newsreel/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__SGit cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__SGit/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/Site__Agent__Maestro site/factory/dinis-cruz/account-c/restart.md",
+     "url": "https://github.com/SovereignWebsite/Site__Agent__Maestro/blob/dev/site/factory/dinis-cruz/account-c/restart.md"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__SSC-Folk-Heritage cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__SSC-Folk-Heritage/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__Session-Refresh cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__Session-Refresh/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__Sovereign-Creation cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__Sovereign-Creation/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__Web-Summit-Galaxy cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__Web-Summit-Galaxy/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/SovereignWebsite__IaC org/repos.json",
+     "url": "https://github.com/SovereignWebsite/SovereignWebsite__IaC/blob/dev/org/repos.json"
+    },
+    {
+     "title": "SovereignWebsite/Site__Agent__Studio site/productions/pipeline.json",
+     "url": "https://github.com/SovereignWebsite/Site__Agent__Studio/blob/dev/site/productions/pipeline.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Studio__Production-Office slate.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Studio__Production-Office/blob/dev/slate.json"
+    },
+    {
+     "title": "SovereignWebsite/Site__Agent__Maestro site/factory/**/agent.json",
+     "url": "https://github.com/SovereignWebsite/Site__Agent__Maestro"
+    },
+    {
+     "title": "SovereignWebsite/SovereignWebsite__IaC requests/",
+     "url": "https://github.com/SovereignWebsite/SovereignWebsite__IaC/tree/dev/requests/"
+    },
+    {
+     "title": "SovereignWebsite/Site__Agent__Maestro site/accounts/accounts.json",
+     "url": "https://github.com/SovereignWebsite/Site__Agent__Maestro/blob/dev/site/accounts/accounts.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Studio__Production-Office cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Studio__Production-Office/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__ABP-Explainer cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__ABP-Explainer/blob/dev/cell.json"
+    },
+    {
+     "title": "all repositories listed in the IaC requests/ git log",
+     "url": "https://github.com/SovereignWebsite/SovereignWebsite__IaC"
+    }
+   ]
+  },
+  {
+   "id": "ed-waiting",
+   "kind": "component",
+   "component": "ed-waiting",
+   "seconds": 20,
+   "title": "What waits on you",
+   "narration": "First: Newsreel: watch v0․2 and answer the five questions in its brief. Each one has its link on the debrief page.",
+   "sources": [
+    {
+     "title": "SovereignWebsite/Site__Agent__Studio site/productions/pipeline.json",
+     "url": "https://github.com/SovereignWebsite/Site__Agent__Studio/blob/dev/site/productions/pipeline.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Studio__Production-Office slate.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Studio__Production-Office/blob/dev/slate.json"
+    },
+    {
+     "title": "SovereignWebsite/Site__Agent__Maestro site/factory/dinis-cruz/account-b/now.md",
+     "url": "https://github.com/SovereignWebsite/Site__Agent__Maestro/blob/dev/site/factory/dinis-cruz/account-b/now.md"
+    }
+   ]
+  },
+  {
+   "id": "ed-accounts",
+   "kind": "component",
+   "component": "ed-accounts",
+   "seconds": 9,
+   "title": "The accounts",
+   "narration": "11 accounts; 5 have agents listed. Of the agents the maestros list, Account B has the most: 27.",
+   "sources": [
+    {
+     "title": "SovereignWebsite/Site__Agent__Maestro site/accounts/accounts.json",
+     "url": "https://github.com/SovereignWebsite/Site__Agent__Maestro/blob/dev/site/accounts/accounts.json"
+    }
+   ]
+  },
+  {
+   "id": "ed-cells",
+   "kind": "component",
+   "component": "ed-cells",
+   "seconds": 9,
+   "title": "The cells",
+   "narration": "16 cells, none archived: 6 forming, 5 active, 4 finished and 1 dormant.",
+   "sources": [
+    {
+     "title": "SovereignWebsite/AgileCell__Studio__Production-Office cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Studio__Production-Office/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__ABP-Explainer cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__ABP-Explainer/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__AWS-Debrief-01 cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__AWS-Debrief-01/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__Agile-Cells cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__Agile-Cells/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__Agile-History cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__Agile-History/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__Build-Not-Run cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__Build-Not-Run/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__CRM cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__CRM/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__Estate-Debrief cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__Estate-Debrief/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__Higgsfield-Showreel cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__Higgsfield-Showreel/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__How-We-Publish cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__How-We-Publish/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__Newsreel cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__Newsreel/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__SGit cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__SGit/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__SSC-Folk-Heritage cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__SSC-Folk-Heritage/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__Session-Refresh cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__Session-Refresh/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__Sovereign-Creation cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__Sovereign-Creation/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__Web-Summit-Galaxy cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__Web-Summit-Galaxy/blob/dev/cell.json"
+    }
+   ]
+  },
+  {
+   "id": "ed-films",
+   "kind": "component",
+   "component": "ed-films",
+   "seconds": 9,
+   "title": "The films",
+   "narration": "The cells list 8 films in 34 versions.",
+   "sources": [
+    {
+     "title": "SovereignWebsite/AgileCell__Studio__Production-Office cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Studio__Production-Office/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__ABP-Explainer cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__ABP-Explainer/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__AWS-Debrief-01 cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__AWS-Debrief-01/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__Agile-Cells cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__Agile-Cells/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__Agile-History cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__Agile-History/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__Build-Not-Run cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__Build-Not-Run/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__CRM cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__CRM/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__Estate-Debrief cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__Estate-Debrief/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__Higgsfield-Showreel cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__Higgsfield-Showreel/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__How-We-Publish cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__How-We-Publish/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__Newsreel cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__Newsreel/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__SGit cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__SGit/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__SSC-Folk-Heritage cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__SSC-Folk-Heritage/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__Session-Refresh cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__Session-Refresh/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__Sovereign-Creation cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__Sovereign-Creation/blob/dev/cell.json"
+    },
+    {
+     "title": "SovereignWebsite/AgileCell__Video__Web-Summit-Galaxy cell.json",
+     "url": "https://github.com/SovereignWebsite/AgileCell__Video__Web-Summit-Galaxy/blob/dev/cell.json"
+    }
+   ]
+  },
+  {
+   "id": "ed-agents",
+   "kind": "component",
+   "component": "ed-agents",
+   "seconds": 9,
+   "title": "The agents",
+   "narration": "74 agents in 7 families; the largest is sites and customers, with 23. 1 is not tied to an account.",
+   "sources": [
+    {
+     "title": "SovereignWebsite/Site__Agent__Maestro site/factory/**/agent.json",
+     "url": "https://github.com/SovereignWebsite/Site__Agent__Maestro"
+    }
+   ]
+  },
+  {
+   "id": "ed-sessions",
+   "kind": "component",
+   "component": "ed-sessions",
+   "seconds": 8,
+   "title": "The sessions",
+   "narration": "Agents name 73 Claude sessions in their public areas, and 45 say they are active: counted from what they write, never read from Claude.",
+   "sources": [
+    {
+     "title": "SovereignWebsite/Site__Agent__Maestro site/factory/**/agent.json",
+     "url": "https://github.com/SovereignWebsite/Site__Agent__Maestro"
+    }
+   ]
+  },
+  {
+   "id": "ed-schedules",
+   "kind": "component",
+   "component": "ed-schedules",
+   "seconds": 8,
+   "title": "The schedules",
+   "narration": "Agents write down 8 schedules: 2 hourly, 2 a few times a day, 1 other and 1 every 2 hours. 8 accounts write none down.",
+   "sources": [
+    {
+     "title": "SovereignWebsite/Site__Agent__Maestro site/factory/**/agent.json",
+     "url": "https://github.com/SovereignWebsite/Site__Agent__Maestro"
+    }
+   ]
+  },
+  {
+   "id": "ed-repos",
+   "kind": "component",
+   "component": "ed-repos",
+   "seconds": 9,
+   "title": "The repositories",
+   "narration": "159 repositories. The largest kind is site, with 74.",
+   "sources": [
+    {
+     "title": "SovereignWebsite/SovereignWebsite__IaC requests/",
+     "url": "https://github.com/SovereignWebsite/SovereignWebsite__IaC/tree/dev/requests/"
+    },
+    {
+     "title": "SovereignWebsite/SovereignWebsite__IaC org/repos.json",
+     "url": "https://github.com/SovereignWebsite/SovereignWebsite__IaC/blob/dev/org/repos.json"
+    }
+   ]
+  },
+  {
+   "id": "ed-activity",
+   "kind": "component",
+   "component": "ed-activity",
+   "seconds": 10,
+   "title": "The last days",
+   "narration": "4,571 commits in 7 days, and 109 so far today, on default branches. 13 cells started. The busiest day was Sun 29 Nov.",
+   "sources": [
+    {
+     "title": "all repositories listed in the IaC requests/ git log",
+     "url": "https://github.com/SovereignWebsite/SovereignWebsite__IaC"
+    }
+   ]
+  },
+  {
+   "id": "ed-end",
+   "kind": "component",
+   "component": "ed-end",
+   "seconds": 7,
+   "title": "End card",
+   "narration": "10 asks need you. The estate as its agents describe it at 01:25 UTC. Read it all on the debrief page.",
+   "sources": []
+  }
+ ]
+}

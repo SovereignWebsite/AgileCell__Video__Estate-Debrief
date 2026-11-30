@@ -100,7 +100,7 @@ const unknownAgents = (D.agents?.by_account || []).filter((a) => a.account === '
 const noWake = accounts.filter((a) => !(n(a.schedules) > 0)).map((a) => a.label || a.id);
 const scenes = [
   S('ed-cover', 8, 'What waits on you', (() => { const by = byStatus(waiting, 'from').filter(([k]) => k !== 'unknown'); return `Read from public GitHub at ${readHM} UTC` + (by.length ? `, from ${list(by.map(([k, v]) => `${k === 'maestro note' ? "the maestros' notes" : 'the ' + k} (${fmt(v)})`))}` : '') + '. The asks first, then the estate behind them.'; })(), allSrc),
-  S('ed-waiting', 16, 'What waits on you', waiting.length ? `First: ${waiting[0].what.replace(/\.$/, '')}. Each one has its link on the debrief page.` : 'Nothing waits on you today.', [...new Set(waiting.flatMap((w) => w.src || []))]),
+  S('ed-waiting', 20, 'What waits on you', waiting.length ? `First: ${waiting[0].what.replace(/\.$/, '')}. Each one has its link on the debrief page.` : 'Nothing waits on you today.', [...new Set(waiting.flatMap((w) => w.src || []))]),
   S('ed-accounts', 9, 'The accounts', (() => { const k = accounts.filter((a) => n(a.agents) > 0).length; return `${plural(accounts.length, 'account')}; ${fmt(k)} ${k === 1 ? 'has' : 'have'} agents listed.`; })() + (topAcc ? ` Of the agents the maestros list, ${topAcc.label || topAcc.id} has the most: ${fmt(topAcc.agents)}.` : ''), [...new Set(accounts.flatMap((a) => a.src || []))]),
   S('ed-cells', 9, 'The cells', `${plural(cells.length, 'cell')}, none archived: ${list(byStatus(cells, cells.some((c) => c.phase) ? 'phase' : 'status').map(([s, k]) => `${fmt(k)} ${s}`))}.`, [...new Set(cells.flatMap((c) => c.src || []))]),
   S('ed-films', 9, 'The films', films.length ? `The cells list ${plural(films.length, 'film')} in ${plural(filmVersions, 'version')}.` : 'No cell lists a film version yet.', [...new Set(cells.flatMap((c) => c.src || []))]),
@@ -109,7 +109,7 @@ const scenes = [
   S('ed-schedules', 8, 'The schedules', (() => { const on = rhythms.filter((r) => !/off|not set/i.test(r.rhythm)); return `Agents write down ${plural(D.schedules?.total, 'schedule')}` + (on.length ? `: ${list(on.map((r) => `${fmt(r.count)} ${r.rhythm}`))}.` : '.') + (noWake.length ? ` ${plural(noWake.length, 'account')} write none down.` : ''); })(), D.schedules?.src),
   S('ed-repos', 9, 'The repositories', `${plural(D.repositories?.total, 'repository', 'repositories')}.` + (kinds[0] ? ` The largest kind is ${kinds[0].kind}, with ${fmt(kinds[0].count)}.` : ''), D.repositories?.src),
   S('ed-activity', 10, 'The last days', days.length ? `${plural(sum(fullDays, 'commits'), 'commit')} in ${plural(fullDays.length, 'day')}` + (partDay ? `, and ${fmt(partDay.commits)} so far today` : '') + `, on default branches. ${plural(sum(days, 'cells_started'), 'cell')} started.` + (busiest ? ` The busiest day was ${day(busiest.date)}.` : '') : 'No activity was read for these days.', D.activity?.src),
-  S('ed-end', 7, 'End card', `${plural(waiting.length, 'thing')} need you. The estate as its agents describe it at ${readHM} UTC. Read it all on the debrief page.`, []),
+  S('ed-end', 7, 'End card', `${plural(waiting.length, 'ask')} need you. The estate as its agents describe it at ${readHM} UTC. Read it all on the debrief page.`, []),
 ];
 const said = (id) => scenes.find((x) => x.id === id)?.narration || '';
 const total = scenes.reduce((s, x) => s + x.seconds, 0);

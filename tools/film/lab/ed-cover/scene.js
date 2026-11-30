@@ -1,4 +1,4 @@
-// Scene 1, the cover: frame 0 is the payoff. How many things the maestros list for Dinis (the count the biggest thing on
+// Scene 1, the cover: frame 0 is the payoff. How many asks wait on Dinis (the count the biggest thing on
 // the frame), over the four numbers of the estate. Complete at t = 0 with no small print; from 0.6 s the first ask and
 // one line saying when the estate was read fade in at floor size.
 import { C, component, tile, para, ease, win, fmt, arr, FLOOR, FONT } from '../ed-kit/kit.js';
@@ -22,13 +22,13 @@ function bigHead(c, F, lines, accent, y, s, big) {
 
 const S = component({
   id: 'ed-cover', title: 'Cover: what waits on you, and the estate behind it', seconds: 8,
-  beat: 'The payoff first: the number of things the maestros list for Dinis, then accounts, cells, agents and repositories as four tiles.',
+  beat: 'The payoff first: the number of asks waiting on Dinis, then accounts, cells, agents and repositories as four tiles.',
 }, (c, F, t, D) => {
   const U = F.U, asks = arr(D.waiting_on_dinis), wait = asks.length, nw = fmt(wait);
   const n = { a: arr(D.accounts).length, c: arr(D.cells).length, g: D.agents?.total, r: D.repositories?.total };
-  // headline, at most 7 words, the count amber and the biggest thing on the frame; portrait breaks before the count
-  const words = ['The', 'maestros', 'list', nw, wait === 1 ? 'thing' : 'things', 'for', 'you.'];
-  const yh = bigHead(c, F, F.P ? [words.slice(0, 3), words.slice(3)] : [words], nw, F.top + (F.P ? 8 : 7.4) * U, F.P ? 7 : 7, F.P ? 15 : 14);
+  // headline, at most 7 words, the count amber and the biggest thing on the frame, leading the line
+  const words = [nw, wait === 1 ? 'ask' : 'asks', wait === 1 ? 'waits' : 'wait', 'on', 'you', 'today.'];
+  const yh = bigHead(c, F, [words], nw, F.top + (F.P ? 8 : 7.4) * U, F.P ? 7 : 7, F.P ? 15 : 14);
   // four tiles, smaller than the count and all mint, complete at frame 0, set in the lower half of the band
   const v = (x) => (x == null ? 'n/a' : fmt(x));
   const tiles = [[v(n.a), 'accounts'], [v(n.c), 'cells'], [v(n.g), 'agents'], [v(n.r), 'repositories']];
