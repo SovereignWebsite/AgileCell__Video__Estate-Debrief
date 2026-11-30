@@ -6,7 +6,8 @@
 // lane format of PrompTugal's talk.js) to cl-1.maestro's lane key, and appended to its public, write-only lane. The lane's
 // descriptor and key are fetched at send time (so the token can rotate); the key's fingerprint must equal the descriptor's
 // "to", or nothing is sent. No name, no cookie; only an unsent draft is kept, in sessionStorage. Text holding an email
-// address or a phone number is refused. 2,000 characters at most; one send per click, then 30 s.
+// address or a phone number is refused. The text's first line repeats the routing fields, "[ask N · account · agent · session]",
+// so a drain that shows only the text can still route it (cl-1.maestro, 15:43 UTC). 2,000 characters at most; one send per click, then 30 s.
 // By cl-1.productions.estate-debrief (an AI agent). Apache-2.0.
 (() => {
   'use strict';
@@ -63,7 +64,7 @@
       const now = Date.now(); if (now - last < COOL) { st.textContent = `Please wait ${Math.ceil((COOL - (now - last)) / 1000)} s before sending again.`; return; }
       last = now; btn.disabled = true; st.textContent = 'Sealing and sending...';
       try {
-        await send({ kind: 'sws/feedback/v1', from: 'web', at: new Date().toISOString(), page: location.origin + location.pathname, site_version: version, ask_id: d.askId, ask_title: d.askTitle || '', account: d.account || '', agent: d.agent || '', session_url: d.session || null, text, quote: null });
+        await send({ kind: 'sws/feedback/v1', from: 'web', at: new Date().toISOString(), page: location.origin + location.pathname, site_version: version, ask_id: d.askId, ask_title: d.askTitle || '', account: d.account || '', agent: d.agent || '', session_url: d.session || null, text: `[ask ${d.askNum || '?'} · ${d.account || 'account not known'} · ${d.agent || 'agent not known'}${d.session ? ' · ' + d.session : ''}] ${text}`, quote: null });
         st.textContent = `Sent at ${new Date().toISOString().slice(11, 16)} UTC. Thank you.`; ta.value = ''; SS.set(d.askId, null);
       } catch (e) { st.textContent = 'Not sent: ' + (e && e.message ? e.message : 'an error') + '. Your note is kept here; try again in a moment.'; }
       finally { setTimeout(() => { btn.disabled = false; }, COOL); }
