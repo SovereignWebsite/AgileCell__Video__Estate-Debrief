@@ -99,13 +99,13 @@ export function drawAsk(c, F, D, idx, tl, mode = 'full') {
   const items = shown.map(({ o, i }) => ({ choice: String(o.choice || NW), short: full ? shortOf(o) : null, reading: full && readingOf(o), rec: i === ri, st: stateOf(ob, o.choice) }));
   if (rec && ri < 0) items.push({ choice: String(rec.choice), short: null, reading: false, rec: true, extra: true, st: stateOf(ob, rec.choice) });
   const tails = []; if (more > 0) tails.push(`+${more} option${more === 1 ? '' : 's'} on the debrief page, ask ${idx + 1}`);
-  const thumbs = items.some((it) => it.st), TW = (full ? 9.5 : 8) * U, TH = (full ? 6.6 : 5.6) * U, pad = 1.15 * U;
+  const thumbs = items.some((it) => it.st), TW = (full && F.P ? 9.5 : 8) * U, TH = (full ? 6.6 : 5.6) * U, pad = (F.P ? 1.15 : 1.0) * U;
   const b = a.blocks || {}, since = b.since || a.since, unb = Number(a.unblocks) || 0;
   const cardX = F.P ? F.x0 + 5.4 * U : F.x0 + F.w * 0.36 + 9 * U, cw = F.x1 - cardX, ow = F.w * 0.36;
   // one card's size: the choice, its short line (full mode), the "our reading" pill inline when it fits, else on the top edge
   const sizeOf = (it, withShort) => {
     const txw = cw - 2 * pad - (thumbs ? TW + pad : 0), cl = whole(c, it.choice, U, txw, 700), sl = withShort && it.short ? whole(c, it.short, U, txw, 500) : [];
-    const rw = pillW(c, 'our reading', U), inl = it.reading && sl.length && measure(c, sl[sl.length - 1], FLOOR, U, 500) + U + rw <= txw;
+    const rw = pillW(c, 'our reading', U), inl = it.reading && sl.length && measure(c, sl[sl.length - 1], FLOOR, U, 500) + U + rw <= txw ? 's' : it.reading && sl.length && measure(c, cl[cl.length - 1], FLOOR, U, 700) + U + rw <= txw ? 'c' : null;
     const nl = cl.length + sl.length, th = (nl - 1) * lh + fs * 1.05, rp = (it.reading && sl.length && !inl) || it.rec ? fs * 0.62 : 0, h = Math.max(it.st ? TH : 0, th + rp) + 2 * pad;
     return { cl, sl, h, mt: it.rec ? fs * 0.72 : 0, rp, inl };
   };
@@ -123,7 +123,7 @@ export function drawAsk(c, F, D, idx, tl, mode = 'full') {
   const link = full ? `Full link on the debrief page (ask ${idx + 1})` : `Detail on the debrief page (ask ${idx + 1})`, uLbl = `Unblocks ${fmt(unb)}`;
   const chipsS = [since ? `since ${day(since, { month: true })}` : null, a.time_to_act ? `takes ${a.time_to_act}` : null].filter(Boolean);
   const chipsW = chipsS.reduce((s, x) => s + chipW(c, x, U) + U, 0), chipH = fs * 1.36;
-  const firstOf = (s) => (String(s || '').trim().split(/(?<=[.;!?])\s+(?=[A-Za-z'"(])/)[0] || '').replace(/[;]$/, '').trim();
+  const firstOf = (s) => { const f = (String(s || '').trim().split(/(?<=[.;!?])\s+(?=[A-Za-z'"(])/)[0] || '').replace(/[;]$/, '').trim(); return f && !/[.!?]$/.test(f) ? f + '.' : f; };
   // beat 1's line of what it is: the first sentence of the context, at most two lines, else the title alone
   const ctx1 = firstOf(a.context); let ctxL = ctx1 ? whole(c, ctx1, U, F.w, 500) : [];
   if (!ctxL.length || ctxL.length > 2) ctxL = whole(c, title, U, F.w, 500).slice(0, 2);
@@ -133,7 +133,12 @@ export function drawAsk(c, F, D, idx, tl, mode = 'full') {
   const runCols = Math.max(4, Math.floor((F.w - measure(c, uLbl, FLOOR, U, 700) - 4 * U) / (PITCH * U)) + 1), runRows = Math.ceil(Math.min(24, unb) / Math.min(runCols, 12)) || 1;
   const stripRun = lh + (runRows - 1) * PITCH * U + lh + 0.8 * U;
   let foot;
-  if (!F.P) foot = whyL.length * lh + blkL.length * lh + (chipsS.length && !chipsInl ? chipH + 0.6 * U : 0) + 0.4 * U;
+  // landscape footer: why you, blocks and the chips packed into rows across the frame, each item whole
+  const rowH = Math.max(lh, chipH + 0.5 * U), toks = [];
+  [['Why you:', whyL, why1 ? C.ink : C.dim], ['Blocks:', blkL, b.what ? C.ink : C.dim]].forEach(([label, ls, color]) => toks.push({ label, ls, color, w: ls.length === 1 ? measure(c, ls[0], FLOOR, U, 500) : Infinity }));
+  chipsS.forEach((s0) => toks.push({ chip: s0, w: chipW(c, s0, U) }));
+  const frows = []; { let cur = [], cw0 = 0; toks.forEach((tk) => { if (tk.w === Infinity) { if (cur.length) frows.push(cur); tk.ls.forEach((l, i) => frows.push([{ ...tk, ls: [l], first: i === 0 }])); cur = []; cw0 = 0; return; } if (cur.length && cw0 + 2 * U + tk.w > F.w) { frows.push(cur); cur = []; cw0 = 0; } cur.push({ ...tk, first: true }); cw0 += (cur.length > 1 ? 2 * U : 0) + tk.w; }); if (cur.length) frows.push(cur); }
+  if (!F.P) foot = frows.length * rowH + 0.2 * U;
   else { const linkInl = chipsW + U + measure(c, link, FLOOR, U, 500) <= F.w; foot = lh + (runRows - 1) * PITCH * U + 0.6 * U + whyL.length * lh + blkL.length * lh + (chipsS.length ? chipH + 0.8 * U : 0) + (linkInl && chipsS.length ? 0 : lh) + 0.4 * U; }
   const leftInfo = lh + PITCH * U * (Math.ceil(Math.min(24, unb) / 12) - 1) + 2.6 * U + lh + 1.6 * U + (rec ? 0 : lh + 0.4 * U);
   // geometry per phase: 'b2' (beats 1 and 2), 'b3', 'run'
@@ -188,7 +193,8 @@ export function drawAsk(c, F, D, idx, tl, mode = 'full') {
     if (it.rec && recLbl && rg > 0) { const s = full ? recLbl : 'recommended', w = pillW(c, s, U); px -= w; pill(c, s, px, y, U, rg * ta); px -= U; }
     if (it.reading && sl.length) {
       const s = 'our reading', w = pillW(c, s, U), st = { fill: '#203c70', color: C.dim, line: rgba(C.dim, 0.8) };
-      if (P2.inl) pill(c, s, tx + measure(c, sl[sl.length - 1], FLOOR, U, 500) + U, ty + (cl.length + sl.length - 1) * lh - fs * 0.36, U, al, st);
+      if (P2.inl === 's') pill(c, s, tx + measure(c, sl[sl.length - 1], FLOOR, U, 500) + U, ty + (cl.length + sl.length - 1) * lh - fs * 0.36, U, al, st);
+      else if (P2.inl === 'c') pill(c, s, tx + measure(c, cl[cl.length - 1], FLOOR, U, 700) + U, ty + (cl.length - 1) * lh - fs * 0.36, U, al, st);
       else { px = px - w < tx ? cardX + 1.6 * U : px - w; pill(c, s, px, y, U, al, st); }
     }
   });
@@ -216,11 +222,10 @@ export function drawAsk(c, F, D, idx, tl, mode = 'full') {
     text(c, link, F.x0, y + 2.6 * U + pr.h + 2.4 * U + fs * 0.85, { size: FLOOR, weight: 500, color: C.dim, U, alpha: fa });
     if (!rec) text(c, 'No recommendation written.', F.x0, y + 2.6 * U + pr.h + 2.8 * U + fs * 0.85 + lh, { size: FLOOR, weight: 500, color: C.dim, U, alpha: ease(win(tl, 12.6, 13.1)) });
     // the footer across the frame: why you, what it blocks, since and takes
-    y = G3.bot + 1.4 * U + fs * 0.85; labelled(whyL, F.x0, y, 'Why you:', fa, whyC); y += whyL.length * lh;
-    labelled(blkL, F.x0, y, 'Blocks:', fa, blkC); y += (blkL.length - 1) * lh;
-    if (chipsS.length) { if (chipsInl) chipsRow(F.x0 + measure(c, blkL[blkL.length - 1], FLOOR, U, 500) + 2 * U, y - fs * 0.36 - chipH / 2, fa); else chipsRow(F.x0, y + 0.6 * U + fs * 0.15, fa); }
+    y = G3.bot + 1.4 * U + fs * 0.85;
+    frows.forEach((row) => { let x = F.x0; row.forEach((tk) => { if (tk.chip) x += chip(c, tk.chip, x, y - fs * 0.36 - chipH / 2, U, fa) + 2 * U; else { if (tk.first) labelled(tk.ls, x, y, tk.label, fa, tk.color); else text(c, tk.ls[0], x, y, { size: FLOOR, weight: 500, color: tk.color, U, alpha: fa }); x += tk.w + 2 * U; } }); y += rowH; });
   } else {
-    let y = Math.max(ty - fs * 0.85, G3.bot) + 1.4 * U + fs * 0.85; const w = text(c, uLbl, F.x0, y, { size: FLOOR, weight: 700, color: C.mint, U, alpha: ua });
+    let y = Math.max(ty, G3.bot + 1.4 * U + fs * 0.85); const w = text(c, uLbl, F.x0, y, { size: FLOOR, weight: 700, color: C.mint, U, alpha: ua });
     const pr = points(c, F.x0 + w + 2.4 * U, y - fs * 0.36, unb, U, t0, tl, ua, Math.min(12, runCols));
     if (pr.more) text(c, pr.more, F.x1, y + pr.h + 2.6 * U, { size: FLOOR, weight: 700, color: C.mint, U, align: 'right', alpha: ua });
     y += pr.h + lh + 0.6 * U; labelled(whyL, F.x0, y, 'Why you:', fa, whyC); y += whyL.length * lh;

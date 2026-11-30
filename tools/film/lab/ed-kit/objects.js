@@ -71,7 +71,8 @@ const words = (c, lines, x, y, U, al, { color = C.ink, weight = 600, font = FONT
 // and a duration bar under it filling to the real watch time (time_to_act), with that time written beside it.
 function film(c, x, y, w, h, t, o) {
   const U = o.U, fs = FLOOR * U, vs = o.versions || [], bar = o.bar !== false, k = ease(win(t, 0, 1.1));
-  const lab = bar && o.label ? fitLines(c, o.label, w, U, 1, { weight: 600 }) : null;
+  let lab = bar && o.label ? fitLines(c, o.label, w, U, 1, { weight: 600 }) : null;
+  if (lab && h - (vs.length ? fs * 0.7 : 0) - fs * 1.45 - U * 3.2 < 30) lab = null; // no room: the bar alone
   const badgeH = vs.length ? fs * 1.4 : 0, labH = lab ? fs * 1.45 : 0, barH = bar ? Math.max(6, U * 1.0) : 0, barGap = bar ? Math.max(10, U * 2.2) : 0;
   const sh = Math.max(30, Math.min(h - badgeH * 0.5 - labH - barH - barGap, w * 0.62)), sy = y + badgeH * 0.5 + Math.max(0, (h - badgeH * 0.5 - labH - barH - barGap - sh) / 2);
   const band = Math.max(10, Math.min(sh * 0.17, U * 3.2)), hole = band * 0.5, pitch = hole * 2.1;
