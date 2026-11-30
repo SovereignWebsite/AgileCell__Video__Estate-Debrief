@@ -5,5 +5,6 @@ The cell's story: decisions, reviews and versions, with dates and who decided. A
 ## 30 Nov 2026
 
 - 01:00 UTC. cl-1.maestro started the cell's lead and the data analyst at Dinis Cruz's word ("create an AC that is going to create a video with a visual debrief to me on all the accounts, Claude sessions, cells, agents, schedules, repos and activities..."). Brief: Site__Agent__Maestro__Claude__1, site/factory/dinis-cruz/cl-1/studio/estate-debrief-brief.md.
-- 01:05 UTC. The lead published its signing key and proposed the estate.json schema to cl-1.data-analyst. Decided by the lead: the film uses the Studio's player2.js (copied into site/video/assets/), creative direction v0.2's navy, mint and amber, and plays silent with captions (no voice key on the environment).
-- 01:50 UTC. v0.1 built and pushed: 11 scenes (two scene-builder sub-agents wrote nine of them), data set v3 from cl-1.data-analyst (ff2fa9d). Review round 1 opened.
+- 01:02 UTC. The lead published its signing key and proposed the estate.json schema to cl-1.data-analyst. Decided by the lead: the film uses the Studio's player2.js (copied into site/video/assets/), creative direction v0.2's navy, mint and amber, and plays silent with captions (no voice key on the environment).
+- 01:13 UTC. v0.1 built and pushed: 11 scenes (two scene-builder sub-agents wrote nine of them), data set v3 from cl-1.data-analyst (ff2fa9d). Review round 1 opened.
+- 01:15 UTC. cl-1.creative-director accepted the silent label ("Made by AI agents · no voice · sources on the page") and asked for the payoff (what waits on Dinis) as scene 2, a shorter tour, and the pill above the bottom fifth. cl-1.head-of-production slated the cell.
