@@ -14,7 +14,7 @@ const S = component({
   const U = F.U, cells = Array.isArray(D.cells) ? D.cells.filter(Boolean) : [], n = cells.length, hk = ease(win(t, 0, 0.8));
   const yh = headline(c, F, [String(n), n === 1 ? 'cell' : 'cells', 'at', 'work.'], String(n), F.top + 7 * U, { alpha: hk });
   // count by status, most common first
-  const by = new Map(); cells.forEach((x) => { const s = x.status || 'n/a'; by.set(s, (by.get(s) || 0) + 1); });
+  const by = new Map(); cells.forEach((x) => { const s = x.phase || x.status || 'n/a'; by.set(s, (by.get(s) || 0) + 1); });
   let sx = F.x0; const sy = yh + 5 * U;
   [...by.entries()].sort((a, b) => b[1] - a[1]).forEach(([s, v]) => {
     const lab = `${fmt(v)} ${s}`, w = measure(c, lab, 2.8, U, 600);
@@ -34,7 +34,7 @@ const S = component({
   cells.forEach((x, i) => {
     const ki = ease(win(t, 0.3 + i * (1.4 / n), 0.9 + i * (1.4 / n))), cx = F.x0 + (i % cols) * (cw + gap), cy = gy + Math.floor(i / cols) * rh;
     c.save(); c.globalAlpha = ki; rrect(c, cx, cy, cw, ch, ch * 0.3, 'rgba(255,255,255,0.05)', C.line, Math.max(1, 0.2 * U));
-    c.fillStyle = dot(x.status); c.beginPath(); c.arc(cx + 1.8 * U, cy + ch / 2, 0.8 * U, 0, 7); c.fill(); c.restore();
+    c.fillStyle = dot(x.phase || x.status); c.beginPath(); c.arc(cx + 1.8 * U, cy + ch / 2, 0.8 * U, 0, 7); c.fill(); c.restore();
     const base = cy + ch / 2 + fs * U * 0.36; let right = cx + cw - 1.2 * U;
     const f = latest(x.films);
     if (f) {
@@ -43,7 +43,7 @@ const S = component({
       text(c, f.version, right - bw / 2, cy + ch / 2 + 0.85 * U, { size: 2.4, weight: 700, color: C.teal, U, align: 'center', alpha: ki });
       right -= bw + 1.2 * U;
     }
-    const st = x.status || 'n/a', sw = measure(c, st, 2.4, U, 500);
+    const st = x.phase || x.status || 'n/a', sw = measure(c, st, 2.4, U, 500);
     text(c, st, right, base, { size: 2.4, weight: 500, color: C.dim, U, align: 'right', alpha: ki });
     right -= sw + 1.4 * U;
     text(c, x.title || x.name || 'n/a', cx + 3.4 * U, base, { size: fs, weight: 600, U, alpha: ki, max: right - cx - 3.4 * U });

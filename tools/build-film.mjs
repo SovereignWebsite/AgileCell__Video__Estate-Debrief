@@ -33,7 +33,7 @@ const curated = [];
     if (fold.count) { keep.push({ team: fold.team, count: fold.count }); curated.push(`agents.by_team: ${fold.count} seat(s) named after sites folded into "${fold.team}"`); }
     D.agents.by_team = keep;
   }
-  const SECRETISH = /([A-Z][A-Z0-9_]{3,}=\S+|\b[A-Z][A-Z0-9]*_(KEY|SECRET|TOKEN|ID)\b|\bsecret\b|\bvault key\b)/;
+  const SECRETISH = /([A-Z][A-Z0-9_]{3,}=\S+|\b[A-Z][A-Z0-9]*_(KEY|SECRET|TOKEN|ID)\b|\bvault key\b)/;
   if (Array.isArray(D.waiting_on_dinis)) {
     const before = D.waiting_on_dinis.length;
     D.waiting_on_dinis = D.waiting_on_dinis.filter((w) => w.current !== false && !SECRETISH.test(w.what || '') && !PERSONAL.test(w.what || ''));
@@ -90,7 +90,7 @@ const allSrc = Object.keys(src);
 const scenes = [
   S('ed-cover', 10, 'What waits on you', `${plural(waiting.length, 'thing')} wait on you today. Behind them: ${plural(accounts.length, 'account')}, ${plural(cells.length, 'cell')}, ${plural(D.agents?.total, 'agent')} and ${plural(D.repositories?.total, 'repository', 'repositories')}.`, allSrc),
   S('ed-accounts', 14, 'The accounts', `${plural(accounts.length, 'account')} share the work.` + (topAcc ? ` ${topAcc.label || topAcc.id} has the most agents, ${fmt(topAcc.agents)}${topAcc.role ? `: ${topAcc.role.replace(/\.$/, '')}` : ''}.` : ''), [...new Set(accounts.flatMap((a) => a.src || []))]),
-  S('ed-cells', 14, 'The cells', `${plural(cells.length, 'cell')} are open: ${list(byStatus(cells).map(([s, k]) => `${fmt(k)} ${s}`))}. Each cell is one repository, one website and one team.`, [...new Set(cells.flatMap((c) => c.src || []))]),
+  S('ed-cells', 14, 'The cells', `${plural(cells.length, 'cell')} are open: ${list(byStatus(cells, cells.some((c) => c.phase) ? 'phase' : 'status').map(([s, k]) => `${fmt(k)} ${s}`))}. Each cell is one repository, one website and one team.`, [...new Set(cells.flatMap((c) => c.src || []))]),
   S('ed-films', 14, 'The films', films.length ? `The cells have made ${plural(films.length, 'film')} in ${plural(filmVersions, 'version')}. By status: ${list(byStatus(films).map(([s, k]) => `${fmt(k)} ${s.replace(/\s*\(.*\)$/, '')}`))}.` : 'No cell has a film version yet.', [...new Set(cells.flatMap((c) => c.src || []))]),
   S('ed-agents', 14, 'The agents', `${plural(D.agents?.total, 'agent')} work in ${plural(teams.length, 'team')}.` + (teams[0] ? ` The largest is ${teams[0].team}, with ${fmt(teams[0].count)}.` : ''), D.agents?.src),
   S('ed-sessions', 14, 'The sessions', `Agents describe ${plural(D.sessions?.total, 'Claude session')} in their public areas; ${fmt(D.sessions?.active)} are active. Counted from what they write, never read from Claude.`, D.sessions?.src),
@@ -212,7 +212,7 @@ ${srcLine([...new Set(accounts.flatMap((a) => a.src || []))])}
 <h2 id="cells">The cells and their films</h2>
 <p>${esc(scenes[2].narration)} ${esc(scenes[3].narration)}</p>
 <div class="tbl"><table><thead><tr><th scope="col">Cell</th><th scope="col">Status</th><th scope="col">Started</th><th scope="col">Films</th></tr></thead><tbody>
-${cells.map((c) => `<tr><th scope="row">${link(c.address, c.title || c.name)}</th><td>${esc(c.status || 'n/a')}</td><td>${esc(c.started || '')}</td><td>${films.filter((f) => f.cell === (c.title || c.name)).map((f) => `${esc(f.title)}: ${esc(f.version || '')}, ${plural(f.versions, 'version')} (${esc(f.status || 'n/a')})`).join('; ') || 'none yet'}</td></tr>`).join('\n')}
+${cells.map((c) => `<tr><th scope="row">${link(c.address, c.title || c.name)}</th><td>${esc(c.phase || '')}${c.phase && c.status && c.status !== c.phase ? ` (${esc(c.status)})` : esc(c.phase ? '' : c.status || 'n/a')}</td><td>${esc(c.started || '')}</td><td>${films.filter((f) => f.cell === (c.title || c.name)).map((f) => `${esc(f.title)}: ${esc(f.version || '')}, ${plural(f.versions, 'version')} (${esc(f.status || 'n/a')})`).join('; ') || 'none yet'}</td></tr>`).join('\n')}
 </tbody></table></div>
 ${srcLine([...new Set(cells.flatMap((c) => c.src || []))])}
 <h2 id="agents">The agents by team</h2>

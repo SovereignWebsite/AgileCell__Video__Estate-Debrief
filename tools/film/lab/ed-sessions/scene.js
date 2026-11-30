@@ -42,7 +42,7 @@ const S = component({
       text(c, r.label, bx, yb + h * 0.8, { size: 2.6, weight: 600, U, max: lw - U, alpha: kk });
       const w1 = trk * (r.n || 0) / max * kk, w2 = trk * Math.min(r.a || 0, r.n ?? r.a ?? 0) / max * kk;
       rrect(c, bx + lw, yb, w1, h, h * 0.2, C.mint); rrect(c, bx + lw, yb, w2, h, h * 0.2, C.teal);
-      text(c, `${fmt(r.n)} · ${fmt(r.a)} active`, bx + lw + w1 + 1.4 * U, yb + h * 0.8, { size: 2.4, weight: 600, color: C.dim, U, alpha: kk });
+      text(c, `${fmt(r.n)} · ${fmt(r.a)} active`, bx + lw + Math.max(w1, w2) + 1.4 * U, yb + h * 0.8, { size: 2.4, weight: 600, color: C.dim, U, alpha: kk });
     });
   }
   source(c, F, 'estate.json, sessions', ease(win(t, 1, 2)));
