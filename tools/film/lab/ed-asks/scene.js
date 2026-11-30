@@ -5,7 +5,7 @@
 // reads "not written", never a guess. One module serves every ask: a scene's span picks the ask (CARD seconds each).
 import { C, component, headline, text, para, wrap, measure, ease, win, fmt, arr, day, FLOOR, MONO } from '../ed-kit/kit.js';
 
-export const CARD = 14;
+export const CARD = 18, SPLIT = 12; // panel round 4: the decision (what, why, options) 12 s, then the advice and where to act 6 s
 const S = component({
   id: 'ed-asks', title: 'Each ask, with what you need to decide', seconds: CARD * 10,
   beat: 'One card per ask: what it is, why you, the options and what follows, the recommendation, what it blocks, the time it takes and where to act.',
@@ -53,7 +53,7 @@ const S = component({
   const b = a.blocks || {}, who = arr(b.who).filter(Boolean);
   const since = b.since || a.since, sinceS = since ? day(since, { month: true }) : null;
   const blocksS = b.what ? `${b.what}${who.length ? ` (${who.slice(0, 3).join(', ')}${who.length > 3 ? `, +${who.length - 3}` : ''})` : ''}` : null;
-  const link = a.act_link || a.link || null, linkS = link ? String(link).replace(/^https:\/\//, '') : null;
+  const link = a.act_link || a.link || null, linkS = link ? `${String(link).replace(/^https:\/\//, '').split('/')[0]}, full link on the debrief page (ask ${k + 1})` : null;
   const side = (x, y, w, s0, withRec) => {
     let yy = field('Waiting since', [sinceS, a.time_to_act ? `takes ${a.time_to_act}` : null].filter(Boolean).join(' · ') || null, x, y, w, 1, s0) + lh + gap * 0.4;
     yy = field('Blocks', blocksS, x, yy, w, 2, s0 + 0.2) + lh + gap * 0.4;
@@ -61,18 +61,17 @@ const S = component({
     const al = fade(s0 + 0.6); text(c, 'Act here', x, yy, { size: fs, weight: 700, color: C.mint, U, alpha: al });
     if (!linkS) { text(c, NW, x + measure(c, 'Act here ', fs, U, 700), yy, { size: fs, weight: 500, color: C.dim, U, alpha: al }); return yy; }
     // the link, broken only after a slash or a dot, never cut
-    const parts = linkS.split(/(?<=[/.])/), out = ['']; for (const p of parts) { const cur = out[out.length - 1]; if (cur && measure(c, cur + p, fs, U, 500, MONO) > w) out.push(p); else out[out.length - 1] = cur + p; }
-    out.slice(0, 3).forEach((l, i) => text(c, l, x, yy + (i + 1) * lh, { size: fs, weight: 500, color: C.mint, U, font: MONO, alpha: al }));
-    return yy + Math.min(3, out.length) * lh;
+    para(c, linkS, x, yy + lh, { size: fs, U, max: w, color: C.mint, weight: 500, lh: 1.3, alpha: al, lines: 3 });
+    return yy + 2 * lh;
   };
   // two halves (v0.4): first what it is, why you and the options; then the advice, what it blocks, the time and the link.
   // Full width in both cuts, so every field is read whole at the floor size.
-  const y0 = yh + (F.P ? 5.4 : 6) * U, half = CARD / 2, A = tl < half;
+  const y0 = yh + (F.P ? 5.4 : 6) * U, half = SPLIT, A = tl < half;
   const out = A ? Math.min(1, Math.max(0, (half - tl) / 0.4)) : 1; c.save(); c.globalAlpha = out;
   if (A) {
-    let y = field('What it is', a.context, F.x0, y0, F.w, F.P ? 4 : 3, 0.3) + lh + gap;
+    let y = field('What it is', a.context, F.x0, y0, F.w, F.P ? 5 : 3, 0.3) + lh + gap;
     y = field('Why you', a.why_dinis, F.x0, y, F.w, F.P ? 3 : 2, 0.6) + lh + gap;
-    optionsBlock(F.x0, y, F.w, 0.9, false, F.P ? 3 : 2);
+    optionsBlock(F.x0, y, F.w, 0.9, false, F.P ? 5 : 3);
   } else {
     const s0 = half + 0.1;
     let y = field('Advice', recLine() || 'No recommendation written.', F.x0, y0, F.w, F.P ? 4 : 3, s0) + lh + gap;
