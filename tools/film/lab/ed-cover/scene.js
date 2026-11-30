@@ -31,7 +31,7 @@ const S = component({
   const yh = bigHead(c, F, [words], nw, F.top + (F.P ? 25 : 7.4) * U, F.P ? 7 : 7, F.P ? 15 : 14);
   // four tiles, smaller than the count and all mint, complete at frame 0, set in the lower half of the band
   const v = (x) => (x == null ? 'n/a' : fmt(x));
-  const tiles = [[v(n.a), (() => { const k = arr(D.accounts).filter((x) => (x?.agents || 0) > 0).length; return F.P ? `accounts (${fmt(k)} staffed)` : `accounts, ${fmt(k)} with agents`; })()], [v(n.c), 'cells'], [v(n.g), 'agents'], [v(n.r), 'repositories']];
+  const tiles = [[v(n.a), (() => { const k = arr(D.accounts).filter((x) => (x?.agents || 0) > 0).length; return `accounts (${fmt(k)} staffed)`; })()], [v(n.c), 'cells'], [v(n.g), 'agents'], [v(n.r), 'repositories']];
   const cols = F.P ? 2 : 4, gap = 2.4 * U, tw = (F.w - gap * (cols - 1)) / cols, th = F.P ? 17 * U : 17 * U, rows = Math.ceil(tiles.length / cols);
   // landscape: the tiles sit right under the headline (creative director, last note: no empty middle band); portrait: low in the band
   const ty = F.P ? Math.max(yh + 5 * U, F.bottom - 0.5 * U - rows * th - (rows - 1) * gap) : yh + 5 * U;
