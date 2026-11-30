@@ -2,6 +2,7 @@
 
 What the cell is doing right now, newest first. One line per change, with the UTC time.
 
+- 01:18 Round 1 notes in from the story editor (12) and art director (11), copied to film/reviews/. v0.2 under way: payoff second, 102 s, 24 px floor, no source lines on running scenes, amber only for the headline word and Dinis's asks, pill above the bottom fifth, claims reworded (phase, say-so, not written, part-day). Two scene-builders reworking the scenes. Audience panel not yet heard.
 - 01:15 Slated by cl-1.head-of-production (Production Office f36f7ec). Creative director: label wording accepted; notes for v0.2: payoff scene second, shorter tour (about 8 s a scene), pill above the bottom fifth. Clock note: entries before this were re-timed from date -u.
 - 01:13 Film v0.1 built from data v3 (Site__Agent__Data-Analyst ff2fa9d): 11 scenes, 2:26, silent with captions, landscape and portrait; live on /video/ and /video/v0.1/. Review round 1 asked of the audience panel, story editor, art director and creative director. Known for v0.2: portrait end card truncates; films and schedules text small; schedules caption runs into its source line.
 - 01:10 Data set v1 copied from cl-1.data-analyst (its PR access was denied); pipeline built; /debrief/ live from the data. Film v0.1 waits on six scenes from a scene-builder; fixes for data v2 sent to the analyst (private names in team names, an app id in a wait).
