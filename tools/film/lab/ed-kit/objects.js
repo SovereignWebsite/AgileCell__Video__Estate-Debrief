@@ -1,36 +1,41 @@
 // Small objects drawn in code (no images) for the asks of the estate debrief, v0.10 ("make it visual").
-// Each is drawObject(c, kind, x, y, w, h, t, a, opts): drawn inside the box (x, y, w, h), building in gently over its
-// first second or two of t (seconds since it appeared), at alpha a. Any word an object carries is read from the ask
-// (pickObject) and drawn at the floor or larger, and only when it fits the box; nothing is typed in here.
+// drawObject(c, kind, x, y, w, h, t, a, o) draws inside the box (x, y, w, h), building in gently over its first second or
+// two of t (seconds since it appeared), at alpha a. pickObject(ask) chooses the object and gathers its real material from
+// the ask (title, versions, time to act, a count, a repository name, an agent's name); nothing is typed in here.
+// Every word is drawn at the floor or larger, and only when it fits; a word never carries a shadow or glow. Depth comes
+// from one light at the top left (a lighter top edge, a gradient body) and a soft contact shadow under each object.
 // Apache-2.0. By cl-1.productions.estate-debrief (an AI agent).
-import { C, FLOOR, FONT, clamp, ease, win, text, measure, rrect } from './kit.js';
+import { C, FLOOR, FONT, MONO, clamp, ease, win, text, measure, rrect } from './kit.js';
 
 const WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
-const count = (s) => { const m = String(s || '').match(/\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/i); return m ? (WORDS[m[1].toLowerCase()] || Number(m[1])) : null; };
+const count = (s) => { const m = String(s || '').match(/\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b(?=\s+(?:open\s+|waiting\s+|film\s+)*(?:questions|cells|films|briefs))/i); return m ? (WORDS[m[1].toLowerCase()] || Number(m[1])) : null; };
 const versions = (s) => [...new Set(String(s || '').match(/\bv\d+(?:\.\d+)*\b/g) || [])];
-const rgba = (hex, al) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${al})`; };
+export const rgba = (hex, al) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${al})`; };
 const hash = (i) => { const x = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return x - Math.floor(x); };
+const repoNames = (s) => [...new Set(String(s || '').match(/\b[A-Za-z][A-Za-z0-9]*(?:__[A-Za-z0-9]+)+\b/g) || [])];
 
-// Which object an ask is, by its kind and the words of its title (and context, for a key or a pull request).
+// Which object an ask is, by its kind and the words of its title (and context), with its real material.
 export function pickObject(a) {
   const kind = String(a?.kind || '').toLowerCase(), title = String(a?.title || a?.what || ''), ctx = String(a?.context || ''), both = `${title} ${ctx}`;
   if (kind === 'watch and sign' || (/watch/.test(kind) && /sign/.test(kind))) {
     let v = versions(a?.time_to_act); if (!v.length) v = versions(title); if (!v.length) v = versions(ctx);
-    return { kind: 'film', versions: v.slice(0, 2), label: a?.time_to_act ? String(a.time_to_act) : null };
+    const dur = String(a?.time_to_act || '').match(/\b\d+:\d\d\b/);
+    return { kind: 'film', title, versions: v.slice(0, 2), label: a?.time_to_act ? String(a.time_to_act) : null, dur: dur ? dur[0] : null };
   }
   if (kind === 'decide') {
-    if (/merge/i.test(title)) return { kind: 'merge' };
-    const m = ctx.match(/(\d+)\s+(?:draft\s+)?(?:behaviour\s+)?polic/i), n = m ? Number(m[1]) : null;
-    return { kind: 'document', lines: n || 12, label: n ? `${n} policies` : null };
+    if (/merge/i.test(title)) return { kind: 'merge', names: repoNames(ctx).slice(0, 2) };
+    const m = ctx.match(/(\d+)\s+(?:draft\s+)?(?:behaviour\s+)?polic/i), n = m ? Number(m[1]) : null, r = ctx.match(/(\d+)\s+core rules/i);
+    const head = (ctx.match(/\b[A-Z][a-z]+(?:\s+[A-Z][a-z]+)+\b/) || [])[0] || null;
+    return { kind: 'document', lines: n || 12, head, label: n ? [`${n} policies`, r ? `${r[1]} core rules` : null].filter(Boolean).join(' · ') : null };
   }
   if (kind === 'give access') {
-    if (/\bkey\b|sign/i.test(title)) return { kind: 'key' };
-    if (/\bPR\b|pull request|\bIaC\b/i.test(both)) return { kind: 'pr' };
-    return { kind: 'key' };
+    if (/\bkey\b|sign/i.test(title)) return { kind: 'key', who: a?.who ? String(a.who) : null };
+    if (/\bPR\b|pull request|\bIaC\b/i.test(both)) return { kind: 'pr', repo: repoNames(ctx)[0] || repoNames(title)[0] || null };
+    return { kind: 'key', who: a?.who ? String(a.who) : null };
   }
-  if (kind === 'start work') return { kind: 'briefs', n: clamp(count(title) || 3, 1, 5) };
-  if (kind === 'send notes') return { kind: 'questions', n: clamp(count(title) || 3, 1, 8) };
-  return { kind: 'document', lines: 12, label: null };
+  if (kind === 'start work') { const slugs = [...ctx.matchAll(/\(([a-z0-9]+(?:-[a-z0-9]+)+)\)/g)].map((m) => m[1]); return { kind: 'briefs', n: clamp(count(title) || slugs.length || 3, 1, 4), slugs }; }
+  if (kind === 'send notes') return { kind: 'questions', n: clamp(count(title) || 3, 1, 8), head: title.split(':')[0].trim() || null };
+  return { kind: 'document', lines: 12, head: null, label: null };
 }
 
 export function drawObject(c, kind, x, y, w, h, t, a = 1, o = {}) {
@@ -40,165 +45,201 @@ export function drawObject(c, kind, x, y, w, h, t, a = 1, o = {}) {
   f(c, x, y, w, h, t, { U: 7.2, ...o }); c.restore();
 }
 
-// a label at the floor, centred, only when it fits the width
-const label = (c, s, cx, y, w, U, al, color = C.dim, weight = 600) => {
-  if (!s || measure(c, s, FLOOR, U, weight) > w) return 0;
-  const pa = c.globalAlpha; text(c, s, cx, y, { size: FLOOR, weight, color, U, align: 'center', alpha: pa * al }); return FLOOR * U * 1.35;
-};
+// ---- material: one light from the top left, a contact shadow, a panel body, a 1 px highlight on the top edge
+function shadow(c, cx, cy, rx, ry, al = 0.5) {
+  c.save(); c.translate(cx, cy); c.scale(1, ry / rx); const g = c.createRadialGradient(0, 0, 0, 0, 0, rx);
+  g.addColorStop(0, `rgba(3,8,22,${al})`); g.addColorStop(1, 'rgba(3,8,22,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, rx, 0, 7); c.fill(); c.restore();
+}
+function panel(c, x, y, w, h, r, { top = '#223f72', bottom = '#14264a', edge = 'rgba(255,255,255,0.8)', lw = 2, ground = true } = {}) {
+  if (ground) shadow(c, x + w / 2 + w * 0.03, y + h + Math.max(4, h * 0.04), w * 0.55, Math.max(5, h * 0.06), 0.55);
+  const g = c.createLinearGradient(x, y, x + w * 0.3, y + h); g.addColorStop(0, top); g.addColorStop(1, bottom);
+  c.beginPath(); c.roundRect(x, y, w, h, r); c.fillStyle = g; c.fill();
+  c.strokeStyle = 'rgba(255,255,255,0.3)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x + r, y + 3.5); c.lineTo(x + w - r, y + 3.5); c.stroke();
+  if (edge) { c.strokeStyle = edge; c.lineWidth = lw; c.beginPath(); c.roundRect(x + lw / 2, y + lw / 2, w - lw, h - lw, r); c.stroke(); }
+}
+const paper = (c, x, y, w, h) => { const g = c.createLinearGradient(x, y, x + w * 0.4, y + h); g.addColorStop(0, '#f6f9fc'); g.addColorStop(1, '#d9e2ee'); return g; };
+// words wrapped to a width (breaking only at spaces, or after "__" in a repository name); null when they cannot fit in n lines
+function fitLines(c, s, w, U, n, { weight = 600, font = FONT } = {}) {
+  if (!s) return null; const toks = String(s).split(/(?<=__)|\s+/).filter(Boolean), out = [];
+  for (const tk of toks) { const sep = out.length && !out[out.length - 1].endsWith('__') ? ' ' : ''; if (out.length && measure(c, out[out.length - 1] + sep + tk, FLOOR, U, weight, font) <= w) out[out.length - 1] += sep + tk; else out.push(tk); }
+  return out.length <= n && out.every((l) => measure(c, l, FLOOR, U, weight, font) <= w) ? out : null;
+}
+const words = (c, lines, x, y, U, al, { color = C.ink, weight = 600, font = FONT, align = 'left', lh = 1.25 } = {}) =>
+  lines.forEach((l, i) => text(c, l, x, y + i * FLOOR * U * lh, { size: FLOOR, weight, color, U, align, font, alpha: c.globalAlpha * al }));
 
-// A film strip with sprocket holes, moving slowly; version badges pop on its top edge; a duration bar fills under it.
+// A film strip: sprocket holes along both edges, the film's real title on its frame, version badges on its top edge,
+// and a duration bar under it filling to the real watch time (time_to_act), with that time written beside it.
 function film(c, x, y, w, h, t, o) {
-  const U = o.U, vs = o.versions || [], fs = FLOOR * U, bar = o.bar !== false;
-  const lab = bar && o.label && measure(c, o.label, FLOOR, U, 600) <= w ? o.label : null;
-  const badgeH = vs.length ? fs * 1.45 : 0, labH = lab ? fs * 1.5 : 0, barH = bar ? Math.max(5, U * 0.9) : 0, barGap = bar ? Math.max(8, h * 0.08) : 0;
-  const sh = Math.max(20, Math.min(h - badgeH * 0.5 - labH - barH - barGap, w * 0.55)), sy = y + badgeH * 0.5 + (h - badgeH * 0.5 - labH - barH - barGap - sh) / 2;
-  const k = ease(win(t, 0, 1.1));
-  c.save(); c.beginPath(); c.rect(x - 2, sy - 2, (w + 4) * k, sh + 4); c.clip();
-  rrect(c, x, sy, w, sh, sh * 0.06, '#0a1530', rgba(C.mint, 0.55), Math.max(1, U * 0.25));
-  const hole = sh * 0.09, pitch = hole * 2.2, off = (t * hole * 1.6) % pitch, band = sh * 0.2;
-  c.fillStyle = rgba(C.ink, 0.75);
-  for (let hx = x - pitch + off; hx < x + w; hx += pitch) {
-    if (hx < x + hole * 0.3 || hx + hole > x + w - hole * 0.3) continue;
-    c.beginPath(); c.roundRect(hx, sy + (band - hole) / 2, hole, hole, hole * 0.25); c.fill();
-    c.beginPath(); c.roundRect(hx, sy + sh - band + (band - hole) / 2, hole, hole, hole * 0.25); c.fill();
+  const U = o.U, fs = FLOOR * U, vs = o.versions || [], bar = o.bar !== false, k = ease(win(t, 0, 1.1));
+  const lab = bar && o.label ? fitLines(c, o.label, w, U, 1, { weight: 600 }) : null;
+  const badgeH = vs.length ? fs * 1.4 : 0, labH = lab ? fs * 1.45 : 0, barH = bar ? Math.max(6, U * 1.0) : 0, barGap = bar ? Math.max(10, U * 2.2) : 0;
+  const sh = Math.max(30, Math.min(h - badgeH * 0.5 - labH - barH - barGap, w * 0.62)), sy = y + badgeH * 0.5 + Math.max(0, (h - badgeH * 0.5 - labH - barH - barGap - sh) / 2);
+  const band = Math.max(10, Math.min(sh * 0.17, U * 3.2)), hole = band * 0.5, pitch = hole * 2.1;
+  c.save(); c.beginPath(); c.rect(x - 20, sy - 30, (w + 40) * k, sh + 60); c.clip();
+  shadow(c, x + w * 0.53, sy + sh + 6, w * 0.55, 8, 0.55);
+  const g = c.createLinearGradient(0, sy, 0, sy + sh); g.addColorStop(0, '#162a4f'); g.addColorStop(1, '#0b1731');
+  c.beginPath(); c.roundRect(x, sy, w, sh, 7); c.fillStyle = g; c.fill();
+  const off = (t * hole * 1.4) % pitch;
+  for (let hx = x + hole * 0.6 + off - pitch; hx < x + w - hole * 1.2; hx += pitch) {
+    if (hx < x + hole * 0.5) continue;
+    for (const hy of [sy + (band - hole) / 2, sy + sh - band + (band - hole) / 2]) {
+      c.fillStyle = C.navy; c.beginPath(); c.roundRect(hx, hy, hole, hole, 2); c.fill();
+      c.strokeStyle = 'rgba(255,255,255,0.16)'; c.lineWidth = 1; c.beginPath(); c.moveTo(hx + 2, hy + hole + 0.5); c.lineTo(hx + hole - 2, hy + hole + 0.5); c.stroke();
+    }
   }
-  // frames: a small picture each (a hill and a sun), scrolling with the holes
-  const fh = sh - 2 * band, fw = fh * 1.35, fp = fw + hole * 1.2, foff = (t * hole * 1.6) % fp;
-  c.save(); c.beginPath(); c.rect(x + 2, sy, w - 4, sh); c.clip();
-  for (let i = -1, fx = x + hole * 0.6 - fp + foff; fx < x + w; fx += fp, i++) {
-    const fy = sy + band, lit = 0.5 + 0.5 * Math.sin(t * 1.3 + i * 1.7);
-    rrect(c, fx, fy, fw, fh, fh * 0.08, C.navy2, rgba(C.mint, 0.35), Math.max(1, U * 0.15));
-    c.fillStyle = rgba(C.mint, 0.25 + 0.25 * lit); c.beginPath(); c.moveTo(fx + fw * 0.05, fy + fh * 0.92); c.lineTo(fx + fw * 0.38, fy + fh * 0.45); c.lineTo(fx + fw * 0.62, fy + fh * 0.75); c.lineTo(fx + fw * 0.78, fy + fh * 0.58); c.lineTo(fx + fw * 0.95, fy + fh * 0.92); c.closePath(); c.fill();
-    c.fillStyle = rgba(C.ink, 0.35 + 0.3 * lit); c.beginPath(); c.arc(fx + fw * 0.74, fy + fh * 0.3, fh * 0.11, 0, 7); c.fill();
-  }
-  c.restore(); c.restore();
+  // the frame: a lit picture with the film's real title on it, when it fits at the floor
+  const fx = x + U * 0.8, fy = sy + band, fw = w - U * 1.6, fh = sh - 2 * band;
+  const d = c.createLinearGradient(fx, fy, fx + fw, fy + fh); d.addColorStop(0, '#1d3a6c'); d.addColorStop(1, '#0a1630'); c.fillStyle = d; c.fillRect(fx, fy, fw, fh);
+  const lt = c.createRadialGradient(fx + fw * 0.25, fy + fh * 0.15, 0, fx + fw * 0.25, fy + fh * 0.15, fw * 0.8); lt.addColorStop(0, 'rgba(143,184,255,0.2)'); lt.addColorStop(1, 'rgba(143,184,255,0)'); c.fillStyle = lt; c.fillRect(fx, fy, fw, fh);
+  for (let yy = fy + 2; yy < fy + fh; yy += 4) { c.fillStyle = 'rgba(255,255,255,0.025)'; c.fillRect(fx, yy, fw, 1); }
+  const tl = o.title ? (fitLines(c, o.title, fw - U * 3, U, Math.max(1, Math.floor((fh - U) / (fs * 1.25))), { weight: 700 })) : null;
+  if (tl) words(c, tl, fx + fw / 2, fy + fh / 2 - (tl.length - 1) * fs * 0.62 + fs * 0.36, U, ease(win(t, 0.6, 1.2)), { weight: 700, align: 'center' });
+  c.strokeStyle = 'rgba(255,255,255,0.5)'; c.lineWidth = 1; c.strokeRect(fx - 0.5, fy - 0.5, fw + 1, fh + 1);
+  c.strokeStyle = 'rgba(255,255,255,0.3)'; c.beginPath(); c.moveTo(x + 9, sy + 3.5); c.lineTo(x + w - 9, sy + 3.5); c.stroke();
+  c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineWidth = 2; c.beginPath(); c.roundRect(x + 1, sy + 1, w - 2, sh - 2, 7); c.stroke();
+  c.restore();
   // version badges on the strip's top edge, at the right
   let bx = x + w - U * 1.2;
   for (let i = vs.length - 1; i >= 0; i--) {
-    const bw = measure(c, vs[i], FLOOR, U, 800) + fs * 0.8, p = ease(win(t, 0.8 + i * 0.3, 1.2 + i * 0.3)); bx -= bw;
+    const bw = measure(c, vs[i], FLOOR, U, 800) + fs * 0.8, p = ease(win(t, 0.9 + i * 0.3, 1.3 + i * 0.3)); bx -= bw;
     if (bx < x) break;
-    c.save(); const cx = bx + bw / 2, cy = sy; c.translate(cx, cy); c.scale(0.6 + 0.4 * p, 0.6 + 0.4 * p); c.globalAlpha *= p;
-    rrect(c, -bw / 2, -badgeH / 2, bw, badgeH, badgeH / 2, C.mint); text(c, vs[i], 0, fs * 0.36, { size: FLOOR, weight: 800, color: C.navy, U, align: 'center' }); c.restore();
+    c.save(); c.translate(bx + bw / 2, sy); c.scale(0.6 + 0.4 * p, 0.6 + 0.4 * p); c.globalAlpha *= p;
+    rrect(c, -bw / 2, -badgeH / 2, bw, badgeH, badgeH / 2, C.mint); text(c, vs[i], 0, fs * 0.36, { size: FLOOR, weight: 800, color: C.navy, U, align: 'center', alpha: c.globalAlpha }); c.restore();
     bx -= U * 1.2;
   }
   if (!bar) return;
-  // the duration bar: a play mark, a track, a fill
+  // the duration bar: a play mark, a track, a fill to the real watch time; the time written under it
   const by = sy + sh + barGap, tri = barH * 2.2, bk = ease(win(t, 1.0, 2.4));
   c.fillStyle = C.mint; c.beginPath(); c.moveTo(x, by + barH / 2 - tri / 2); c.lineTo(x + tri * 0.9, by + barH / 2); c.lineTo(x, by + barH / 2 + tri / 2); c.closePath(); c.fill();
   const tx = x + tri * 1.4, tw = w - tri * 1.4;
-  rrect(c, tx, by, tw, barH, barH / 2, rgba(C.ink, 0.15)); rrect(c, tx, by, tw * bk, barH, barH / 2, C.mint);
-  if (lab) label(c, lab, x + w / 2, by + barH + fs * 1.25, w, U, ease(win(t, 1.6, 2.4)));
+  rrect(c, tx, by, tw, barH, barH / 2, 'rgba(255,255,255,0.15)'); rrect(c, tx, by, tw * bk, barH, barH / 2, C.mint);
+  if (lab) words(c, lab, x, by + barH + fs * 1.2, U, ease(win(t, 1.6, 2.4)), { color: C.dim, weight: 600 });
 }
 
-// A document with ruled lines, one per item when a count is read; a few lines lit in turn.
+// A document with ruled lines, one per policy when the context gives a count; its real heading; a few lines lit in turn.
 function document(c, x, y, w, h, t, o) {
-  const U = o.U, fs = FLOOR * U, n = Math.max(1, o.lines || 12), lab = o.label && measure(c, o.label, FLOOR, U, 600) <= w ? o.label : null;
-  const ph = h - (lab ? fs * 1.5 : 0), pw = Math.min(w, ph * 0.78), px = x + (w - pw) / 2, py = y, fold = pw * 0.16;
+  const U = o.U, fs = FLOOR * U, n = Math.max(1, o.lines || 12), lab = o.label ? fitLines(c, o.label, w, U, 1) : null;
+  const ph = h - (lab ? fs * 1.5 : 0), pw = Math.min(w, ph * 0.95), px = x + (w - pw) / 2, py = y, fold = Math.min(pw, ph) * 0.14;
   const k = ease(win(t, 0, 0.8)); c.save(); c.translate(0, (1 - k) * U * 2); c.globalAlpha *= k;
+  shadow(c, px + pw * 0.53, py + ph + 6, pw * 0.55, 8, 0.6);
   c.beginPath(); c.moveTo(px, py); c.lineTo(px + pw - fold, py); c.lineTo(px + pw, py + fold); c.lineTo(px + pw, py + ph); c.lineTo(px, py + ph); c.closePath();
-  c.fillStyle = '#f2f6fb'; c.fill();
-  c.fillStyle = '#cdd8e6'; c.beginPath(); c.moveTo(px + pw - fold, py); c.lineTo(px + pw - fold, py + fold); c.lineTo(px + pw, py + fold); c.closePath(); c.fill();
-  const top = py + ph * 0.13, bot = py + ph * 0.94, sp = (bot - top) / n, lw = Math.max(1.2, Math.min(sp * 0.5, U * 0.75));
-  rrect(c, px + pw * 0.1, py + ph * 0.05, pw * 0.5, Math.max(2, lw * 1.5), lw, C.navy);
+  c.fillStyle = paper(c, px, py, pw, ph); c.fill();
+  c.fillStyle = '#b9c7d9'; c.beginPath(); c.moveTo(px + pw - fold, py); c.lineTo(px + pw - fold, py + fold); c.lineTo(px + pw, py + fold); c.closePath(); c.fill();
+  const hl = o.head ? fitLines(c, o.head, pw * 0.8 - fold * 0.5, U, 2, { weight: 800 }) : null, headH = hl ? hl.length * fs * 1.2 + U : ph * 0.08;
+  if (hl) words(c, hl, px + pw * 0.08, py + U * 1.2 + fs * 0.85, U, 1, { color: C.navy, weight: 800, lh: 1.2 });
+  else rrect(c, px + pw * 0.1, py + ph * 0.05, pw * 0.5, U * 1.2, U * 0.6, C.navy);
+  const top = py + headH + U * 1.6, bot = py + ph - U * 1.4, sp = (bot - top) / n, lw = Math.max(1.5, Math.min(sp * 0.5, U * 0.75));
   const lit = new Set([0, 1, 2].map((j) => Math.floor(t * 0.9 + j * n / 3) % n));
   for (let i = 0; i < n; i++) {
-    const p = ease(win(t, 0.3 + i * (1.2 / n), 0.6 + i * (1.2 / n))), ly = top + (i + 0.5) * sp, len = (pw * 0.8) * (0.55 + 0.45 * hash(i)) * p;
-    const on = t > 1.8 && lit.has(i);
+    const p = ease(win(t, 0.3 + i * (1.2 / n), 0.6 + i * (1.2 / n))), ly = top + (i + 0.5) * sp, len = (pw * 0.8) * (0.55 + 0.45 * hash(i)) * p, on = t > 1.8 && lit.has(i);
     rrect(c, px + pw * 0.1, ly - lw / 2, len, lw, lw / 2, on ? '#2f9a6a' : '#9fb0c6');
-    if (on) { c.fillStyle = rgba('#2f9a6a', 0.9); c.beginPath(); c.arc(px + pw * 0.06, ly, Math.max(1.5, lw * 0.8), 0, 7); c.fill(); }
+    if (on) { c.fillStyle = '#2f9a6a'; c.beginPath(); c.arc(px + pw * 0.055, ly, Math.max(2, lw * 0.9), 0, 7); c.fill(); }
   }
   c.restore();
-  if (lab) label(c, lab, x + w / 2, py + ph + fs * 1.2, w, U, ease(win(t, 1.2, 1.8)));
+  if (lab) words(c, lab, x + w / 2, py + ph + fs * 1.25, U, ease(win(t, 1.2, 1.8)), { color: C.dim, align: 'center' });
 }
 
-// A repository box: a rounded card with a spine and three short lines
-function repo(c, x, y, w, h, U, color, glow = 0) {
-  if (glow) { c.save(); c.shadowColor = color; c.shadowBlur = U * 3 * glow; rrect(c, x, y, w, h, h * 0.14, C.navy2, color, Math.max(1.5, U * 0.35)); c.restore(); }
-  else rrect(c, x, y, w, h, h * 0.14, C.navy2, color, Math.max(1.5, U * 0.35));
-  rrect(c, x + w * 0.08, y + h * 0.18, w * 0.07, h * 0.64, 2, color);
-  [0.3, 0.5, 0.7].forEach((f, i) => rrect(c, x + w * 0.24, y + h * f - 1.5, w * (0.6 - i * 0.12), 3, 1.5, rgba(C.ink, 0.5)));
+// A repository card: a panel with a spine, and its real name when it fits
+function repo(c, x, y, w, h, U, name, { glow = 0 } = {}) {
+  panel(c, x, y, w, h, U * 1.2, { edge: glow ? C.mint : 'rgba(255,255,255,0.8)' });
+  if (glow) { c.save(); c.strokeStyle = rgba(C.mint, 0.35 * glow); c.lineWidth = U * 0.8; c.beginPath(); c.roundRect(x - U * 0.4, y - U * 0.4, w + U * 0.8, h + U * 0.8, U * 1.5); c.stroke(); c.restore(); }
+  rrect(c, x + U * 1.2, y + U * 1.2, U * 0.7, h - U * 2.4, 2, C.mint);
+  const nl = name ? fitLines(c, name, w - U * 4.4, U, Math.max(1, Math.floor((h - U * 1.6) / (FLOOR * U * 1.2))), { weight: 600, font: MONO }) : null;
+  if (nl) words(c, nl, x + U * 3, y + h / 2 - (nl.length - 1) * FLOOR * U * 0.6 + FLOOR * U * 0.34, U, 1, { font: MONO, weight: 600, lh: 1.2 });
+  else [0.32, 0.5, 0.68].forEach((f, i) => rrect(c, x + U * 3, y + h * f - 1.5, (w - U * 5) * (0.8 - i * 0.18), 3, 1.5, 'rgba(255,255,255,0.5)'));
 }
-// Two repositories with arrows joining into one
+// Two real repositories with arrows joining into one
 function merge(c, x, y, w, h, t, o) {
-  const U = o.U, bw = w * 0.36, bh = Math.min(h * 0.32, bw * 0.62), k1 = ease(win(t, 0, 0.6)), k2 = ease(win(t, 0.2, 0.8));
-  c.save(); c.globalAlpha *= k1; repo(c, x + (1 - k1) * -U * 3, y + h * 0.08, bw, bh, U, C.mint); c.restore();
-  c.save(); c.globalAlpha *= k2; repo(c, x + (1 - k2) * -U * 3, y + h * 0.92 - bh, bw, bh, U, C.mint); c.restore();
-  const tx = x + w - bw, ty = y + h / 2 - bh / 2, g = ease(win(t, 0.7, 1.7));
-  [[x + bw, y + h * 0.08 + bh / 2], [x + bw, y + h * 0.92 - bh / 2]].forEach(([sx, sy]) => {
-    const ex = tx - U * 1.2, ey = y + h / 2, pts = [];
-    for (let i = 0; i <= 30 * g; i++) { const u = i / 30, a1 = 1 - u; pts.push([a1 * a1 * a1 * sx + 3 * a1 * a1 * u * (sx + (ex - sx) * 0.6) + 3 * a1 * u * u * (sx + (ex - sx) * 0.4) + u * u * u * ex, a1 * a1 * a1 * sy + 3 * a1 * a1 * u * sy + 3 * a1 * u * u * ey + u * u * u * ey]); }
+  const U = o.U, nm = o.names || [], bw = w * 0.7, bh = (h - U * 2) / 2, k1 = ease(win(t, 0, 0.6)), k2 = ease(win(t, 0.2, 0.8));
+  c.save(); c.globalAlpha *= k1; repo(c, x + (1 - k1) * -U * 3, y, bw, bh, U, nm[0]); c.restore();
+  c.save(); c.globalAlpha *= k2; repo(c, x + (1 - k2) * -U * 3, y + h - bh, bw, bh, U, nm[1]); c.restore();
+  const mw = w - bw - U * 4.5, mh = Math.min(bh * 0.9, mw * 1.1), mx = x + w - mw, my = y + h / 2 - mh / 2, g = ease(win(t, 0.7, 1.7));
+  [[x + bw, y + bh / 2], [x + bw, y + h - bh / 2]].forEach(([sx, sy]) => {
+    const ex = mx - U * 0.8, ey = y + h / 2, pts = [];
+    for (let i = 0; i <= 30 * g; i++) { const u = i / 30, b = 1 - u; pts.push([b * b * b * sx + 3 * b * b * u * (sx + (ex - sx) * 0.7) + 3 * b * u * u * (sx + (ex - sx) * 0.3) + u * u * u * ex, b * b * b * sy + 3 * b * b * u * sy + 3 * b * u * u * ey + u * u * u * ey]); }
     if (pts.length < 2) return;
     c.strokeStyle = C.mint; c.lineWidth = Math.max(2, U * 0.45); c.lineCap = 'round'; c.beginPath(); pts.forEach(([px, py], i) => (i ? c.lineTo(px, py) : c.moveTo(px, py))); c.stroke();
-    if (g > 0.98) { const hs = U * 1.3; c.fillStyle = C.mint; c.beginPath(); c.moveTo(ex + U * 0.6, ey); c.lineTo(ex - hs, ey - hs * 0.7); c.lineTo(ex - hs, ey + hs * 0.7); c.closePath(); c.fill(); }
   });
+  if (g > 0.98) { const hs = U * 1.1, ex = mx - U * 0.4, ey = y + h / 2; c.fillStyle = C.mint; c.beginPath(); c.moveTo(ex, ey); c.lineTo(ex - hs * 1.3, ey - hs); c.lineTo(ex - hs * 1.3, ey + hs); c.closePath(); c.fill(); }
   const k3 = ease(win(t, 1.5, 2.1)), pulse = 0.5 + 0.5 * Math.sin(t * 2);
-  c.save(); c.globalAlpha *= k3; repo(c, tx, ty, bw, bh * 1.15, U, C.mint, 0.4 + 0.4 * pulse); c.restore();
+  c.save(); c.globalAlpha *= k3; repo(c, mx, my, mw, mh, U, null, { glow: 0.5 + 0.5 * pulse }); c.restore();
 }
 
-// A key: a ring bow, a shaft, teeth; a glint runs along it
+// A key card for an agent's signing key: a punched hole with a key in it, "public key" and the agent's name. No fingerprint
+// (the data has none) and never a private part.
 function key(c, x, y, w, h, t, o) {
-  const U = o.U, k = ease(win(t, 0, 1.0)), r = Math.min(h * 0.3, w * 0.2), cx = x + r + U, cy = y + h / 2, lw = Math.max(3, r * 0.32);
-  c.save(); c.globalAlpha *= k; c.translate(cx, cy); c.rotate((1 - k) * -0.5 + 0.04 * Math.sin(t * 0.8)); c.translate(-cx, -cy);
-  const sx = cx + r, ex = x + w - U, sh = lw * 1.1;
-  c.shadowColor = C.mint; c.shadowBlur = U * 1.5;
-  c.strokeStyle = C.mint; c.lineWidth = lw; c.beginPath(); c.arc(cx, cy, r, 0, 7); c.stroke();
-  c.fillStyle = C.mint; c.fillRect(sx, cy - sh / 2, ex - sx, sh);
-  [[0.62, 0.6], [0.78, 0.9], [0.92, 0.7]].forEach(([f, d]) => c.fillRect(sx + (ex - sx) * f - lw * 0.45, cy, lw * 0.9, r * d));
-  c.shadowBlur = 0; c.fillStyle = C.navy; c.beginPath(); c.arc(cx, cy, r * 0.38, 0, 7); c.fill();
-  const g = ((t * 0.5) % 1.6) / 1.6, gx = sx + (ex - sx) * g; const gr = c.createLinearGradient(gx - r, 0, gx + r, 0);
-  gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.75)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
-  c.fillStyle = gr; c.fillRect(Math.max(sx, gx - r), cy - sh / 2, Math.min(2 * r, ex - Math.max(sx, gx - r)), sh);
-  c.restore();
-}
-
-// A pull request card: a header with a branch mark, then +/- diff rows
-function pr(c, x, y, w, h, t, o) {
-  const U = o.U, k = ease(win(t, 0, 0.7)), hh = h * 0.2, rows = 6, rh = (h - hh - h * 0.06) / rows;
+  const U = o.U, fs = FLOOR * U, k = ease(win(t, 0, 0.9)), ch = Math.min(h, Math.max(fs * 3.6, w * 0.42)), cy = y + (h - ch) / 2;
   c.save(); c.globalAlpha *= k; c.translate(0, (1 - k) * U * 2);
-  rrect(c, x, y, w, h, U, C.navy2, rgba(C.mint, 0.6), Math.max(1, U * 0.25));
-  rrect(c, x, y, w, hh, [U, U, 0, 0], rgba(C.mint, 0.14));
-  const bx = x + hh * 0.6, r = hh * 0.13; c.strokeStyle = C.mint; c.lineWidth = Math.max(1.5, U * 0.3);
-  c.beginPath(); c.arc(bx, y + hh * 0.3, r, 0, 7); c.stroke(); c.beginPath(); c.arc(bx, y + hh * 0.75, r, 0, 7); c.stroke();
-  c.beginPath(); c.arc(bx + hh * 0.55, y + hh * 0.3, r, 0, 7); c.stroke();
-  c.beginPath(); c.moveTo(bx, y + hh * 0.3 + r); c.lineTo(bx, y + hh * 0.75 - r); c.moveTo(bx + hh * 0.55, y + hh * 0.3 + r); c.quadraticCurveTo(bx + hh * 0.55, y + hh * 0.62, bx + r, y + hh * 0.72); c.stroke();
-  rrect(c, bx + hh * 0.9, y + hh * 0.42, w * 0.45, Math.max(3, hh * 0.14), 2, rgba(C.ink, 0.6));
-  const kinds = ['+', '+', '-', '+', '+', '-'];
-  kinds.forEach((s, i) => {
-    const p = ease(win(t, 0.5 + i * 0.18, 0.8 + i * 0.18)), ry = y + hh + h * 0.03 + i * rh, plus = s === '+', col = plus ? C.mint : C.warn;
-    c.save(); c.globalAlpha *= p;
-    rrect(c, x + U * 0.5, ry + rh * 0.08, w - U, rh * 0.84, 2, rgba(col, 0.13));
-    const mx = x + U * 1.6, my = ry + rh / 2, ms = Math.min(rh * 0.22, U * 0.9); c.strokeStyle = col; c.lineWidth = Math.max(1.5, ms * 0.45);
-    c.beginPath(); c.moveTo(mx - ms, my); c.lineTo(mx + ms, my); if (plus) { c.moveTo(mx, my - ms); c.lineTo(mx, my + ms); } c.stroke();
-    rrect(c, mx + ms * 2.5, my - Math.max(1.5, rh * 0.09), (w - U * 5) * (0.35 + 0.5 * hash(i + 7)) * p, Math.max(3, rh * 0.18), 2, rgba(col, 0.75));
-    c.restore();
-  });
+  panel(c, x, cy, w, ch, U * 1.8, { edge: C.mint });
+  c.strokeStyle = rgba(C.mint, 0.28); c.lineWidth = 1; c.beginPath(); c.roundRect(x + 6.5, cy + 6.5, w - 13, ch - 13, U * 1.3); c.stroke();
+  const hr = Math.min(ch * 0.26, U * 4), hx = x + hr + U * 2.2, hy = cy + ch / 2;
+  c.fillStyle = C.navy; c.beginPath(); c.arc(hx, hy, hr, 0, 7); c.fill();
+  const ih = c.createLinearGradient(0, hy - hr, 0, hy + hr); ih.addColorStop(0, 'rgba(0,0,0,0.5)'); ih.addColorStop(0.5, 'rgba(0,0,0,0)'); c.strokeStyle = ih; c.lineWidth = 3; c.beginPath(); c.arc(hx, hy, hr - 1.5, 0, 7); c.stroke();
+  c.strokeStyle = rgba(C.mint, 0.7); c.lineWidth = 1.5; c.beginPath(); c.arc(hx, hy, hr, 0, 7); c.stroke();
+  // the key in the hole, turning in a little as it builds
+  const s = hr * 1.25; c.save(); c.translate(hx, hy); c.rotate((1 - ease(win(t, 0.4, 1.4))) * -1.2); c.strokeStyle = C.mint; c.lineWidth = Math.max(2, U * 0.32); c.lineCap = 'round';
+  c.beginPath(); c.arc(-s * 0.3, 0, s * 0.2, 0, 7); c.stroke(); c.beginPath(); c.moveTo(-s * 0.1, 0); c.lineTo(s * 0.42, 0); c.moveTo(s * 0.28, 0); c.lineTo(s * 0.28, s * 0.17); c.moveTo(s * 0.42, 0); c.lineTo(s * 0.42, s * 0.17); c.stroke(); c.restore();
+  const tx = hx + hr + U * 2, room = x + w - U * 1.6 - tx, a1 = ease(win(t, 0.8, 1.4));
+  const nl = o.who ? fitLines(c, o.who, room, U, 2, { font: MONO, weight: 500 }) : null, pk = fitLines(c, 'public key', room, U, 1);
+  const lines = (pk ? 1 : 0) + (nl ? nl.length : 0), y0 = hy - (lines - 1) * fs * 0.62 + fs * 0.36;
+  if (pk) words(c, pk, tx, y0, U, a1, { color: C.mint, weight: 700 });
+  if (nl) words(c, nl, tx, y0 + (pk ? fs * 1.25 : 0), U, a1, { font: MONO, weight: 500 });
   c.restore();
 }
 
-// Brief cards, fanned, each with a header band and lines
+// A pull request card: a branch mark and the real repository name, then +/- diff rows
+function pr(c, x, y, w, h, t, o) {
+  const U = o.U, fs = FLOOR * U, k = ease(win(t, 0, 0.7)), hh = Math.max(fs * 1.9, h * 0.2), rows = Math.max(3, Math.min(6, Math.floor((h - hh - U) / (U * 3.2)))), rh = (h - hh - U * 1.2) / rows;
+  c.save(); c.globalAlpha *= k; c.translate(0, (1 - k) * U * 2);
+  panel(c, x, y, w, h, U * 1.2);
+  c.save(); c.beginPath(); c.roundRect(x + 2, y + 2, w - 4, hh, [U, U, 0, 0]); c.fillStyle = rgba(C.mint, 0.16); c.fill(); c.restore();
+  const bx = x + U * 2.2, r = Math.min(hh * 0.11, U * 0.8), my = y + hh / 2; c.strokeStyle = C.mint; c.lineWidth = Math.max(1.5, U * 0.3);
+  c.beginPath(); c.arc(bx, my - hh * 0.22, r, 0, 7); c.stroke(); c.beginPath(); c.arc(bx, my + hh * 0.22, r, 0, 7); c.stroke(); c.beginPath(); c.arc(bx + U * 1.8, my - hh * 0.22, r, 0, 7); c.stroke();
+  c.beginPath(); c.moveTo(bx, my - hh * 0.22 + r); c.lineTo(bx, my + hh * 0.22 - r); c.moveTo(bx + U * 1.8, my - hh * 0.22 + r); c.quadraticCurveTo(bx + U * 1.8, my + hh * 0.1, bx + r, my + hh * 0.2); c.stroke();
+  const nx = bx + U * 3.6, nl = o.repo ? fitLines(c, o.repo, x + w - U - nx, U, 1, { font: MONO, weight: 600 }) : null;
+  if (nl) words(c, nl, nx, my + fs * 0.36, U, 1, { font: MONO, weight: 600 }); else rrect(c, nx, my - 2, w * 0.45, 4, 2, 'rgba(255,255,255,0.6)');
+  const kinds = ['+', '+', '-', '+', '+', '-'];
+  for (let i = 0; i < rows; i++) {
+    const s = kinds[i], p = ease(win(t, 0.5 + i * 0.18, 0.8 + i * 0.18)), ry = y + hh + U * 0.6 + i * rh, plus = s === '+', col = plus ? C.mint : C.warn;
+    c.save(); c.globalAlpha *= p;
+    rrect(c, x + U * 0.8, ry + rh * 0.1, w - U * 1.6, rh * 0.8, 3, rgba(col, 0.13));
+    const mx = x + U * 2.2, ry2 = ry + rh / 2, ms = Math.min(rh * 0.22, U * 0.8); c.strokeStyle = col; c.lineWidth = Math.max(1.5, ms * 0.45);
+    c.beginPath(); c.moveTo(mx - ms, ry2); c.lineTo(mx + ms, ry2); if (plus) { c.moveTo(mx, ry2 - ms); c.lineTo(mx, ry2 + ms); } c.stroke();
+    rrect(c, mx + ms * 2.5, ry2 - Math.max(1.5, rh * 0.09), (w - U * 6) * (0.35 + 0.5 * hash(i + 7)) * p, Math.max(3, rh * 0.18), 2, rgba(col, 0.75));
+    c.restore();
+  }
+  c.restore();
+}
+
+// Brief cards, stacked with a slight fan, each with its film's real name (the slug the context gives)
 function briefs(c, x, y, w, h, t, o) {
-  const U = o.U, n = o.n || 3, cw = Math.min(w * 0.42, h * 0.72), ch = cw * 1.3 > h * 0.92 ? h * 0.92 : cw * 1.3;
+  const U = o.U, fs = FLOOR * U, n = o.n || 3, sl = o.slugs || [], step = Math.min((h - U) / n, fs * 2.6), ch = step * 0.86, cw = w - U * 2 * (n - 1);
   for (let i = 0; i < n; i++) {
-    const p = ease(win(t, 0.2 + i * 0.35, 0.9 + i * 0.35)), mid = (n - 1) / 2, ang = (i - mid) * 0.16, cx = x + w / 2 + (i - mid) * cw * 0.62, cy = y + h / 2 + (1 - p) * U * 4 + Math.abs(i - mid) * U * 0.8;
-    const bob = Math.sin(t * 1.1 + i * 2) * U * 0.25;
-    c.save(); c.globalAlpha *= p; c.translate(cx, cy + bob); c.rotate(ang);
-    rrect(c, -cw / 2, -ch / 2, cw, ch, U * 0.8, '#f2f6fb', rgba(C.mint, 0.9), Math.max(1.5, U * 0.3));
-    rrect(c, -cw / 2, -ch / 2, cw, ch * 0.2, [U * 0.8, U * 0.8, 0, 0], C.mint);
-    for (let j = 0; j < 5; j++) rrect(c, -cw * 0.38, -ch / 2 + ch * (0.34 + j * 0.12), cw * 0.76 * (0.5 + 0.5 * hash(i * 5 + j)), Math.max(2, ch * 0.03), 2, '#9fb0c6');
+    const p = ease(win(t, 0.2 + i * 0.35, 0.9 + i * 0.35)), cx = x + i * U * 2, cy = y + (h - step * n) / 2 + i * step + (1 - p) * U * 3;
+    c.save(); c.globalAlpha *= p; c.translate(cx + cw / 2, cy + ch / 2); c.rotate((i - (n - 1) / 2) * 0.025 + Math.sin(t * 1.1 + i * 2) * 0.006); c.translate(-cw / 2, -ch / 2);
+    shadow(c, cw * 0.52, ch + 4, cw * 0.5, 5, 0.5);
+    c.beginPath(); c.roundRect(0, 0, cw, ch, U * 0.8); c.fillStyle = paper(c, 0, 0, cw, ch); c.fill();
+    rrect(c, 0, 0, U * 1.6, ch, [U * 0.8, 0, 0, U * 0.8], C.mint);
+    const nl = sl[i] ? fitLines(c, sl[i], cw - U * 4.5, U, 1, { font: MONO, weight: 600 }) : null;
+    if (nl) words(c, nl, U * 3, ch / 2 + fs * 0.36, U, 1, { color: C.navy, font: MONO, weight: 600 });
+    else for (let j = 0; j < 2; j++) rrect(c, U * 3, ch * (0.35 + j * 0.3) - 2, (cw - U * 5) * (0.5 + 0.4 * hash(i * 5 + j)), 4, 2, '#9fb0c6');
     c.restore();
   }
 }
 
-// A page with question marks popping in, one per question when the title gives a count
+// A page with its real heading and question marks popping in, one per question the title counts
 function questions(c, x, y, w, h, t, o) {
-  const U = o.U, n = o.n || 3, ph = h, pw = Math.min(w, ph * 0.8), px = x + (w - pw) / 2, k = ease(win(t, 0, 0.7));
+  const U = o.U, fs = FLOOR * U, n = o.n || 3, ph = h, pw = Math.min(w, ph * 1.25), px = x + (w - pw) / 2, k = ease(win(t, 0, 0.7));
   c.save(); c.globalAlpha *= k; c.translate(0, (1 - k) * U * 2);
-  rrect(c, px, y, pw, ph, U * 0.6, '#f2f6fb');
-  for (let j = 0; j < 9; j++) rrect(c, px + pw * 0.1, y + ph * (0.1 + j * 0.095), pw * 0.8 * (0.45 + 0.5 * hash(j + 31)), Math.max(2, ph * 0.018), 2, '#cdd8e6');
-  const cols = n <= 3 ? n : Math.ceil(n / 2), rws = Math.ceil(n / cols), qs = Math.max(FLOOR * U, Math.min(pw / cols * 0.75, ph / rws * 0.62));
+  shadow(c, px + pw * 0.53, y + ph + 6, pw * 0.55, 8, 0.6);
+  c.beginPath(); c.roundRect(px, y, pw, ph, U * 0.6); c.fillStyle = paper(c, px, y, pw, ph); c.fill();
+  const hl = o.head ? fitLines(c, o.head, pw - U * 4, U, 2, { weight: 800 }) : null, headH = hl ? hl.length * fs * 1.2 + U * 1.4 : U * 2;
+  if (hl) words(c, hl, px + U * 2, y + U * 1.2 + fs * 0.85, U, 1, { color: C.navy, weight: 800, lh: 1.2 });
+  const top = y + headH + U, bh = y + ph - U - top;
+  for (let j = 0; j < 4; j++) rrect(c, px + U * 2, top + bh * (0.12 + j * 0.25), (pw - U * 4) * (0.45 + 0.5 * hash(j + 31)), Math.max(2, U * 0.4), 2, '#cdd8e6');
+  const qs = Math.max(fs, Math.min((pw - U * 4) / n * 0.9, bh * 0.75));
   for (let i = 0; i < n; i++) {
-    const p = ease(win(t, 0.5 + i * 0.22, 0.85 + i * 0.22)), ci = i % cols, ri = Math.floor(i / cols);
-    const qx = px + pw * (ci + 0.5) / cols, qy = y + ph * (ri + 0.5) / rws + qs * 0.35 + Math.sin(t * 1.4 + i) * U * 0.3;
+    const p = ease(win(t, 0.5 + i * 0.22, 0.85 + i * 0.22)), qx = px + U * 2 + (pw - U * 4) * (i + 0.5) / n, qy = top + bh * 0.5 + qs * 0.36 + Math.sin(t * 1.4 + i) * U * 0.3;
     c.save(); c.globalAlpha *= p; c.translate(qx, qy); c.scale(0.5 + 0.5 * p, 0.5 + 0.5 * p);
     c.fillStyle = '#2f9a6a'; c.textAlign = 'center'; c.font = `800 ${Math.round(qs)}px ${FONT}`; c.fillText('?', 0, 0); c.restore();
   }

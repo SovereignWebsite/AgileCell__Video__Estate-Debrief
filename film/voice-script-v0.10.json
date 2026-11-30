@@ -21,12 +21,12 @@
   {
    "n": 4,
    "id": "ed2-asks-1",
-   "say": "Ask 1: Account B's draft behaviour policies. C L 2 A B P drafted Agent Behaviour Policies for account B. 3 choices. No recommendation is written. Held until you answer: no policy for account B's agents is enforced."
+   "say": "Ask 1: Account B's draft behaviour policies. C L 2 A B P drafted Agent Behaviour Policies for account B. 3 choices. Held until you answer: no policy for account B's agents is enforced."
   },
   {
    "n": 5,
    "id": "ed2-asks-2",
-   "say": "Ask 2: Newsreel version 0.4 and version 0.5, and five questions. A mock-up of the PrompTugal news newsreel. 2 choices. No recommendation is written. Held until you answer: the next newsreel version and any public cut; nothing is published."
+   "say": "Ask 2: Newsreel version 0.4 and version 0.5, and five questions. A mock-up of the PrompTugal news newsreel. 2 choices. Held until you answer: the next newsreel version and any public cut; nothing is published."
   },
   {
    "n": 6,

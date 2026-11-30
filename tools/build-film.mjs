@@ -138,7 +138,7 @@ const visual = (() => { const m = version.match(/^v(\d+)\.(\d+)$/); return +m[1]
 const FULL = 3, ACARD = 16, RUN = 6, top = waiting.slice(0, FULL), rest = waiting.slice(FULL);
 const first = (t) => String(t || '').split(/(?<=[.;:])\s/)[0].replace(/[.;:]$/, '');
 const sayFull = (w, i) => { const r = w.recommendation && w.recommendation.choice ? w.recommendation : null, k = (w.options || []).length, bl = w.blocks && w.blocks.what;
-  return `Ask ${i + 1}: ${(w.title || w.what || '').replace(/\.$/, '')}. ${w.context ? first(w.context) + '. ' : ''}${k ? `${k === 1 ? 'One choice' : `${fmt(k)} choices`}. ` : ''}` + (r ? `${r.by || 'The team'} recommends: ${String(r.choice).replace(/\.$/, '')}.` : 'No recommendation is written.') + (bl ? ` Held until you answer: ${String(bl).replace(/\.$/, '').replace(/^([A-Z])(?=[a-z])/, (m) => m.toLowerCase())}.` : ''); };
+  return `Ask ${i + 1}: ${(w.title || w.what || '').replace(/\.$/, '')}. ${w.context ? first(w.context) + '. ' : ''}${k ? `${k === 1 ? 'One choice' : `${fmt(k)} choices`}. ` : ''}` + (r ? `${r.by || 'The team'} recommends: ${String(r.choice).replace(/\.$/, '')}.` : '') + (bl ? `${r ? ' ' : ''}Held until you answer: ${String(bl).replace(/\.$/, '').replace(/^([A-Z])(?=[a-z])/, (m) => m.toLowerCase())}.` : ''); };
 const sayRun = (w, i) => `Ask ${i + 1}: ${(w.title || w.what || '').replace(/\.$/, '')}.` + (w.time_to_act ? ` It takes ${String(w.time_to_act).replace(/\s*\(.*\)$/, '').replace(/, v\d.*$/, '')}.` : '');
 const visualScenes = [
   S('ed2-cover', 8, 'What waits on you', `${plural(waiting.length, 'ask')} wait on you today, read from public GitHub at ${readHM}. Here they are, then the estate behind them.`, allSrc),

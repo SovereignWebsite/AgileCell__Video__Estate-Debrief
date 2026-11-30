@@ -64,13 +64,16 @@ export function layout(D, F, { box: box0 } = {}) {
   const accs = arr(D.accounts).filter((a) => a && a.id), ids = new Set(accs.map((a) => a.id));
   const agents = (a) => Math.max(0, num(a.agents) || 0), maxA = Math.max(1, ...accs.map(agents)), sumA = accs.reduce((s, a) => s + agents(a), 0) || 1;
   const cx = box.x + box.w / 2, cy = box.y + box.h / 2;
-  const rMax = Math.min(Math.min(box.w, box.h) * (F.P ? 0.3 : 0.42), Math.sqrt((box.w * box.h * (F.P ? 0.3 : 0.26)) * maxA / sumA / Math.PI));
-  const rEmpty = Math.max(1.4 * U * S, rMax * 0.13), hs = Math.max(0.9 * U, 1.55 * U * S); // hs: hex size (centre to corner)
+  const rMax = Math.min(Math.min(box.w, box.h) * (F.P ? 0.34 : 0.46), Math.sqrt((box.w * box.h * (F.P ? 0.42 : 0.34)) * maxA / sumA / Math.PI));
+  const rEmpty = Math.max(1.4 * U * S, rMax * 0.13), hs = Math.max(0.9 * U, 2.1 * U * S); // hs: hex size (centre to corner)
   const n = accs.length || 1, rx = Math.max(0, box.w / 2 - rMax * 0.95), ry = Math.max(0, box.h / 2 - rMax * 0.75);
   const cellsOf = (id) => arr(D.cells).filter((cl) => cl && cl.account === id);
   const showLabels = S > 0.6;
   // bodies: one per region, one per cell cluster (held at its region's edge); relaxed apart, deterministically
-  const R = accs.map((a, i) => {
+  // ring order: accounts with agents and those without, interleaved, so the outlines spread around the ring
+  const full = accs.filter((a) => agents(a) > 0), none = accs.filter((a) => !agents(a)), ring = [];
+  for (let i = 0; i < Math.max(full.length, none.length); i++) { if (full[i]) ring.push(full[i]); if (none[i]) ring.push(none[i]); }
+  const R = ring.map((a, i) => {
     const g = agents(a), r = g ? Math.max(rMax * Math.sqrt(g / maxA), 3.6 * U * S) : rEmpty, ang = Math.PI + (i / n) * Math.PI * 2;
     const hx = cx + rx * Math.cos(ang), hy = cy + ry * Math.sin(ang);
     return { a, id: a.id, label: a.label || a.id, agents: g, r, x: hx, y: hy, hx, hy, col: g ? r + 1.6 * U * S : r + 0.8 * U * S, cells: cellsOf(a.id) };
@@ -135,27 +138,31 @@ export function layout(D, F, { box: box0 } = {}) {
   const obst = K.map((q) => ({ x: q.x, y: q.y, r: q.cr }));
   const tryPlace = (lines, ax, ay, r, own) => {
     const cc = c0(), w = Math.max(...lines.map((x) => measure(cc, x, FLOOR, U, 650))) + padX * 2, h = lines.length * lh + padY * 2;
-    const cand = [[0, 0], [0, 1], [0, -1], [1, 0], [-1, 0], [0.75, 0.75], [-0.75, 0.75], [0.75, -0.75], [-0.75, -0.75]].map(([dx, dy], ci) => {
+    // a name tag straddling the region's lower (or upper) edge first, then the clear spots around it
+    const cand = [['s', 1], ['s', -1], [0, 1], [0, -1], [1, 0], [-1, 0], [0.75, 0.75], [-0.75, 0.75], [0.75, -0.75], [-0.75, -0.75], [0, 0]].map(([dx, dy], ci) => {
+      if (dx === 's') { const rect = { x: ax - w / 2, y: ay + dy * r * 0.72 - h / 2, w, h }; return score(rect, ci); }
       const ox = dx ? ax + dx * (r + 0.4 * U) + (dx > 0 ? 0 : -w) + (Math.abs(dx) < 0.9 ? -dx * w * 0.2 : 0) : ax - w / 2;
       const oy = dy ? ay + dy * (r + 0.4 * U) + (dy > 0 ? 0 : -h) : ay - h / 2;
-      const rect = { x: ox, y: oy, w, h }; let bad = ci * 0.5;
-      const ex = Math.max(0, box.x - rect.x) + Math.max(0, rect.x + w - box.x - box.w) + Math.max(0, box.y - 1 * U - rect.y) + Math.max(0, rect.y + h - box.y - box.h - 1 * U); bad += ex * 1e4;
-      for (const o of [...obst, ...(own ? [] : [])]) { const qx = clamp(o.x, rect.x, rect.x + w), qy = clamp(o.y, rect.y, rect.y + h), dd = Math.hypot(o.x - qx, o.y - qy); if (dd < o.r) bad += (o.r - dd) * 20; }
+      return score({ x: ox, y: oy, w, h }, ci);
+    });
+    function score(rect, ci) { const w = rect.w, h = rect.h;
+      let bad = ci * 0.5;
+      const ex = Math.max(0, box.x - rect.x) + Math.max(0, rect.x + w - box.x - box.w) + Math.max(0, box.y - 1 * U - rect.y) + Math.max(0, rect.y + h - box.y - box.h - 3 * U); bad += ex * 1e4;
+      for (const o of [...obst, ...R.filter((g) => g !== own).map((g) => ({ x: g.x, y: g.y, r: g.r * 0.9 }))]) { const qx = clamp(o.x, rect.x, rect.x + w), qy = clamp(o.y, rect.y, rect.y + h), dd = Math.hypot(o.x - qx, o.y - qy); if (dd < o.r) bad += (o.r - dd) * 20; }
       for (const p of pills) { const ox2 = Math.max(0, Math.min(rect.x + w, p.x + p.w) - Math.max(rect.x, p.x)), oy2 = Math.max(0, Math.min(rect.y + h, p.y + p.h) - Math.max(rect.y, p.y)); bad += ox2 * oy2 * 50; }
       return { rect, bad };
-    });
+    }
     const best = cand.reduce((m, q) => (q.bad < m.bad ? q : m), cand[0]).rect; const pl = { ...best, lines, lh, padX, padY }; pills.push(pl); return pl;
   };
   R.forEach((g) => { g.lab = null; });
   if (showLabels) {
-    [...R].filter((g) => g.agents).sort((x, y) => y.r - x.r).forEach((g) => { g.lab = tryPlace([`${g.label} · ${g.id}`, `${g.agents} ${g.agents === 1 ? 'agent' : 'agents'}`], g.x, g.y, g.r); });
+    [...R].filter((g) => g.agents).sort((x, y) => y.r - x.r).forEach((g) => { g.lab = tryPlace([`${g.label} · ${g.id}`, `${g.agents} ${g.agents === 1 ? 'agent' : 'agents'}`], g.x, g.y, g.r, g); });
   }
   const empties = R.filter((g) => !g.agents); let emptyLab = null;
   if (showLabels && empties.length) {
     const ex = empties.reduce((s, g) => s + g.x, 0) / empties.length, ey = empties.reduce((s, g) => s + g.y, 0) / empties.length;
     const spread = Math.max(...empties.map((g) => Math.hypot(g.x - ex, g.y - ey) + g.r));
-    R.filter((g) => g.agents).forEach((g) => obst.push({ x: g.x, y: g.y, r: g.r }));
-    emptyLab = tryPlace([`${empties.length} ${empties.length === 1 ? 'account lists' : 'accounts list'} no agents`], ex, ey, Math.min(spread, 3 * U));
+    emptyLab = tryPlace([`${empties.length} ${empties.length === 1 ? 'account lists' : 'accounts list'} no agents`], ex, ey, Math.min(spread, 3 * U), null);
   }
   return { box, U, S, emptyLab, regions: R, clusters: K, cells, lights, dust, asks, nodeR, hs, total: { accounts: accs.length, agents: lights.length, cells: cells.length, repos: total } };
 }
@@ -166,12 +173,12 @@ function c0() { if (!_c) { const cv = typeof OffscreenCanvas !== 'undefined' ? n
 export function hexPath(c, x, y, s) { c.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; const px = x + s * Math.cos(a), py = y + s * Math.sin(a); i ? c.lineTo(px, py) : c.moveTo(px, py); } c.closePath(); }
 export const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${clamp(a)})`; };
 // a label pill at the floor on navy 85%: lines from (x, y) top-left; returns { w, h }
-export function pill(c, F, x, y, lines, { alpha = 1, color = C.ink, sub = C.dim, padX = 1.1 * F.U, padY = 0.55 * F.U, weight = 650, stroke = C.line } = {}) {
-  const U = F.U, lh = FLOOR * U * 1.18, ls = Array.isArray(lines) ? lines : [lines], w = Math.max(...ls.map((s) => measure(c, s, FLOOR, U, weight))) + padX * 2, h = ls.length * lh + padY * 2;
+export function pill(c, F, x, y, lines, { alpha = 1, color = C.ink, sub = C.dim, padX = 1.1 * F.U, padY = 0.55 * F.U, weight = 650, stroke = C.line, lead = 0 } = {}) {
+  const U = F.U, lh = FLOOR * U * 1.18, ls = Array.isArray(lines) ? lines : [lines], w = Math.max(...ls.map((s) => measure(c, s, FLOOR, U, weight))) + padX * 2 + lead, h = ls.length * lh + padY * 2;
   if (alpha <= 0) return { w, h };
   c.save(); c.globalAlpha = clamp(alpha); c.beginPath(); c.roundRect(x, y, w, h, Math.min(h / 2, 2.2 * U)); c.fillStyle = rgba(C.navy, 0.85); c.fill();
   c.strokeStyle = stroke; c.lineWidth = Math.max(1, 0.15 * U); c.stroke(); c.restore();
-  ls.forEach((s, j) => text(c, s, x + w / 2, y + padY + lh * (j + 0.78), { size: FLOOR, U, weight: j ? 500 : weight, color: j ? sub : color, align: 'center', alpha }));
+  ls.forEach((s, j) => text(c, s, x + (w + lead) / 2, y + padY + lh * (j + 0.78), { size: FLOOR, U, weight: j ? 500 : weight, color: j ? sub : color, align: 'center', alpha }));
   return { w, h };
 }
 // a film strip: a dark band with sprocket holes along both edges, `frames` frames, the last `hot` ones lit

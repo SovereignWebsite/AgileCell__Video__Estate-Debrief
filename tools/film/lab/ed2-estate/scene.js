@@ -28,27 +28,25 @@ const S = component({
     pill(c, F, h.x - w / 2, h.y + r, s, { alpha: a }); });
   // headline (no accent), then the foot of the band: the counts line, the legend held 3 s in its place
   head(c, F, ['Your', 'estate,', 'as', 'its', 'agents', 'describe', 'it'], null, t, { size: F.P ? 6.4 : 6.2 });
-  const yFoot = B.y + B.h + (F.P ? 4.2 : 3.6) * U, leg = ease(win(t, 5.4, 5.9)) * (1 - ease(win(t, 8.4, 8.9)));
+  const yFoot = B.y + B.h + (F.P ? 4.6 : 4.2) * U, leg = ease(win(t, 5.4, 5.9)) * (1 - ease(win(t, 8.4, 8.9)));
   const counts = `${fmt(n.a)} accounts, ${fmt(n.g)} agents, ${fmt(n.c)} cells, ${fmt(n.r)} repositories`;
   const ca = ease(win(t, 2.6, 3.3)) * (1 - leg);
   para(c, counts, F.x0, yFoot + FLOOR * U * 0.8, { size: FLOOR, U, max: F.w, color: C.ink, weight: 600, alpha: ca, lh: 1.2 });
   if (leg > 0) {
     // three pills, each with its mark drawn at the left: a light, a hexagon, a pinch of dust
     const items = [['agent light', 'light'], ['cell hex', 'hex'], ['repository dust', 'dust']], gap = 1.4 * U, mark = 3.4 * U;
-    const ws = items.map(([s]) => pill(c, F, 0, 0, s, { alpha: 0 }).w + mark), tot = ws.reduce((a, b) => a + b, 0) + gap * 2;
+    const ws = items.map(([s]) => pill(c, F, 0, 0, s, { alpha: 0, lead: mark }).w), tot = ws.reduce((a, b) => a + b, 0) + gap * 2;
     let x = F.x0, y = yFoot - 1.2 * U; const two = tot > F.w;
     items.forEach(([s, kind], i) => {
       if (two && i === 2) { x = F.x0; y += 6 * U; }
-      const { w, h } = pill(c, F, x + mark, y, s, { alpha: leg }), cx = x + mark * 0.5, cy = y + h / 2;
+      const { w, h } = pill(c, F, x, y, s, { alpha: leg, lead: mark }), cx = x + 1.1 * U + mark * 0.45, cy = y + h / 2;
       c.save(); c.globalAlpha = leg;
       if (kind === 'light') { const g = c.createRadialGradient(cx, cy, 0, cx, cy, 1.6 * U); g.addColorStop(0, rgba(C.mint, 0.8)); g.addColorStop(1, rgba(C.mint, 0)); c.fillStyle = g; c.beginPath(); c.arc(cx, cy, 1.6 * U, 0, 6.283); c.fill(); c.fillStyle = '#e9fff3'; c.beginPath(); c.arc(cx, cy, 0.5 * U, 0, 6.283); c.fill(); }
       else if (kind === 'hex') { hexPath(c, cx, cy, 1.3 * U); c.fillStyle = rgba(C.mint, 0.55); c.fill(); c.strokeStyle = C.mint; c.lineWidth = Math.max(1, 0.18 * U); c.stroke(); }
       else { [[-0.7, -0.4], [0.5, -0.6], [0, 0.3], [-0.5, 0.8], [0.8, 0.6]].forEach(([dx, dy]) => { c.fillStyle = rgba(C.dim, 0.75); c.beginPath(); c.arc(cx + dx * U, cy + dy * U, 0.32 * U, 0, 6.283); c.fill(); }); }
-      c.restore(); x += mark + w + gap;
+      c.restore(); x += w + gap;
     });
   }
-  // after the legend: the counts line returns under the gathered dust
-  para(c, counts, F.x0, yFoot + FLOOR * U * 0.8, { size: FLOOR, U, max: F.w, color: C.ink, weight: 600, alpha: ease(win(t, 8.9, 9.4)), lh: 1.2 });
   fadeIn(c, F, t);
 });
 export const meta = S.meta, create = S.create;
