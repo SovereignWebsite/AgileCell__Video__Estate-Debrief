@@ -76,3 +76,10 @@ Verdict: "it reads clearly and it is the studio's... Ready for Dinis after two c
 - 7. SSC: "made by the Studio's agents, not by the conservatoire". Done.
 - 8. Times name their version ("a 1:19 watch, v0.5"). Done.
 - 9. A recommendation's caption gives its why. Done.
+
+# Audience panel round 4 (on v0.4), in v0.6 (01:53 UTC)
+- 1. Pacing: cards 18 s, the decision (what, why, options) on screen 12 s, then advice, blocks and where to act 6 s. Done.
+- 2. Options cut mid-sentence: more lines for options and every "then" now 25 words or fewer (data). Done. Two long "What it is" texts still end in an ellipsis in 9:16; the debrief has them whole.
+- 3. Missing content: ask 1 now summarises the policies file (29 draft policies under 14 core rules; no enforcement modes listed); ask 8's why-you added; Higgsfield now carries cl-1.creative-director's written recommendation. Asked of owners in other accounts: not done (no session here can reach them); no recommendation is invented, so seven asks still say "No recommendation written". Done in part.
+- 4. Link: the card gives the site and "full link on the debrief page (ask N)". Done.
+- 5. Where the asks end: the tour's first caption says "The asks end here; the rest is the estate behind them." Done.

@@ -53,10 +53,16 @@
   "due": "2026-11-30T07:00Z",
   "versions": [
     {
+      "version": "v0.6",
+      "url": "https://estate-debrief.video.cells.sovereignweb.site/video/v0.6/",
+      "data": "Site__Agent__Data-Analyst b4b1639",
+      "status": "in review, for Dinis"
+    },
+    {
       "version": "v0.5",
       "url": "https://estate-debrief.video.cells.sovereignweb.site/video/v0.5/",
       "data": "Site__Agent__Data-Analyst a972f69",
-      "status": "in review, for Dinis"
+      "status": "superseded by v0.6"
     },
     {
       "version": "v0.4",
