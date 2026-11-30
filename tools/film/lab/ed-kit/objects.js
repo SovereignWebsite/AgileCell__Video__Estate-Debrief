@@ -169,7 +169,7 @@ function merge(c, x, y, w, h, t, o) {
 // A key card for an agent's signing key: a punched hole with a key in it, "public key" and the agent's name. No fingerprint
 // (the data has none) and never a private part.
 function key(c, x, y, w, h, t, o) {
-  const U = o.U, fs = FLOOR * U, k = ease(win(t, 0, 0.9)), ch = Math.min(h, Math.max(fs * 3.6, w * 0.42)), cy = y + (h - ch) / 2;
+  const U = o.U, fs = FLOOR * U, k = ease(win(t, 0, 0.9)), ch = Math.min(h, Math.max(fs * 3.6, Math.min(w * 0.42, fs * 4.6))), cy = y + (h - ch) / 2;
   c.save(); c.globalAlpha *= k; c.translate(0, (1 - k) * U * 2);
   panel(c, x, cy, w, ch, U * 1.8, { edge: C.mint });
   c.strokeStyle = rgba(C.mint, 0.28); c.lineWidth = 1; c.beginPath(); c.roundRect(x + 6.5, cy + 6.5, w - 13, ch - 13, U * 1.3); c.stroke();
