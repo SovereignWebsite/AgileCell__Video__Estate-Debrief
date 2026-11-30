@@ -9,7 +9,7 @@
 import { readFileSync, writeFileSync, mkdirSync, cpSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { scrubRole } from './scrub-roles.mjs';
+import { scrubData } from './scrub-roles.mjs';
 import { unlinkFile } from './unlink-sources.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -50,7 +50,12 @@ const curated = [];
   // no links to source files: drop each source's url (repository, path and commit stay, as text)
   { let n = 0; for (const x of D.sources || []) if ('url' in x) { delete x.url; n++; } if (n) curated.push(`sources: ${n} links to source files removed (some carry session URLs or trigger ids); repository and path kept as text`); }
   // the never-list: no per-agent map of reach. Account roles keep families only (cl-1.critic, 30 Nov): no agent ids, services or vault contents
-  { let n = 0; for (const a of D.accounts || []) { const r = scrubRole(a.role, a.agents); if (r !== a.role) { a.role = r; n++; } } if (n) curated.push(`account roles: ${n} reduced to families (no agent ids, third-party services or vault contents)`); }
+  curated.push(...scrubData(D));
+  // a security posture said in public (cl-1.critic's judgement item, b.security to rule): until then, the softer wording
+  for (const w of D.waiting_on_dinis || []) {
+    if (w.blocks && /^no policy for .* is enforced\.?$/i.test(w.blocks.what || '')) { w.blocks.what = "Account B's agent policies stay drafts."; curated.push(`${w.id}: the enforcement line softened (posture)`); }
+    if (/none is enforced until you say so/i.test(w.why_dinis || '')) w.why_dinis = w.why_dinis.replace(/none is enforced until you say so/i, 'they wait for your word');
+  }
   // the studio writes "review" for most versions; on its own a viewer reads it as "waiting for me" (audience panel, round 3)
   for (const c of D.cells || []) for (const f of c.films || []) if (/^review$/i.test(f.status || '')) f.status = 'in studio review';
   // the count mixes agents, films, questions and repositories: an order, not a priority (story editor, round 3)
@@ -145,6 +150,15 @@ const said = (id) => textScenes.find((x) => x.id === id)?.narration || '';
 // estate as one living map. Narration is written to be spoken (a voice comes next): short, one idea a scene.
 const visual = (() => { const m = version.match(/^v(\d+)\.(\d+)$/); return +m[1] > 0 || +m[2] >= 10; })();
 const FULL = 3, ACARD = 16, RUN = (() => { const m = version.match(/^v(\d+)\.(\d+)$/); return +m[1] > 0 || +m[2] >= 11 ? 4 : 6; })(), top = waiting.slice(0, FULL), rest = waiting.slice(FULL);
+// v0.15 (Dinis on v0.14, relayed by cl-1.maestro): no dead air in a full ask and a caption on its second half. Each full
+// ask is two scenes over the same drawing: the thing and its choices (the card's 0 to 11.9 s), then what it unblocks, why
+// it is yours and what it holds (11.9 to 16 s), each with its own voice clip, so the picture turns when the voice does.
+const SPLIT = (() => { const m = version.match(/^v(\d+)\.(\d+)$/); return +m[1] > 0 || +m[2] >= 15; })(), AB = 11.9;
+const lc = (t) => String(t || '').replace(/^([A-Z])(?=[a-z])/, (m) => m.toLowerCase()).replace(/\.+$/, '');
+const nice = (d) => (d ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }) : '');
+const sayA = (w, i) => { const o = (w.options || []).map((x) => lc(x.choice)); return `Ask ${i + 1}: ${(w.title || w.what || '').replace(/\.$/, '')}. ` + (o.length === 1 ? `One choice: ${o[0]}.` : o.length ? `${fmt(o.length)} choices: ${o.slice(0, -1).join('; ')}; or ${o[o.length - 1]}.` : ''); };
+const sayB = (w) => { const r = w.recommendation && w.recommendation.choice ? w.recommendation : null, bl = w.blocks && w.blocks.what, since = (w.blocks && w.blocks.since) || w.since;
+  return [n(w.unblocks) ? `Answering it unblocks ${fmt(w.unblocks)}.` : '', w.why_dinis ? `Why you: ${lc(first(w.why_dinis))}.` : '', r ? `${r.by || 'The team'} recommends: ${lc(r.choice)}.` : '', bl ? `Held until you answer: ${lc(first(bl))}${since ? `, since ${nice(since)}` : ''}.` : ''].filter(Boolean).join(' '); };
 const first = (t) => String(t || '').split(/(?<=[.;:])\s/)[0].replace(/[.;:]$/, '');
 const sayFull = (w, i) => { const r = w.recommendation && w.recommendation.choice ? w.recommendation : null, k = (w.options || []).length, bl = w.blocks && w.blocks.what;
   return `Ask ${i + 1}: ${(w.title || w.what || '').replace(/\.$/, '')}. ${w.context && RUN !== 4 ? first(w.context) + '. ' : ''}${k ? `${k === 1 ? 'One choice' : `${fmt(k)} choices`}. ` : ''}` + (r ? `${r.by || 'The team'} recommends: ${String(r.choice).replace(/\.$/, '')}.` : '') + (bl ? `${r ? ' ' : ''}Held until you answer: ${String(bl).replace(/\.$/, '').replace(/^([A-Z])(?=[a-z])/, (m) => m.toLowerCase())}.` : ''); };
@@ -153,20 +167,23 @@ const visualScenes = [
   S('ed2-cover', 8, 'What waits on you', RUN === 4 ? `Here is what waits on you today, read from public GitHub at ${readHM}. Then, the estate behind it.` : `${plural(waiting.length, 'ask')} wait on you today, read from public GitHub at ${readHM}. Here they are, then the estate behind them.`, allSrc),
   S('ed2-asksmap', 8, 'Where the asks live', `Each light is an ask, placed where it lives in your estate. They are ordered by how much each answer unblocks, not by priority.`, [...new Set(waiting.flatMap((w) => w.src || []))]),
   ...(top.some((w) => /sign/i.test(`${w.kind || ''} ${w.what || ''}`)) || signN ? [{ ...S('ed2-sign', 6, 'What signing does', `${plural(signN, 'ask')} ${signN === 1 ? 'is' : 'are'} to watch and sign. Signing is your yes to one exact version; until then, nothing is posted.`, []), sources: [{ title: 'Creative direction v0.2, sections 3 and 6', url: 'https://github.com/SovereignWebsite/Site__Agent__Creative-Director/blob/dev/site/factory/dinis-cruz/cl-1/creative-direction.md' }] }] : []),
-  ...top.map((w, i) => ({ ...S('ed2-asks', ACARD, `Ask ${i + 1}`, sayFull(w, i), w.src || []), id: `ed2-asks-${i + 1}`, span: [i * ACARD + 0.01, (i + 1) * ACARD - 0.01] })),
+  ...top.flatMap((w, i) => SPLIT ? [
+    { ...S('ed2-asks', AB, `Ask ${i + 1}`, sayA(w, i), w.src || []), id: `ed2-asks-${i + 1}`, span: [i * ACARD + 0.01, i * ACARD + AB] },
+    { ...S('ed2-asks', ACARD - AB, `Ask ${i + 1}, what it holds`, sayB(w), w.src || []), id: `ed2-asks-${i + 1}b`, span: [i * ACARD + AB, (i + 1) * ACARD - 0.01] },
+  ] : [{ ...S('ed2-asks', ACARD, `Ask ${i + 1}`, sayFull(w, i), w.src || []), id: `ed2-asks-${i + 1}`, span: [i * ACARD + 0.01, (i + 1) * ACARD - 0.01] }]),
   ...rest.map((w, j) => ({ ...S('ed2-asksrun', RUN, `Ask ${FULL + j + 1}`, sayRun(w, FULL + j), w.src || []), id: `ed2-asksrun-${FULL + j + 1}`, span: [j * RUN + 0.01, (j + 1) * RUN - 0.01] })),
   S('ed2-estate', 10, 'The estate', RUN === 4 ? `Behind them: ${plural(accounts.length, 'account')}, ${plural(D.agents?.total, 'agent')}, ${plural(D.sessions?.total, 'session')}, ${plural(cells.length, 'cell')}, ${plural(D.repositories?.total, 'repository', 'repositories')} and ${plural(D.schedules?.total, 'written schedule')}.` : `${rest.length ? 'Every ask has its detail on the debrief page. ' : ''}Behind them: ${plural(accounts.length, 'account')}, ${plural(D.agents?.total, 'agent')}, ${plural(cells.length, 'cell')} and ${plural(D.repositories?.total, 'repository', 'repositories')}. Agents name ${fmt(D.sessions?.total)} sessions; ${fmt(D.sessions?.active)} say they are active.`, [...new Set([...accounts.flatMap((a) => a.src || []), ...(D.agents?.src || []), ...(D.repositories?.src || []), ...(RUN === 4 ? D.schedules?.src || [] : [])])]),
   S('ed2-films', 6, 'The films', films.length ? `The cells list ${plural(films.length, 'film')} in ${plural(filmVersions, 'version')}.` : 'No cell lists a film yet.', [...new Set(cells.flatMap((c) => c.src || []))]),
   S('ed2-pulse', 6, 'The last days', days.length ? `${plural(sum(days, 'commits'), 'commit')} since ${new Date(days[0].date + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })}` + (busiest ? `; the busiest day was ${new Date(busiest.date + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' })}.` : '.') : 'No activity was read for these days.', D.activity?.src),
   ...(RUN === 4 ? [] : [S('ed2-clocks', 5, 'The schedules', `${plural(D.schedules?.total, 'schedule')} ${n(D.schedules?.total) === 1 ? 'is' : 'are'} written down${noWake.length ? `; ${fmt(noWake.length)} ${noWake.length === 1 ? 'account' : 'accounts'} with agents ${noWake.length === 1 ? 'writes' : 'write'} none` : ''}.`, D.schedules?.src)]),
-  S('ed2-end', 7, 'End card', `${plural(waiting.length, 'ask')} need you. The detail, with every link, is on the debrief page.`, []),
+  { ...S('ed2-end', 7, 'End card', `${plural(waiting.length, 'ask')} need you. The detail, with every link, is on the debrief page.`, []), ...(SPLIT ? { no_label: true } : {}) },
 ];
 const scenes = visual ? visualScenes : textScenes;
 // --voice <dir>: voice clips made for this version (clips.json of {id, audio, lead, tail, seconds}); each scene takes its
 // clip, and its length becomes the clip's (lead + clip + tail), never shorter than 0.6 of the picture's own length.
 const voiceDir = opt('--voice', null) ? resolve(root, opt('--voice')) : null, clipsOf = {};
 if (voiceDir) for (const c of JSON.parse(readFileSync(join(voiceDir, 'clips.json'), 'utf8'))) clipsOf[c.id] = c;
-for (const sc of scenes) { const c = clipsOf[sc.id]; if (!c) continue; sc.audio = c.audio; sc.lead = c.lead; sc.tail = c.tail; sc.seconds = Math.round(Math.max(c.seconds, sc.seconds * (/^ed2-asks-/.test(sc.id) ? 0.95 : 0.6)) * 100) / 100; } // the full asks keep about their designed 16 s, so the footer is up long enough (audience panel, v0.12)
+for (const sc of scenes) { const c = clipsOf[sc.id]; if (!c) continue; sc.audio = c.audio; sc.lead = c.lead; sc.tail = c.tail; sc.seconds = Math.round(Math.max(c.seconds, sc.seconds * (SPLIT ? 0.3 : /^ed2-asks-/.test(sc.id) ? 0.95 : 0.6)) * 100) / 100; } // from v0.15 the voice sets the length (no dead air); before, the full asks kept about their designed 16 s // the full asks keep about their designed 16 s, so the footer is up long enough (audience panel, v0.12)
 const voiced = scenes.some((x) => x.audio);
 // voice and words must agree: every number in a voiced scene's caption must be spoken in its clip's script (clips.json "say")
 if (voiceDir) { const nums = (t) => (String(t).replace(/\u2024/g, '.').match(/\d[\d,]*/g) || []).map((x) => x.replace(/,/g, '')).filter((x) => x.length > 1).sort().join(' ');
@@ -178,7 +195,7 @@ const production = {
   id: 'estate-debrief', version, player: 2, title: 'Estate debrief', theme: 'navy', format: { w: 1280, h: 720 },
   label: voiced ? 'Voice made by AI · sources on the page' : 'Made by AI agents · no voice · sources on the page',
   ...(voiced ? { voice: { made_by_ai: true, provider: 'Mistral', model: 'voxtral-mini-tts-3', voice: 'voice_3150 (a stock preset)', speed: 1.1, made_by: 'cl-1.productions.sovereign-creation, from this cell\'s script', checked: 'machine transcript; a person listens once before approval' } } : {}), brand_logo: `${base}assets/brand/sws-wordmark-navy.svg`, brand_corner: true,
-  captions_in_frame: true, studio_line: false, label_end_only: false,
+  captions_in_frame: true, studio_line: false, label_end_only: SPLIT, // v0.15: the label once, at the end (Dinis: 'we can include that at the end, in the credits')
   // v0.2: the pill wholly above the bottom fifth (creative director), the words band below it, scenes above both (kit F.bottom)
   safe_area: { scale: 1, top: 0, captions: 0.86, label: 0.68, landscape: { captions: 0.9, label: 0.7 } },
   from: { what: 'The brief, from Dinis Cruz\'s words of 30 Nov 2026', page: 'https://github.com/SovereignWebsite/Site__Agent__Maestro__Claude__1/blob/dev/site/factory/dinis-cruz/cl-1/studio/estate-debrief-brief.md' },
@@ -320,7 +337,7 @@ ${srcLine([...new Set(cells.flatMap((c) => c.src || []))])}
 <h2 id="agents">The agents by team</h2>
 <p>${esc(said('ed-agents'))}</p>
 ${hbars(teams.map((t) => ({ label: t.team, value: t.count })))}
-${families ? `<details><summary>All ${teamsRaw.length} teams</summary>${hbars(teamsRaw.map((t) => ({ label: t.team, value: t.count })), { label: 200 })}</details>` : ''}
+${families && teamsRaw.some((t) => t.team !== t.family) ? `<details><summary>All ${teamsRaw.length} teams</summary>${hbars(teamsRaw.map((t) => ({ label: t.team, value: t.count })), { label: 200 })}</details>` : ''}
 ${unknownAgents ? `<p class="src">${plural(unknownAgents, 'agent')} ${unknownAgents === 1 ? 'has' : 'have'} a public area that names no account, so ${unknownAgents === 1 ? 'it counts' : 'they count'} in the total but in no account's row.</p>` : ''}
 ${srcLine(D.agents?.src)}
 <h2 id="sessions">Sessions and schedules</h2>
