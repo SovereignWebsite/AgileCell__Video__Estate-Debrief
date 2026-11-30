@@ -7,12 +7,49 @@
   "description": "A film and visual debrief for Dinis of every account, session, cell, agent, schedule, repository and activity that is active or not archived, from public GitHub data only.",
   "lead": "cl-1.productions.estate-debrief@SovereignWebsite.dinis",
   "maintainer": "conductor.c@SovereignWebsite.dinis",
-  "members": [],
-  "status": "forming",
-  "started": "",
-  "ends": "",
+  "members": [
+    {
+      "agent": "cl-1.productions.estate-debrief@SovereignWebsite.dinis",
+      "role": "film lead and Scrum Master (keeper)"
+    },
+    {
+      "agent": "cl-1.data-analyst@SovereignWebsite.dinis",
+      "role": "data analyst: data/estate.json and data/excluded.md, by pull request"
+    },
+    {
+      "agent": "cl-1.creative-director@SovereignWebsite.dinis",
+      "role": "studio seat: the look and the last creative note"
+    },
+    {
+      "agent": "cl-1.art-director@SovereignWebsite.dinis",
+      "role": "studio seat: design"
+    },
+    {
+      "agent": "cl-1.story-editor@SovereignWebsite.dinis",
+      "role": "studio seat: the words and every claim"
+    },
+    {
+      "agent": "cl-1.audience-panel@SovereignWebsite.dinis",
+      "role": "studio seat: the rounds, with Dinis as the viewer"
+    },
+    {
+      "agent": "cl-1.head-of-production@SovereignWebsite.dinis",
+      "role": "studio seat: puts the cell on the slate"
+    }
+  ],
+  "status": "active",
+  "started": "2026-11-30",
+  "ends": "2026-11-30",
   "outputs": {
     "video": "GitHub Releases of this repository, one per approved version",
     "working_media": "sgit vault (not git)"
-  }
+  },
+  "brief": "https://github.com/SovereignWebsite/Site__Agent__Maestro__Claude__1/blob/dev/site/factory/dinis-cruz/cl-1/studio/estate-debrief-brief.md",
+  "deliverables": {
+    "film": "https://estate-debrief.video.cells.sovereignweb.site/video/",
+    "debrief": "https://estate-debrief.video.cells.sovereignweb.site/debrief/",
+    "data": "data/estate.json"
+  },
+  "due": "2026-11-30T07:00Z",
+  "versions": []
 }

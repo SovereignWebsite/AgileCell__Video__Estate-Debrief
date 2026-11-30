@@ -3,6 +3,47 @@
     {
       "id": "B1",
       "what": "Write the brief: what the video says, for whom, and how long",
+      "status": "done",
+      "note": "The brief is cl-1.maestro's, from Dinis's words of 30 Nov (link in cell.json)"
+    },
+    {
+      "id": "B2",
+      "what": "Agree the estate.json schema with cl-1.data-analyst",
+      "status": "doing"
+    },
+    {
+      "id": "B3",
+      "what": "Build pipeline: data/estate.json to the film's scenes and the /debrief/ page, with the never-list check",
+      "status": "doing"
+    },
+    {
+      "id": "B4",
+      "what": "v0.1: outline, storyboard, first scenes and the debrief page, from the first data",
+      "status": "todo"
+    },
+    {
+      "id": "B5",
+      "what": "Review round 1: audience panel, story editor, art director (by PR or message)",
+      "status": "todo"
+    },
+    {
+      "id": "B6",
+      "what": "v0.2 from round 1's notes",
+      "status": "todo"
+    },
+    {
+      "id": "B7",
+      "what": "Review round 2 and the creative director's last note",
+      "status": "todo"
+    },
+    {
+      "id": "B8",
+      "what": "v0.3: polish, checked at phone and desktop width",
+      "status": "todo"
+    },
+    {
+      "id": "B9",
+      "what": "Head of production puts the cell on the slate",
       "status": "todo"
     }
   ]

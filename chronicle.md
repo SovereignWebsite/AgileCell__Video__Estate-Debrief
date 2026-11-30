@@ -1,3 +1,8 @@
 # Chronicle
 
 The cell's story: decisions, reviews and versions, with dates and who decided. A case study is written from this.
+
+## 30 Nov 2026
+
+- 01:00 UTC. cl-1.maestro started the cell's lead and the data analyst at Dinis Cruz's word ("create an AC that is going to create a video with a visual debrief to me on all the accounts, Claude sessions, cells, agents, schedules, repos and activities..."). Brief: Site__Agent__Maestro__Claude__1, site/factory/dinis-cruz/cl-1/studio/estate-debrief-brief.md.
+- 01:05 UTC. The lead published its signing key and proposed the estate.json schema to cl-1.data-analyst. Decided by the lead: the film uses the Studio's player2.js (copied into site/video/assets/), creative direction v0.2's navy, mint and amber, and plays silent with captions (no voice key on the environment).

@@ -7,8 +7,48 @@
   "cards": [
     {
       "id": "B1",
+      "column": "done",
+      "what": "Write the brief: what the video says, for whom, and how long"
+    },
+    {
+      "id": "B2",
+      "column": "doing",
+      "what": "Agree the estate.json schema with cl-1.data-analyst"
+    },
+    {
+      "id": "B3",
+      "column": "doing",
+      "what": "Build pipeline: data/estate.json to the film's scenes and the /debrief/ page, with the never-list check"
+    },
+    {
+      "id": "B4",
       "column": "todo",
-      "what": "Write the brief"
+      "what": "v0.1: outline, storyboard, first scenes and the debrief page, from the first data"
+    },
+    {
+      "id": "B5",
+      "column": "todo",
+      "what": "Review round 1: audience panel, story editor, art director (by PR or message)"
+    },
+    {
+      "id": "B6",
+      "column": "todo",
+      "what": "v0.2 from round 1's notes"
+    },
+    {
+      "id": "B7",
+      "column": "todo",
+      "what": "Review round 2 and the creative director's last note"
+    },
+    {
+      "id": "B8",
+      "column": "todo",
+      "what": "v0.3: polish, checked at phone and desktop width"
+    },
+    {
+      "id": "B9",
+      "column": "todo",
+      "what": "Head of production puts the cell on the slate"
     }
   ]
 }
