@@ -100,9 +100,19 @@ const fullDays = days.filter((d) => d.date < readDay), partDay = days.find((d) =
 const unknownAgents = (D.agents?.by_account || []).filter((a) => a.account === 'unknown').reduce((s2, a) => s2 + (a.count || 0), 0);
 const withAgents = accounts.filter((a) => n(a.agents) > 0), noWake = withAgents.filter((a) => !(n(a.schedules) > 0)).map((a) => a.label || a.id);
 const offN = rhythms.filter((r) => /off|not set/i.test(r.rhythm)).reduce((a, r) => a + (r.count || 0), 0);
+// v0.4 (Dinis's note on v0.2, relayed by cl-1.maestro: "include these details in a way that i have the required context,
+// in order to make an informed decisions"): what signing does, said once, then one card per ask (ed-asks, CARD seconds each)
+const CARD = 14, signN = waiting.filter((w) => /sign/i.test(`${w.kind || ''} ${w.what || ''}`)).length;
+const askSay = (w, i) => { const r = w.recommendation && w.recommendation.choice ? w.recommendation : null;
+  return `Ask ${i + 1}: ${(w.title || w.what || '').replace(/\.$/, '')}. ` + (r ? `${r.by || 'The team'} recommends: ${String(r.choice).replace(/\.$/, '')}.` : 'No recommendation is written.') + (w.time_to_act ? ` It takes ${w.time_to_act}.` : ''); };
+const askScenes = [
+  ...(signN ? [{ ...S('ed-sign', 8, 'What signing does', `Signing is your yes to one exact version. Only then may it say "Approved by Dinis Cruz", and only then may it be posted.`, []), sources: [{ title: 'Creative direction v0.2, sections 3 and 6', url: 'https://github.com/SovereignWebsite/Site__Agent__Creative-Director/blob/dev/site/factory/dinis-cruz/cl-1/creative-direction.md' }] }] : []),
+  ...waiting.map((w, i) => ({ ...S('ed-asks', CARD, `Ask ${i + 1}`, askSay(w, i), w.src || []), id: `ed-asks-${i + 1}`, span: [i * CARD + 0.01, (i + 1) * CARD - 0.01] })),
+];
 const scenes = [
   S('ed-cover', 8, 'What waits on you', `Read from public GitHub at ${readHM} UTC. The asks first, then the estate behind them.`, allSrc),
-  S('ed-waiting', 20, 'What waits on you', waiting.length ? `First: ${waiting[0].what.replace(/\.$/, '')}. Each one has its link on the debrief page.` : 'Nothing waits on you today.', [...new Set(waiting.flatMap((w) => w.src || []))]),
+  S('ed-waiting', 12, 'What waits on you', waiting.length ? `${plural(waiting.length, 'ask')}, ${D.waiting_order ? String(D.waiting_order).replace(/\.$/, '') : 'in the order the sources give'}. Each one follows, with what you need to decide.` : 'Nothing waits on you today.', [...new Set(waiting.flatMap((w) => w.src || []))]),
+  ...askScenes,
   S('ed-accounts', 9, 'The accounts', (() => { const k = accounts.filter((a) => n(a.agents) > 0).length; return `${plural(accounts.length, 'account')}; ${fmt(k)} ${k === 1 ? 'has' : 'have'} agents listed.`; })() + (topAcc ? ` Of the agents the maestros list, ${topAcc.label || topAcc.id} has the most: ${fmt(topAcc.agents)}.` : ''), [...new Set(accounts.flatMap((a) => a.src || []))]),
   S('ed-cells', 9, 'The cells', `${plural(cells.length, 'cell')} as their own files list them, archived ones left out: ${list(byStatus(cells, cells.some((c) => c.phase) ? 'phase' : 'status').map(([s, k]) => `${fmt(k)} ${s}`))}.`, [...new Set(cells.flatMap((c) => c.src || []))]),
   S('ed-films', 9, 'The films', films.length ? `The cells' own files list ${plural(films.length, 'film')} in ${plural(filmVersions, 'version')}.` : 'No cell lists a film version yet.', [...new Set(cells.flatMap((c) => c.src || []))]),
@@ -150,6 +160,9 @@ main{max-width:60rem}.wide{max-width:60rem}
 .src{font-size:.85rem;color:var(--muted)}.src a{overflow-wrap:anywhere}
 ol.wait li{margin:.6rem 0;color:var(--fg)}ol.wait .who{display:block;font-size:.88rem;color:var(--muted)}
 .versions li{color:var(--fg)}
+.ask{border:1px solid var(--line);border-radius:10px;padding:.2rem 1rem .6rem;margin:1rem 0}.ask h3{margin:.6rem 0 .1rem;font-size:1.1rem}.ask .who{font-size:.9rem;margin:0 0 .4rem}
+.ask dl{display:grid;grid-template-columns:8.5rem 1fr;gap:.25rem .8rem;margin:0}.ask dt{font-weight:700;color:var(--fg)}.ask dd{margin:0;color:var(--fg)}.ask dd ul{margin:0;padding-left:1.1rem}.nw{color:var(--muted);font-style:italic}
+@media (max-width:40rem){.ask dl{grid-template-columns:1fr}.ask dd{margin-bottom:.4rem}}
 /* v0.3, phone width: the nav keeps each link whole, the version bar clears the menu, wide tables scroll instead of breaking words */
 .own{flex-wrap:wrap;gap:.3rem 1.1rem}.own a{white-space:nowrap}
 .family-credit{top:var(--family-top,1.9rem)}
@@ -213,6 +226,18 @@ function columns(ds) {
 const srcLine = (ids) => { const s = sourcesOf(ids); return s.length ? `<p class="src">Source: ${s.map((x) => `<a href="${esc(x.url)}">${esc(x.title)}</a>`).join(', ')}</p>` : ''; };
 const hasExc = existsSync(join(dirname(dataPath), 'excluded.md'));
 const link = (u, t) => (u && /^https:\/\//.test(u) ? `<a href="${esc(u)}">${esc(t)}</a>` : esc(t));
+const NWh = '<span class="nw">not written</span>';
+const fld = (label, v) => `<dt>${label}</dt><dd>${v == null || String(v).trim() === '' ? NWh : v}</dd>`;
+const askSections = `<p>${esc(D.waiting_order ? String(D.waiting_order).replace(/^./, (x) => x.toUpperCase()).replace(/\.?$/, '.') : 'In the order the sources give.')} Each ask has what you need to decide; a field the sources do not give says "not written".${signN ? ` Signing is your yes to one exact version: only then may it say "Approved by Dinis Cruz", and only then may it be posted (<a href="https://github.com/SovereignWebsite/Site__Agent__Creative-Director/blob/dev/site/factory/dinis-cruz/cl-1/creative-direction.md">creative direction v0.2</a>).` : ''}</p>\n` + waiting.map((w, i) => {
+  const r = w.recommendation && w.recommendation.choice ? w.recommendation : null, b = w.blocks || {}, who = (b.who || []).filter(Boolean);
+  const opts = (w.options || []).filter(Boolean);
+  return `<section class="ask" aria-labelledby="ask-${i + 1}"><h3 id="ask-${i + 1}">${i + 1}. ${esc(w.title || w.what)}</h3>
+<p class="who">${esc(w.kind || 'ask')}${w.from ? ` · from the ${esc(w.from)}` : ''}${w.who ? ` · asked by ${esc(w.who)}` : ''}</p>
+<dl>${fld('The ask', esc(w.what))}${fld('What it is', w.context && esc(w.context))}${fld('Why you', w.why_dinis && esc(w.why_dinis))}
+${fld('Options', opts.length ? `<ul>${opts.map((o) => `<li>${esc(o.choice)}${o.then ? `: then ${esc(String(o.then).replace(/^then\s+/i, ''))}` : ''}${r && String(o.choice).toLowerCase().trim() === String(r.choice).toLowerCase().trim() ? ' <strong>(recommended)</strong>' : ''}</li>`).join('')}</ul>` : null)}
+${fld('Advice', r ? `${esc(r.by || 'The team')} recommends: ${esc(r.choice)}${r.why ? `, because ${esc(String(r.why).replace(/^because\s+/i, ''))}` : ''}.` : 'No recommendation written.')}
+${fld('Blocks', b.what ? `${esc(b.what)}${who.length ? ` (${esc(who.join(', '))})` : ''}` : null)}${fld('Waiting since', (b.since || w.since) && esc(day(b.since || w.since)))}${fld('Takes', w.time_to_act && esc(w.time_to_act))}
+${fld('Act here', (w.act_link || w.link) ? link(w.act_link || w.link, String(w.act_link || w.link).replace(/^https:\/\//, '')) : null)}</dl></section>`; }).join('\n');
 const debriefLede = `${plural(waiting.length, 'ask')} wait on you today` + (() => { const by = byStatus(waiting, 'from').filter(([k]) => k !== 'unknown'); return by.length ? `, from ${list(by.map(([k, v]) => `${k === 'maestro note' ? "the maestros' notes" : 'the ' + k} (${fmt(v)})`))}` : ''; })() + `. Behind them: ${plural(accounts.length, 'account')}, ${plural(cells.length, 'cell')}, ${plural(D.agents?.total, 'agent')} and ${plural(D.repositories?.total, 'repository', 'repositories')}.`;
 const dbody = `<div class="mark">Estate debrief · the written debrief</div>
 <h1>The estate at ${esc(readNice)}</h1>
@@ -223,7 +248,7 @@ const dbody = `<div class="mark">Estate debrief · the written debrief</div>
 <li><b>${fmt(D.sessions?.total)}</b><span>sessions described</span></li><li><b>${fmt(D.schedules?.total)}</b><span>schedules</span></li><li><b>${fmt(D.repositories?.total)}</b><span>repositories</span></li>
 </ul>
 <h2 id="needs">What needs Dinis today</h2>
-${waiting.length ? `<ol class="wait">\n${waiting.map((w) => `<li>${link(w.link, w.what)}<span class="who">${w.from ? `From the ${esc(w.from)}` : 'Asked'}${w.who ? `, by ${esc(w.who)}` : ''}${w.since ? `, since ${esc(w.since)}` : ''}</span></li>`).join('\n')}\n</ol>` : '<p>Nothing waits on you today.</p>'}
+${waiting.length ? askSections : '<p>Nothing waits on you today.</p>'}
 ${srcLine([...new Set(waiting.flatMap((w) => w.src || []))])}
 <h2 id="accounts">Each account and what it runs</h2>
 <div class="tbl" tabindex="0" role="region" aria-label="Accounts, scrolls sideways"><table><thead><tr><th scope="col">Account</th><th scope="col">What it runs</th><th scope="col" class="num">Agents</th><th scope="col" class="num">Cells</th><th scope="col" class="num">Sessions</th><th scope="col" class="num">Schedules</th></tr></thead><tbody>

@@ -35,7 +35,7 @@ const S = component({
   });
   if (!days.length) { text(c, 'No days in the window.', cx, top + 5 * U, { size: FLOOR, weight: 500, color: C.dim, U }); return; }
   // chart: a label column for the number rows, then one column per day
-  const rowsN = [['cells_started', 'cells started'], ['film_versions', 'film versions']].filter(([key]) => days.some((d) => key in (d || {})));
+  const rowsN = [['cells_started', 'cells started'], ['film_versions', 'versions made']].filter(([key]) => days.some((d) => key in (d || {})));
   const labW = Math.max(0, ...rowsN.map(([, s]) => measure(c, s, FLOOR, U, 600))) + 2 * U;
   const x0 = cx + labW, n = days.length, col = (cw - labW) / n;
   const rowsTop = chB - rowsN.length * L, dateB = rowsTop - 1.2 * U, base = dateB - 2 * L + 0.2 * U, ctop = top + L;
