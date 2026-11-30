@@ -144,7 +144,7 @@ export function drawAsk(c, F, D, idx, tl, mode = 'full') {
   // geometry per phase: 'b2' (beats 1 and 2), 'b3', 'run'
   const geom = (ph) => {
     const noRec = F.P && ph === 'b3' && !rec, withShort = ph !== 'run';
-    const bot = ph === 'run' ? F.bottom - stripRun - 1.6 * U : ph === 'b2' ? F.bottom - ctxL.length * lh - 1.4 * U : F.bottom - foot - 1.4 * U;
+    const bot = ph === 'run' ? F.bottom - stripRun - 1.6 * U : ph === 'b2' ? F.bottom - ctxL.length * lh - 1.4 * U : (F.P ? F.bottom : Math.max(F.bottom, F.H * 0.77)) - foot - 1.4 * U; // landscape beat 3: the footer may use the room the label pill had (no pill on scenes from v0.15; captions start about 0.82 H), so a two-line Blocks never runs over the cards (v0.17, cl-1.critic)
     if (!F.P) {
       let OB;
       if (ph === 'b3') { const oh = clamp(bot - R0 - leftInfo, 0, ow * 0.68); OB = { x: F.x0 + (ow - Math.min(ow, oh / 0.6)) / 2, y: R0, w: Math.min(ow, oh / 0.6), h: oh }; }

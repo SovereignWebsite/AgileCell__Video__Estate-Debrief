@@ -316,7 +316,7 @@ const agentsLine = (w) => { const a = (w.agents || []).filter((x) => x && x.agen
 // a feedback box per ask (Dinis's "even better", 30 Nov): sealed in the browser to cl-1.maestro's lane (site/assets/feedback.js)
 const fbBox = (w, i) => { const ag = w.who || (w.blocks && (w.blocks.who || [])[0]) || ''; const acc = accounts.find((a) => a.id === String(ag).split('.')[0]);
   const ses = ((w.agents || []).find((x) => x.agent === ag) || {}).session_url; const sOk = ses && SESS.test(ses) ? ses : '';
-  return `<details class="fb" data-ask-num="${i + 1}" data-ask-id="${esc(w.id || `ask-${i + 1}`)}" data-ask-title="${esc(w.title || w.what || '')}" data-account="${esc(acc ? acc.label || acc.id : '')}" data-agent="${esc(ag)}" data-session="${esc(sOk)}"><summary>Send feedback to ${esc(ag || 'this agent')}</summary><p class="fb-nojs">This needs JavaScript in your browser.</p></details>`; };
+  return `<details class="fb" data-ask-num="${i + 1}" data-ask-id="${esc(w.id || `ask-${i + 1}`)}" data-ask-title="${esc(w.title || w.what || '')}" data-account="${esc(acc ? acc.label || acc.id : '')}" data-agent="${esc(ag)}" data-session="${esc(sOk)}"><summary>Send feedback for ${esc(ag || 'this agent')}, via Dinis's maestro</summary><p class="fb-nojs">This needs JavaScript in your browser.</p></details>`; };
 const srcLine = (ids) => { const s = sourcesOf(ids); return s.length ? `<p class="src">Source: ${s.map((x) => link(x.url, x.title)).join(', ')}</p>` : ''; };
 const hasExc = existsSync(join(dirname(dataPath), 'excluded.md'));
 const link = (u, t) => (u && /^https:\/\//.test(u) ? `<a href="${esc(u)}">${esc(t)}</a>` : esc(t));

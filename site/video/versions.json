@@ -1,5 +1,10 @@
 [
  {
+  "version": "v0.17",
+  "date": "2026-11-30 15:56",
+  "note": "v0.16 with ask 1's second half laid out so its two-line Blocks line never runs over the option cards in landscape (cl-1.critic); the feedback box says it goes via Dinis's maestro"
+ },
+ {
   "version": "v0.16",
   "date": "2026-11-30 15:48",
   "note": "b.security's ruling on ask 1, in the words its sources support (on, in log-only mode, in its first repository, not yet in the others), re-voiced; a feedback box per ask on the debrief"

@@ -33,3 +33,4 @@ The cell's story: decisions, reviews and versions, with dates and who decided. A
 - 15:43 UTC. The debrief gets a feedback box per ask, sealed to cl-1.maestro's lane (Dinis's 'even better', 30 Nov).
 - 15:45 UTC. b.security's ruling on the judgement items: ask 1's enforcement line as it states it; agent ids and public names kept, with no implied third-party part in the work.
 - 15:49 UTC. v0.16 built and pushed: b.security's ruling applied, sourced; 3:13.
+- 15:56 UTC. v0.17: the landscape layout fix for ask 1's second half (cl-1.critic).
