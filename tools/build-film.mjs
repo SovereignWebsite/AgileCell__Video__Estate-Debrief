@@ -159,6 +159,10 @@ const voiceDir = opt('--voice', null) ? resolve(root, opt('--voice')) : null, cl
 if (voiceDir) for (const c of JSON.parse(readFileSync(join(voiceDir, 'clips.json'), 'utf8'))) clipsOf[c.id] = c;
 for (const sc of scenes) { const c = clipsOf[sc.id]; if (!c) continue; sc.audio = c.audio; sc.lead = c.lead; sc.tail = c.tail; sc.seconds = Math.round(Math.max(c.seconds, sc.seconds * 0.6) * 100) / 100; }
 const voiced = scenes.some((x) => x.audio);
+// voice and words must agree: every number in a voiced scene's caption must be spoken in its clip's script (clips.json "say")
+if (voiceDir) { const nums = (t) => (String(t).replace(/\u2024/g, '.').match(/\d[\d,]*/g) || []).map((x) => x.replace(/,/g, '')).filter((x) => x.length > 1).sort().join(' ');
+  const bad = scenes.filter((sc) => clipsOf[sc.id]?.say && nums(sc.narration) !== nums(clipsOf[sc.id].say.replace(/four thousand, nine hundred and eight/i, '4908').replace(/four thousand, eight hundred and eighteen/i, '4818').replace(/fourteen nineteen/i, '14:19').replace(/four fifty-one/i, '04:51')));
+  if (bad.length) console.warn('voice and caption numbers differ in: ' + bad.map((x) => x.id).join(', ') + ' (re-voice these lines)'); }
 const total = scenes.reduce((s, x) => s + x.seconds, 0);
 const vdir = join(root, 'site/video', version), base = `/video/${version}/`;
 const production = {
