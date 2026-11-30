@@ -1,0 +1,14 @@
+[
+ {"id": "ed2-asks-1", "caption": "Ask 1: Account B's draft behaviour policies. 3 choices: say which of the policies to enforce; ask cl-2.abp to define enforcement modes first; or leave them as drafts.",
+  "say": "Ask one: Account B's draft behaviour policies. Three choices: say which of the policies to enforce; ask C L 2 A B P to define enforcement modes first; or leave them as drafts."},
+ {"id": "ed2-asks-1b", "caption": "Answering it unblocks 22. Why you: the policies file says they wait for your word, in cl-2.abp's session. Held until you answer: account B's agent policies stay drafts, since Sunday 29 November.",
+  "say": "Answering it unblocks twenty-two. Why you: the policies file says they wait for your word, in C L 2 A B P's session. Held until you answer: account B's agent policies stay drafts, since Sunday the twenty-ninth of November."},
+ {"id": "ed2-asks-2", "caption": "Ask 2: Newsreel v0.4 and v0.5, and five questions. 2 choices: sign the exact version; or answer the five questions.",
+  "say": "Ask two: Newsreel version 0.4 and version 0.5, and five questions. Two choices: sign the exact version; or answer the five questions."},
+ {"id": "ed2-asks-2b", "caption": "Answering it unblocks 5. Why you: nothing is posted or published to any channel before you approve the exact version. Held until you answer: the next newsreel version and any public cut, since Sunday 29 November.",
+  "say": "Answering it unblocks five. Why you: nothing is posted or published to any channel before you approve the exact version. Held until you answer: the next newsreel version and any public cut, since Sunday the twenty-ninth of November."},
+ {"id": "ed2-asks-3", "caption": "Ask 3: ABP film treatment v0.3: five open questions. 2 choices: answer section 7's questions; or leave them.",
+  "say": "Ask three: A B P film treatment, version 0.3: five open questions. Two choices: answer section seven's questions; or leave them."},
+ {"id": "ed2-asks-3b", "caption": "Answering it unblocks 5. Why you: the treatment says you decide. cl-3.productions-abp recommends: keep both agent numbers, with their scopes. Held until you answer: the ABP film build, since Sunday 29 November.",
+  "say": "Answering it unblocks five. Why you: the treatment says you decide. C L 3 productions A B P recommends: keep both agent numbers, with their scopes. Held until you answer: the A B P film build, since Sunday the twenty-ninth of November."}
+]
