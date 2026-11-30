@@ -6,8 +6,11 @@ const S = component({
   beat: 'The number of agents in the estate, then a bar for each team, largest first, and the split by account.',
 }, (c, F, t, D) => {
   const U = F.U, A = D.agents || {}, total = num(A.total), tw = total == null ? 'n/a' : fmt(total);
-  const yh = head(c, F, [tw, 'agents,', 'by', 'team'], tw, t);
-  const rows = arr(A.by_team).map((r) => ({ label: r?.team ?? 'n/a', value: num(r?.count) || 0 })).sort((a, b) => b.value - a.value);
+  const yh = head(c, F, [tw, 'agents,', 'by', arr(A.by_team).some((r) => r?.family) ? 'family' : 'team'], tw, t);
+  // by family when the data gives one (counts and families only), else by team
+  const fam = arr(A.by_team).some((r) => r?.family), m = new Map();
+  for (const r of arr(A.by_team)) { const k = (fam ? r?.family : r?.team) ?? 'n/a'; m.set(k, (m.get(k) || 0) + (num(r?.count) || 0)); }
+  const rows = [...m].map(([k, v]) => ({ label: String(k).replace(/^./, (x) => x.toUpperCase()), value: v })).sort((a, b) => b.value - a.value);
   // the by-account line at the foot of the band, wrapped
   const acc = arr(A.by_account).map((r) => `${r?.account ?? "n/a"}\u00a0${fmt(num(r?.count))}`);
   const accS = 'By account: ' + (acc.length ? acc.join("\u00a0· ") : 'n/a'), size = 2.6, lh = size * U * 1.35;

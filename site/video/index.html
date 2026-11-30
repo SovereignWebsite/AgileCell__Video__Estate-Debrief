@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The video: Estate debrief</title>
-<meta name="description" content="A film and visual debrief for Dinis of every account, session, cell, agent, schedule, repository and activity that is active or not archived, from public GitHub data only.">
+<title>The film: Estate debrief</title>
+<meta name="description" content="Version v0.1 of the estate debrief film: 11 scenes, 146 seconds, every figure read from the data of 2026-11-30.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Estate debrief">
 <meta property="og:locale" content="en_GB">
 <meta property="og:url" content="https://estate-debrief.video.cells.sovereignweb.site/video/">
-<meta property="og:title" content="The video: Estate debrief">
-<meta property="og:description" content="A film and visual debrief for Dinis of every account, session, cell, agent, schedule, repository and activity that is active or not archived, from public GitHub data only.">
+<meta property="og:title" content="The film: Estate debrief">
+<meta property="og:description" content="Version v0.1 of the estate debrief film: 11 scenes, 146 seconds, every figure read from the data of 2026-11-30.">
 <meta property="og:image" content="https://estate-debrief.video.cells.sovereignweb.site/assets/share/card-1200x630.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Estate debrief">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="The video: Estate debrief">
-<meta name="twitter:description" content="A film and visual debrief for Dinis of every account, session, cell, agent, schedule, repository and activity that is active or not archived, from public GitHub data only.">
+<meta name="twitter:title" content="The film: Estate debrief">
+<meta name="twitter:description" content="Version v0.1 of the estate debrief film: 11 scenes, 146 seconds, every figure read from the data of 2026-11-30.">
 <meta name="twitter:image" content="https://estate-debrief.video.cells.sovereignweb.site/assets/share/card-1200x630.jpg">
 <link rel="canonical" href="https://estate-debrief.video.cells.sovereignweb.site/video/">
 <style>
@@ -62,6 +62,20 @@ pre{background:rgba(127,127,127,.1);padding:.8rem 1rem;border-radius:6px;white-s
 code{font-size:.9em}main a,main code{overflow-wrap:anywhere}
 @media (max-width:599px){footer,.family-credit,.family,.site-links{font-size:15px}}
 </style>
+<link rel="stylesheet" href="/video/v0.1/assets/player.css">
+<style>
+main{max-width:60rem}.wide{max-width:60rem}
+.lede{font-size:1.1rem;color:var(--fg)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.8rem;margin:1.2rem 0;padding:0;list-style:none}
+.stats li{border:1px solid var(--line);border-radius:10px;padding:.7rem .9rem;margin:0}.stats b{display:block;font-size:2rem;line-height:1.1;color:var(--fg)}.stats span{color:var(--muted);font-size:.9rem}
+.chart{width:100%;height:auto;max-width:44rem;display:block;margin:.6rem 0 1rem}.chart text{fill:var(--fg);font:13px system-ui,sans-serif}.chart .dim{fill:var(--muted)}
+.chart .bar{fill:var(--accent)}.chart .hi{fill:#b37800}.chart .alt{fill:#2f7f9a}
+@media (prefers-color-scheme:dark){.chart .hi{fill:#ffc857}.chart .alt{fill:#5fd0c5}}
+.tbl{overflow-x:auto}table{border-collapse:collapse;font-size:.92rem;margin:.6rem 0 1rem;width:100%}th,td{border:1px solid var(--line);padding:.35rem .55rem;text-align:left;vertical-align:top;color:var(--fg)}th{font-weight:700}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.src{font-size:.85rem;color:var(--muted)}.src a{overflow-wrap:anywhere}
+ol.wait li{margin:.6rem 0;color:var(--fg)}ol.wait .who{display:block;font-size:.88rem;color:var(--muted)}
+.versions li{color:var(--fg)}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -85,18 +99,52 @@ code{font-size:.9em}main a,main code{overflow-wrap:anywhere}
 <header class="top">
   <a class="name" href="/">Estate debrief</a>
   <nav class="own" aria-label="This site">
+    <a href="/video/">The film</a>
+    <a href="/debrief/">The debrief</a>
     <a href="/start/">Start here</a>
     <a href="/agents/">Use with your AI</a>
   </nav>
 </header>
 <main id="main">
-<div class="mark">estate-debrief.video.cells.sovereignweb.site</div>
-<h1>The video</h1>
-<p>Each approved version of this cell's video is a GitHub Release of this repository, with the video file attached (videos are never committed to git: no file over 2 MB is).</p>
+<div class="mark">Estate debrief · the film</div>
+<h1>The film</h1>
+<p class="lede">6 things wait on you today. Behind them: 11 accounts, 16 cells, 74 agents and 159 repositories.</p>
+<p>Version v0.1 (the latest), data read 2026-11-30 01:11Z UTC. It plays in your browser, silent with the words on screen; no voice yet. In review: not yet approved by Dinis Cruz.</p>
+<section class="player" data-player data-src="/video/v0.1/scenes.json" tabindex="0" aria-label="Player: Estate debrief, film v0.1">
+<div class="stage"><canvas width="1280" height="720" role="img" aria-label="An animation of 11 scenes. Everything it shows and says is in the transcript below."></canvas></div>
+<p class="cap" data-role="caption" aria-hidden="true"></p>
+<div class="bar" role="group" aria-label="Player controls">
+<button type="button" class="primary" data-act="play" aria-pressed="false">Play</button>
+<button type="button" data-act="prev">Previous scene</button>
+<button type="button" data-act="next">Next scene</button>
+<label class="vh" for="seek-v0-1">Position in the film</label><input id="seek-v0-1" type="range" min="0" max="146" step="0.1" value="0" data-role="seek">
+<output data-role="time" for="seek-v0-1">0:00 / 2:26</output>
+<button type="button" data-act="format">Portrait 9:16</button>
+<button type="button" data-act="full">Full screen</button>
+</div>
+<p data-role="status" role="status"></p>
+<div data-role="tele" hidden><div data-role="script"></div></div>
+<div data-role="out"></div>
+</section>
+<p>The same story as a page, with every link: <a href="/debrief/">the debrief</a>. The data: <a href="/video/v0.1/estate.json">estate.json for this version</a>.</p>
 <h2>Versions</h2>
-<ul class="plain">
-  <li>No version approved yet. Releases: <a href="https://github.com/SovereignWebsite/AgileCell__Video__Estate-Debrief/releases">github.com/SovereignWebsite/AgileCell__Video__Estate-Debrief/releases</a>.</li>
+<ul class="versions">
+<li><a href="/video/v0.1/">v0.1</a>, 2026-11-30 01:12 UTC: first cut: 11 scenes from data set v3</li>
 </ul>
+<h2 id="transcript">Transcript and sources</h2>
+<ol class="transcript">
+<li><strong>What waits on you</strong> (10 s). 6 things wait on you today. Behind them: 11 accounts, 16 cells, 74 agents and 159 repositories.<span class="src">Sources: <a href="https://github.com/SovereignWebsite/Site__Agent__Maestro/blob/dev/site/factory/dinis-cruz/account-b/now.md">SovereignWebsite/Site__Agent__Maestro site/factory/dinis-cruz/account-b/now.md</a>, <a href="https://github.com/SovereignWebsite/AgileCell__Video__Agile-History/blob/dev/cell.json">SovereignWebsite/AgileCell__Video__Agile-History cell.json</a>, <a href="https://github.com/SovereignWebsite/AgileCell__Video__Build-Not-Run/blob/dev/cell.json">SovereignWebsite/AgileCell__Video__Build-Not-Run cell.json</a>, <a href="https://github.com/SovereignWebsite/AgileCell__Video__CRM/blob/dev/cell.json">SovereignWebsite/AgileCell__Video__CRM cell.json</a>, <a href="https://github.com/SovereignWebsite/AgileCell__Video__Estate-Debrief/blob/dev/cell.json">SovereignWebsite/AgileCell__Video__Estate-Debrief cell.json</a>, <a href="https://github.com/SovereignWebsite/AgileCell__Video__Higgsfield-Showreel/blob/dev/cell.json">SovereignWebsite/AgileCell__Video__Higgsfield-Showreel cell.json</a>, and 17 more on the debrief page</span></li>
+<li><strong>The accounts</strong> (14 s). 11 accounts share the work. Account B has the most agents, 27: the Audio Cell.<span class="src">Sources: <a href="https://github.com/SovereignWebsite/Site__Agent__Maestro/blob/dev/site/accounts/accounts.json">SovereignWebsite/Site__Agent__Maestro site/accounts/accounts.json</a></span></li>
+<li><strong>The cells</strong> (14 s). 16 cells are open: 6 forming, 5 active, 4 finished and 1 dormant. Each cell is one repository, one website and one team.<span class="src">Sources: <a href="https://github.com/SovereignWebsite/AgileCell__Studio__Production-Office/blob/dev/cell.json">SovereignWebsite/AgileCell__Studio__Production-Office cell.json</a>, <a href="https://github.com/SovereignWebsite/AgileCell__Video__ABP-Explainer/blob/dev/cell.json">SovereignWebsite/AgileCell__Video__ABP-Explainer cell.json</a>, <a href="https://github.com/SovereignWebsite/AgileCell__Video__AWS-Debrief-01/blob/dev/cell.json">SovereignWebsite/AgileCell__Video__AWS-Debrief-01 cell.json</a>, <a href="https://github.com/SovereignWebsite/AgileCell__Video__Agile-Cells/blob/dev/cell.json">SovereignWebsite/AgileCell__Video__Agile-Cells cell.json</a>, <a href="https://github.com/SovereignWebsite/AgileCell__Video__Agile-History/blob/dev/cell.json">SovereignWebsite/AgileCell__Video__Agile-History cell.json</a>, <a href="https://github.com/SovereignWebsite/AgileCell__Video__Build-Not-Run/blob/dev/cell.json">SovereignWebsite/AgileCell__Video__Build-Not-Run cell.json</a>, and 10 more on the debrief page</span></li>
+<li><strong>The films</strong> (14 s). The cells have made 8 films in 34 versions. By status: 4 case study, 1 approved, 1 building, 1 running and 1 dormant.<span class="src">Sources: <a href="https://github.com/SovereignWebsite/AgileCell__Studio__Production-Office/blob/dev/cell.json">SovereignWebsite/AgileCell__Studio__Production-Office cell.json</a>, <a href="https://github.com/SovereignWebsite/AgileCell__Video__ABP-Explainer/blob/dev/cell.json">SovereignWebsite/AgileCell__Video__ABP-Explainer cell.json</a>, <a href="https://github.com/SovereignWebsite/AgileCell__Video__AWS-Debrief-01/blob/dev/cell.json">SovereignWebsite/AgileCell__Video__AWS-Debrief-01 cell.json</a>, <a href="https://github.com/SovereignWebsite/AgileCell__Video__Agile-Cells/blob/dev/cell.json">SovereignWebsite/AgileCell__Video__Agile-Cells cell.json</a>, <a href="https://github.com/SovereignWebsite/AgileCell__Video__Agile-History/blob/dev/cell.json">SovereignWebsite/AgileCell__Video__Agile-History cell.json</a>, <a href="https://github.com/SovereignWebsite/AgileCell__Video__Build-Not-Run/blob/dev/cell.json">SovereignWebsite/AgileCell__Video__Build-Not-Run cell.json</a>, and 10 more on the debrief page</span></li>
+<li><strong>The agents</strong> (14 s). 74 agents work in 33 teams, in 7 families. The largest family is sites and customers, with 23.<span class="src">Sources: <a href="https://github.com/SovereignWebsite/Site__Agent__Maestro/tree/dev/site/factory/**/agent.json">SovereignWebsite/Site__Agent__Maestro site/factory/**/agent.json</a></span></li>
+<li><strong>The sessions</strong> (14 s). Agents describe 73 Claude sessions in their public areas; 45 are active. Counted from what they write, never read from Claude.<span class="src">Sources: <a href="https://github.com/SovereignWebsite/Site__Agent__Maestro/tree/dev/site/factory/**/agent.json">SovereignWebsite/Site__Agent__Maestro site/factory/**/agent.json</a></span></li>
+<li><strong>The schedules</strong> (14 s). Agents write 8 schedules in their areas: 2 hourly, 2 a few times a day, 1 other and 1 every 2 hours, and 2 off or not set.<span class="src">Sources: <a href="https://github.com/SovereignWebsite/Site__Agent__Maestro/tree/dev/site/factory/**/agent.json">SovereignWebsite/Site__Agent__Maestro site/factory/**/agent.json</a></span></li>
+<li><strong>The repositories</strong> (14 s). 159 repositories hold it all. The largest kind is site, with 74.<span class="src">Sources: <a href="https://github.com/SovereignWebsite/SovereignWebsite__IaC/tree/dev/requests/">SovereignWebsite/SovereignWebsite__IaC requests/</a>, <a href="https://github.com/SovereignWebsite/SovereignWebsite__IaC/blob/dev/org/repos.json">SovereignWebsite/SovereignWebsite__IaC org/repos.json</a></span></li>
+<li><strong>The last days</strong> (14 s). In 8 days: 4,680 commits, 13 cells started and 45 film versions. The busiest day was Sun 29 Nov, with 932 commits.<span class="src">Sources: <a href="https://github.com/SovereignWebsite/SovereignWebsite__IaC">all repositories listed in the IaC requests/ git log</a></span></li>
+<li><strong>What waits on you</strong> (18 s). 6 things wait on you, each with its link on the debrief page. First: Decide which of b.abp's draft policies for account B's 22 agents to enforce, and in which mode.<span class="src">Sources: <a href="https://github.com/SovereignWebsite/Site__Agent__Maestro/blob/dev/site/factory/dinis-cruz/account-b/now.md">SovereignWebsite/Site__Agent__Maestro site/factory/dinis-cruz/account-b/now.md</a>, <a href="https://github.com/SovereignWebsite/Site__Agent__Maestro/blob/dev/site/factory/dinis-cruz/account-c/restart.md">SovereignWebsite/Site__Agent__Maestro site/factory/dinis-cruz/account-c/restart.md</a></span></li>
+<li><strong>End card</strong> (6 s). The estate runs. 6 things need you. Read it all on the debrief page.</li>
+</ol>
 <footer>
 <nav class="site-links" aria-label="About this site">
   <a href="/start/">Start here</a>
@@ -106,5 +154,6 @@ code{font-size:.9em}main a,main code{overflow-wrap:anywhere}
 </nav>
 A sovereign website, made with the <a href="https://sovereignwebsite.org/">open pattern</a>. Source: <a href="https://github.com/SovereignWebsite/AgileCell__Video__Estate-Debrief">github.com/SovereignWebsite/AgileCell__Video__Estate-Debrief</a>.</footer>
 </main>
+<script type="module" src="/video/v0.1/assets/player2.js"></script>
 </body>
 </html>

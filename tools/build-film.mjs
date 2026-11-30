@@ -28,9 +28,9 @@ const curated = [];
     for (const t of D.agents.by_team) {
       if (/^Site__/.test(t.team) || PERSONAL.test(t.team)) { fold.count += t.count || 0; continue; }
       const team = String(t.team).replace(/__Claude__\d+$/, '').replace(/-/g, ' ').replace(/^(.)(.*)$/, (m, a, b) => a.toUpperCase() + b.toLowerCase()).replace(/\babp\b/i, 'ABP').replace(/\bcrm\b/i, 'CRM');
-      const prev = keep.find((k) => k.team === team); if (prev) prev.count += t.count || 0; else keep.push({ team, count: t.count || 0 });
+      const prev = keep.find((k) => k.team === team); if (prev) prev.count += t.count || 0; else keep.push({ team, count: t.count || 0, ...(t.family ? { family: t.family } : {}) });
     }
-    if (fold.count) { keep.push({ team: fold.team, count: fold.count }); curated.push(`agents.by_team: ${fold.count} seat(s) named after sites folded into "${fold.team}"`); }
+    if (fold.count) { keep.push({ team: fold.team, count: fold.count, family: 'sites and customers' }); curated.push(`agents.by_team: ${fold.count} seat(s) named after sites folded into "${fold.team}"`); }
     D.agents.by_team = keep;
   }
   const SECRETISH = /([A-Z][A-Z0-9_]{3,}=\S+|\b[A-Z][A-Z0-9]*_(KEY|SECRET|TOKEN|ID)\b|\bvault key\b)/;
@@ -78,7 +78,9 @@ const vnum = (v) => { const m = String(v || '').match(/(\d+)\.(\d+)/); return m 
 const films = cells.flatMap((c) => { const by = {}; for (const f of c.films || []) { const k = f.title || c.title; (by[k] = by[k] || []).push(f); } return Object.entries(by).map(([title, vs]) => { const last = [...vs].sort((a, b) => vnum(b.version) - vnum(a.version))[0]; return { title, cell: c.title || c.name, version: last.version, status: last.status, versions: vs.length }; }); });
 const filmVersions = films.reduce((a, f) => a + f.versions, 0);
 const byStatus = (a, k = 'status') => { const m = {}; for (const x of a) { const s = (x[k] || 'unknown').toLowerCase(); m[s] = (m[s] || 0) + 1; } return Object.entries(m).sort((p, q) => q[1] - p[1]); };
-const teams = [...(D.agents?.by_team || [])].sort((a, b) => (b.count || 0) - (a.count || 0));
+const teamsRaw = [...(D.agents?.by_team || [])].sort((a, b) => (b.count || 0) - (a.count || 0));
+const families = (() => { if (!teamsRaw.some((t) => t.family)) return null; const m = {}; for (const t of teamsRaw) m[t.family || 'other'] = (m[t.family || 'other'] || 0) + (t.count || 0); return Object.entries(m).map(([team, count]) => ({ team: team.replace(/^./, (x) => x.toUpperCase()), count })).sort((a, b) => b.count - a.count); })();
+const teams = families || teamsRaw;
 const kinds = [...(D.repositories?.by_kind || [])].sort((a, b) => (b.count || 0) - (a.count || 0));
 const rhythms = [...(D.schedules?.by_rhythm || [])].sort((a, b) => (b.count || 0) - (a.count || 0));
 const days = D.activity?.days || [], busiest = [...days].sort((a, b) => (b.commits || 0) - (a.commits || 0))[0];
@@ -89,12 +91,12 @@ const S = (id, seconds, title, narration, ids) => ({ id, kind: 'component', comp
 const allSrc = Object.keys(src);
 const scenes = [
   S('ed-cover', 10, 'What waits on you', `${plural(waiting.length, 'thing')} wait on you today. Behind them: ${plural(accounts.length, 'account')}, ${plural(cells.length, 'cell')}, ${plural(D.agents?.total, 'agent')} and ${plural(D.repositories?.total, 'repository', 'repositories')}.`, allSrc),
-  S('ed-accounts', 14, 'The accounts', `${plural(accounts.length, 'account')} share the work.` + (topAcc ? ` ${topAcc.label || topAcc.id} has the most agents, ${fmt(topAcc.agents)}${topAcc.role ? `: ${topAcc.role.replace(/\.$/, '')}` : ''}.` : ''), [...new Set(accounts.flatMap((a) => a.src || []))]),
+  S('ed-accounts', 14, 'The accounts', `${plural(accounts.length, 'account')} share the work.` + (topAcc ? ` ${topAcc.label || topAcc.id} has the most agents, ${fmt(topAcc.agents)}${topAcc.role ? `: ${topAcc.role.split(/[(;]/)[0].replace(/[,\s.]+$/, '')}` : ''}.` : ''), [...new Set(accounts.flatMap((a) => a.src || []))]),
   S('ed-cells', 14, 'The cells', `${plural(cells.length, 'cell')} are open: ${list(byStatus(cells, cells.some((c) => c.phase) ? 'phase' : 'status').map(([s, k]) => `${fmt(k)} ${s}`))}. Each cell is one repository, one website and one team.`, [...new Set(cells.flatMap((c) => c.src || []))]),
   S('ed-films', 14, 'The films', films.length ? `The cells have made ${plural(films.length, 'film')} in ${plural(filmVersions, 'version')}. By status: ${list(byStatus(films).map(([s, k]) => `${fmt(k)} ${s.replace(/\s*\(.*\)$/, '')}`))}.` : 'No cell has a film version yet.', [...new Set(cells.flatMap((c) => c.src || []))]),
-  S('ed-agents', 14, 'The agents', `${plural(D.agents?.total, 'agent')} work in ${plural(teams.length, 'team')}.` + (teams[0] ? ` The largest is ${teams[0].team}, with ${fmt(teams[0].count)}.` : ''), D.agents?.src),
+  S('ed-agents', 14, 'The agents', `${plural(D.agents?.total, 'agent')} work in ${plural(teamsRaw.length, 'team')}` + (families ? `, in ${plural(families.length, 'family', 'families')}.` : '.') + (teams[0] ? ` The largest ${families ? 'family' : 'team'} is ${teams[0].team.toLowerCase()}, with ${fmt(teams[0].count)}.` : ''), D.agents?.src),
   S('ed-sessions', 14, 'The sessions', `Agents describe ${plural(D.sessions?.total, 'Claude session')} in their public areas; ${fmt(D.sessions?.active)} are active. Counted from what they write, never read from Claude.`, D.sessions?.src),
-  S('ed-schedules', 14, 'The schedules', `${plural(D.schedules?.total, 'schedule')} wake agents on their own` + (rhythms.length ? `: ${list(rhythms.map((r) => `${fmt(r.count)} ${r.rhythm}`))}.` : '.'), D.schedules?.src),
+  S('ed-schedules', 14, 'The schedules', (() => { const on = rhythms.filter((r) => !/off|not set/i.test(r.rhythm)), off = rhythms.filter((r) => /off|not set/i.test(r.rhythm)).reduce((a, r) => a + (r.count || 0), 0); return `Agents write ${plural(D.schedules?.total, 'schedule')} in their areas` + (on.length ? `: ${list(on.map((r) => `${fmt(r.count)} ${r.rhythm}`))}` : '') + (off ? `, and ${fmt(off)} off or not set.` : '.'); })(), D.schedules?.src),
   S('ed-repos', 14, 'The repositories', `${plural(D.repositories?.total, 'repository', 'repositories')} hold it all.` + (kinds[0] ? ` The largest kind is ${kinds[0].kind}, with ${fmt(kinds[0].count)}.` : ''), D.repositories?.src),
   S('ed-activity', 14, 'The last days', days.length ? `In ${plural(days.length, 'day')}: ${plural(sum(days, 'commits'), 'commit')}, ${plural(sum(days, 'cells_started'), 'cell')} started and ${plural(sum(days, 'film_versions'), 'film version')}.` + (busiest ? ` The busiest day was ${day(busiest.date)}, with ${fmt(busiest.commits)} commits.` : '') : 'No activity was read for these days.', D.activity?.src),
   S('ed-waiting', 18, 'What waits on you', waiting.length ? `${plural(waiting.length, 'thing')} wait on you, each with its link on the debrief page. First: ${waiting[0].what.replace(/\.$/, '')}.` : 'Nothing waits on you today.', [...new Set(waiting.flatMap((w) => w.src || []))]),
@@ -218,6 +220,7 @@ ${srcLine([...new Set(cells.flatMap((c) => c.src || []))])}
 <h2 id="agents">The agents by team</h2>
 <p>${esc(scenes[4].narration)}</p>
 ${hbars(teams.map((t) => ({ label: t.team, value: t.count })))}
+${families ? `<details><summary>All ${teamsRaw.length} teams</summary>${hbars(teamsRaw.map((t) => ({ label: t.team, value: t.count })), { label: 200 })}</details>` : ''}
 ${srcLine(D.agents?.src)}
 <h2 id="sessions">Sessions and schedules</h2>
 <p>${esc(scenes[5].narration)}${D.sessions?.how_counted ? ` How counted: ${esc(D.sessions.how_counted)}` : ''}</p>

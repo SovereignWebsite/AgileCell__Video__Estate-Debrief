@@ -12,22 +12,22 @@
     },
     {
       "id": "B2",
-      "column": "doing",
+      "column": "done",
       "what": "Agree the estate.json schema with cl-1.data-analyst"
     },
     {
       "id": "B3",
-      "column": "doing",
+      "column": "done",
       "what": "Build pipeline: data/estate.json to the film's scenes and the /debrief/ page, with the never-list check"
     },
     {
       "id": "B4",
-      "column": "todo",
+      "column": "done",
       "what": "v0.1: outline, storyboard, first scenes and the debrief page, from the first data"
     },
     {
       "id": "B5",
-      "column": "todo",
+      "column": "doing",
       "what": "Review round 1: audience panel, story editor, art director (by PR or message)"
     },
     {
