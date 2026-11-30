@@ -2,6 +2,7 @@
 
 What the cell is doing right now, newest first. One line per change, with the UTC time.
 
+- 04:48 Wake: the analyst's rerun is not on its dev yet (last dd53b4b, 01:58); v0.7 stays live. Check again at 05:47; if the rerun changes the asks, v0.8 then; final check at 06:47.
 - 03:48 Wake: no new data (analyst's last commit dd53b4b, 01:58; rerun due about 04:30 to 04:50); v0.7 still live. Nothing to build.
 - 02:48 Wake: v0.7 confirmed live (/video/ serves v0.7; /debrief/ and /data/estate.json answer 200). All seats done; waiting for the analyst's rerun at about 04:30 to 04:50.
 - 01:59 Film v0.7 live on /video/: the panel's last three points through the data (dd53b4b): ask 1's real options (no modes defined yet; ask cl-2.abp to define them), both counts named with their sources; ask 8 unchanged (no source says what the merge is for). Next: analyst's collector rerun about 04:30 to 04:50 (rebuild only if it changes the asks); 06:47 final check.
