@@ -33,11 +33,12 @@ const S = component({
   const v = (x) => (x == null ? 'n/a' : fmt(x));
   const tiles = [[v(n.a), 'accounts'], [v(n.c), 'cells'], [v(n.g), 'agents'], [v(n.r), 'repositories']];
   const cols = F.P ? 2 : 4, gap = 2.4 * U, tw = (F.w - gap * (cols - 1)) / cols, th = F.P ? 17 * U : 17 * U, rows = Math.ceil(tiles.length / cols);
-  const ty = Math.max(yh + 5 * U, F.bottom - 0.5 * U - rows * th - (rows - 1) * gap);
+  // landscape: the tiles sit right under the headline (creative director, last note: no empty middle band); portrait: low in the band
+  const ty = F.P ? Math.max(yh + 5 * U, F.bottom - 0.5 * U - rows * th - (rows - 1) * gap) : yh + 5 * U;
   tiles.forEach(([val, l], i) => tile(c, F, F.x0 + (i % cols) * (tw + gap), ty + Math.floor(i / cols) * (th + gap), tw, th, val, l, { color: C.mint, big: 8.5 }));
   // from 0.6 s, at floor size, between the headline and the tiles: the first ask, then when the estate was read (never at frame 0)
   const a = ease(win(t, 0.6, 1.3)); if (a <= 0) return;
-  let y = yh + 8 * U;
+  let y = F.P ? yh + 8 * U : ty + rows * th + (rows - 1) * gap + 6 * U;
   if (wait) y = para(c, `First: ${asks[0]?.what ?? 'n/a'}`, F.x0, y, { size: FLOOR, U, max: F.w, color: C.ink, weight: 500, lh: 1.25, alpha: a, lines: F.P ? 3 : 2 }) + 6 * U;
   const r = readAt(D.read_at);
   para(c, r ? `Read from public GitHub at ${r.hm} UTC, ${r.date}` : 'Read from public GitHub (time n/a)', F.x0, y, { size: FLOOR, U, max: F.w, color: C.dim, weight: 500, alpha: ease(win(t, 0.9, 1.6)) });

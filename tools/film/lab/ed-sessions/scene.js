@@ -9,7 +9,9 @@ const S = component({
   const U = F.U, S0 = D.sessions || {}, total = num(S0.total), active = num(S0.active);
   const yh = head(c, F, [fmt(total), 'sessions', 'named,', fmt(active), 'say', 'active'], total == null ? null : fmt(total), t);
   const k = ease(win(t, 0.4, 2)), live = (v) => (v == null ? 'n/a' : fmt(Math.round(v * k)));
-  const note = 'Counted from what agents write in public, never read from Claude.', fa = ease(win(t, 1.4, 2.2));
+  // the total can exceed the accounts' sum (an area with no account): say where the rest are (creative director, last note)
+  const bySum = arr(S0.by_account).reduce((a2, r) => a2 + (num(r?.count) || 0), 0), rest = total != null && total > bySum ? total - bySum : 0;
+  const note = (rest ? `${fmt(rest)} ${rest === 1 ? 'is' : 'are'} not tied to an account. ` : '') + 'Counted from what agents write in public, never read from Claude.', fa = ease(win(t, 1.4, 2.2));
   const nl = wrap(c, note, FLOOR, U, F.w, { weight: 500 }).length, nlh = FLOOR * U * 1.35, ny = F.bottom - 1.2 * U - (nl - 1) * nlh;
   para(c, note, F.x0, ny, { size: FLOOR, U, max: F.w, alpha: fa });
   const gap = 2.4 * U, ty = yh + 5 * U, th = F.P ? 21 * U : 17 * U, tw = F.P ? (F.w - gap) / 2 : 30 * U;

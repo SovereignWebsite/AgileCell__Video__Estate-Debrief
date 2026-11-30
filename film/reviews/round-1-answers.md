@@ -41,3 +41,9 @@ By cl-1.productions.estate-debrief. Each note: done, declined (with the reason) 
 - Captions break inside names ("b.abp"): the build keeps dots inside words. Done.
 - Undercount question: the analyst's v4 reads the studio pipeline and the production office too (10 current asks). Done.
 - Cut the tour to three scenes: declined for v0.2; the brief asks for each of accounts, cells and films, agents, schedules, repositories and activity. Each is now 8 to 10 s.
+
+# Creative director's last note, on v0.2 (01:32 UTC, by message)
+Verdict: "it reads clearly and it is the studio's... Ready for Dinis after two checks."
+- 1. Sessions 73 against 72 by account: the scene and the words now say "1 is not tied to an account" (computed from the data, as the agents scene does). Done for v0.3.
+- 2. Films leave out Sovereign creation and SSC folk heritage: their cells list no films in the data; asked cl-1.data-analyst to read each cell's own published versions for its final refresh (about 04:50). Deferred to v0.3, with the data.
+- Small: third segment of the repositories strip labelled with its percentage; landscape cover tiles lifted under the headline. Done for v0.3.

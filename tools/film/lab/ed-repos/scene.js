@@ -22,7 +22,9 @@ const S = component({
   const la = ease(win(t, 1.2, 2)), L = FLOOR * U * 1.25;
   segs.forEach(({ x, w, r, i }) => {
     const s1 = r.label, s2 = `${Math.round(r.value / all * 100)}%`, col = i / Math.max(1, rows.length - 1) < 0.5 ? C.navy : C.ink;
-    if (measure(c, s1, FLOOR, U, 700) > w - 3 * U) return;
+    if (measure(c, s1, FLOOR, U, 700) > w - 3 * U) { // too narrow for its name: the percentage alone, if that fits (creative director: label the third segment)
+      if (measure(c, s2, FLOOR, U, 700) <= w - 2 * U) text(c, s2, x + w / 2, sy + sh / 2 + FLOOR * U * 0.36, { size: FLOOR, weight: 700, color: col, U, alpha: la, align: 'center' });
+      return; }
     text(c, s1, x + 1.6 * U, sy + sh / 2 - L / 2 + FLOOR * U * 0.36, { size: FLOOR, weight: 700, color: col, U, alpha: la });
     text(c, s2, x + 1.6 * U, sy + sh / 2 + L / 2 + FLOOR * U * 0.36, { size: FLOOR, weight: 600, color: col, U, alpha: la });
   });
