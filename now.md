@@ -2,6 +2,7 @@
 
 What the cell is doing right now, newest first. One line per change, with the UTC time.
 
+- 03:48 Wake: no new data (analyst's last commit dd53b4b, 01:58; rerun due about 04:30 to 04:50); v0.7 still live. Nothing to build.
 - 02:48 Wake: v0.7 confirmed live (/video/ serves v0.7; /debrief/ and /data/estate.json answer 200). All seats done; waiting for the analyst's rerun at about 04:30 to 04:50.
 - 01:59 Film v0.7 live on /video/: the panel's last three points through the data (dd53b4b): ask 1's real options (no modes defined yet; ask cl-2.abp to define them), both counts named with their sources; ask 8 unchanged (no source says what the merge is for). Next: analyst's collector rerun about 04:30 to 04:50 (rebuild only if it changes the asks); 06:47 final check.
 - 01:58 Panel's last read of v0.6: as decidable as its sources allow (7 yes, 2 partly, 1 not yet, up from 4, 4, 2); three small data points (ask 1 modes and 22 vs 29, ask 8 purpose) sent to the analyst for its final refresh. Nothing more owed by the panel unless v0.7. Head of production asks for milestone messages only.
