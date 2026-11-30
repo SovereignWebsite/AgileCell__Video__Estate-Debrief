@@ -1,0 +1,253 @@
+// Build the estate debrief from data: node tools/build-film.mjs <version> [--data data/estate.json] [--note "what changed"]
+// Reads data/estate.json (made by cl-1.data-analyst), checks it against the never-list, and writes:
+//   site/data/estate.json, site/data/excluded.md          the data set, as published
+//   site/video/<version>/                                 the film: player2.js, scene components, scenes.json, estate.json, page
+//   site/video/index.html                                 the live player (this version) and every earlier version listed
+//   site/debrief/index.html                               the written debrief: numbers, charts, links, what needs Dinis today
+// A version that exists is never rebuilt unless --force, so earlier versions stay as they were watched.
+// Every figure on the film and the page is read from the data: nothing here types a number. By cl-1.productions.estate-debrief.
+import { readFileSync, writeFileSync, mkdirSync, cpSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { join, dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
+const version = args[0]; if (!/^v\d+\.\d+$/.test(version || '')) { console.error('usage: node tools/build-film.mjs v0.1 [--data file] [--note text] [--force]'); process.exit(2); }
+const dataPath = resolve(root, opt('--data', 'data/estate.json')), note = opt('--note', ''), force = args.includes('--force');
+const SITE = 'https://estate-debrief.video.cells.sovereignweb.site';
+const REPO = 'https://github.com/SovereignWebsite/AgileCell__Video__Estate-Debrief';
+const D = JSON.parse(readFileSync(dataPath, 'utf8'));
+
+// ---- curation: the lead's guard on top of the analyst's rules. What it drops or folds is logged; the published
+// estate.json is this curated copy, never the raw file.
+const curated = [];
+{
+  const PERSONAL = /^Site__(Artist|Designer|Founder|Talent|Author|Manager|CV|Invest|Organisation|Template|Tool|Platform|Company|Startups?|Sport|History)__/i;
+  if (D.agents?.by_team) {
+    const keep = [], fold = { team: 'Customer and tool sites', count: 0, names: [] };
+    for (const t of D.agents.by_team) {
+      if (/^Site__/.test(t.team) || PERSONAL.test(t.team)) { fold.count += t.count || 0; continue; }
+      const team = String(t.team).replace(/__Claude__\d+$/, '').replace(/-/g, ' ').replace(/^(.)(.*)$/, (m, a, b) => a.toUpperCase() + b.toLowerCase()).replace(/\babp\b/i, 'ABP').replace(/\bcrm\b/i, 'CRM');
+      const prev = keep.find((k) => k.team === team); if (prev) prev.count += t.count || 0; else keep.push({ team, count: t.count || 0 });
+    }
+    if (fold.count) { keep.push({ team: fold.team, count: fold.count }); curated.push(`agents.by_team: ${fold.count} seat(s) named after sites folded into "${fold.team}"`); }
+    D.agents.by_team = keep;
+  }
+  const SECRETISH = /([A-Z][A-Z0-9_]{3,}=\S+|\b[A-Z][A-Z0-9]*_(KEY|SECRET|TOKEN|ID)\b|\bsecret\b|\bvault key\b)/;
+  if (Array.isArray(D.waiting_on_dinis)) {
+    const before = D.waiting_on_dinis.length;
+    D.waiting_on_dinis = D.waiting_on_dinis.filter((w) => w.current !== false && !SECRETISH.test(w.what || '') && !PERSONAL.test(w.what || ''));
+    if (D.waiting_on_dinis.length !== before) curated.push(`waiting_on_dinis: ${before - D.waiting_on_dinis.length} item(s) left out (not current, or naming a secret or a private person)`);
+  }
+  // "[left out]" markers: drop the marker and tidy what is left, so the prose reads cleanly
+  const tidy = (v) => (typeof v === 'string' ? v.replace(/(\s*\[left out\])+/g, '').replace(/\(\s+/g, '(').replace(/\(\s*\)/g, '').replace(/,\s*,/g, ',').replace(/\s+([,.;])/g, '$1').replace(/,\s*$/, '').trim() : Array.isArray(v) ? v.map(tidy) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, tidy(x)])) : v);
+  const s0 = JSON.stringify(D); Object.assign(D, tidy(D)); if (JSON.stringify(D) !== s0) curated.push('"[left out]" markers removed from prose');
+  // agent names lists are not shown: counts and families only
+  for (const t of D.agents?.by_team || []) delete t.names;
+  D.curated_by = { agent: 'cl-1.productions.estate-debrief', what: curated };
+}
+const raw = JSON.stringify(D, null, 1) + '\n';
+
+// ---- the never-list (the brief; b.security's census ruling of 29 Nov). Any hit stops the build.
+const NEVER = [
+  [/session_[0-9A-Za-z]{8,}/, 'a session id'], [/claude\.ai\/(code|chat|project)/, 'a Claude URL'], [/\btrig_[0-9A-Za-z]{6,}/, 'a trigger id'],
+  [/\benv_[0-9A-Za-z]{6,}/, 'an environment id'], [/[A-Za-z0-9._%+-]+@(?!SovereignWebsite\.dinis\b|account-[a-z]\.dinis\b)[A-Za-z0-9-]+\.[A-Za-z.]{2,}/, 'an email address'],
+  [/\b(gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9-]{20,}|xox[abp]-[A-Za-z0-9-]+|AKIA[0-9A-Z]{16})\b/, 'a token'],
+  [/-----BEGIN [A-Z ]*PRIVATE KEY-----/, 'a private key'], [/\b(vault[_ -]?key|api[_-]?key|access[_-]?token|password)\s*[:=]/i, 'a secret field'],
+  [/\b(allowlist|allowed_hosts|mcp server|connector id)\b/i, 'network or connector detail'], [/\b(Pro|Max|Team|Enterprise) plan\b/, 'a plan tier'],
+];
+function scan(text, where) { const hits = NEVER.filter(([re]) => re.test(text)).map(([re, what]) => `${where}: ${what} (${text.match(re)[0].slice(0, 6)}...)`); return hits; }
+const hits = [...scan(raw, 'data/estate.json'), ...(/Site__(Artist|Designer|Founder|Talent|Author|Manager|CV)__/.test(raw) ? ['data/estate.json: a private person\'s site name'] : [])];
+if (hits.length) { console.error('Never-list check failed; nothing built:\n ' + hits.join('\n ')); process.exit(1); }
+
+// ---- small helpers
+const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const n = (v) => (v == null || Number.isNaN(+v) ? null : +v), fmt = (v) => (n(v) == null ? 'n/a' : (+v).toLocaleString('en-GB'));
+const sum = (a, k) => (a || []).reduce((s, x) => s + (n(x[k]) || 0), 0);
+const plural = (v, one, many) => `${fmt(v)} ${+v === 1 ? one : many || one + 's'}`;
+const list = (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
+const src = Object.fromEntries((D.sources || []).map((s) => [s.id, s]));
+const srcUrl = (s) => s.url || (s.repo ? `https://github.com/${s.repo}/blob/${s.ref || 'dev'}/${s.path || ''}` : '');
+const sourcesOf = (ids) => (ids || []).map((id) => src[id]).filter(Boolean).map((s) => ({ title: `${s.repo || ''} ${s.path || ''}`.trim(), url: srcUrl(s) }));
+const day = (d) => { const x = new Date(d + 'T12:00:00Z'); return isNaN(x) ? d : x.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }); };
+
+// ---- the numbers the words use (all from D)
+const accounts = D.accounts || [], cells = D.cells || [], waiting = (D.waiting_on_dinis || []).slice(0, 10);
+// a film is one title in a cell; its versions are rows in the data. Latest version = highest vN.M.
+const vnum = (v) => { const m = String(v || '').match(/(\d+)\.(\d+)/); return m ? +m[1] * 1000 + +m[2] : -1; };
+const films = cells.flatMap((c) => { const by = {}; for (const f of c.films || []) { const k = f.title || c.title; (by[k] = by[k] || []).push(f); } return Object.entries(by).map(([title, vs]) => { const last = [...vs].sort((a, b) => vnum(b.version) - vnum(a.version))[0]; return { title, cell: c.title || c.name, version: last.version, status: last.status, versions: vs.length }; }); });
+const filmVersions = films.reduce((a, f) => a + f.versions, 0);
+const byStatus = (a, k = 'status') => { const m = {}; for (const x of a) { const s = (x[k] || 'unknown').toLowerCase(); m[s] = (m[s] || 0) + 1; } return Object.entries(m).sort((p, q) => q[1] - p[1]); };
+const teams = [...(D.agents?.by_team || [])].sort((a, b) => (b.count || 0) - (a.count || 0));
+const kinds = [...(D.repositories?.by_kind || [])].sort((a, b) => (b.count || 0) - (a.count || 0));
+const rhythms = [...(D.schedules?.by_rhythm || [])].sort((a, b) => (b.count || 0) - (a.count || 0));
+const days = D.activity?.days || [], busiest = [...days].sort((a, b) => (b.commits || 0) - (a.commits || 0))[0];
+const topAcc = [...accounts].sort((a, b) => (b.agents || 0) - (a.agents || 0))[0];
+
+// ---- the film: one scene per beat, narration made from the data, sources from the data
+const S = (id, seconds, title, narration, ids) => ({ id, kind: 'component', component: id, seconds, title, narration, sources: sourcesOf(ids) });
+const allSrc = Object.keys(src);
+const scenes = [
+  S('ed-cover', 10, 'What waits on you', `${plural(waiting.length, 'thing')} wait on you today. Behind them: ${plural(accounts.length, 'account')}, ${plural(cells.length, 'cell')}, ${plural(D.agents?.total, 'agent')} and ${plural(D.repositories?.total, 'repository', 'repositories')}.`, allSrc),
+  S('ed-accounts', 14, 'The accounts', `${plural(accounts.length, 'account')} share the work.` + (topAcc ? ` ${topAcc.label || topAcc.id} has the most agents, ${fmt(topAcc.agents)}${topAcc.role ? `: ${topAcc.role.replace(/\.$/, '')}` : ''}.` : ''), [...new Set(accounts.flatMap((a) => a.src || []))]),
+  S('ed-cells', 14, 'The cells', `${plural(cells.length, 'cell')} are open: ${list(byStatus(cells).map(([s, k]) => `${fmt(k)} ${s}`))}. Each cell is one repository, one website and one team.`, [...new Set(cells.flatMap((c) => c.src || []))]),
+  S('ed-films', 14, 'The films', films.length ? `The cells have made ${plural(films.length, 'film')} in ${plural(filmVersions, 'version')}. By status: ${list(byStatus(films).map(([s, k]) => `${fmt(k)} ${s.replace(/\s*\(.*\)$/, '')}`))}.` : 'No cell has a film version yet.', [...new Set(cells.flatMap((c) => c.src || []))]),
+  S('ed-agents', 14, 'The agents', `${plural(D.agents?.total, 'agent')} work in ${plural(teams.length, 'team')}.` + (teams[0] ? ` The largest is ${teams[0].team}, with ${fmt(teams[0].count)}.` : ''), D.agents?.src),
+  S('ed-sessions', 14, 'The sessions', `Agents describe ${plural(D.sessions?.total, 'Claude session')} in their public areas; ${fmt(D.sessions?.active)} are active. Counted from what they write, never read from Claude.`, D.sessions?.src),
+  S('ed-schedules', 14, 'The schedules', `${plural(D.schedules?.total, 'schedule')} wake agents on their own` + (rhythms.length ? `: ${list(rhythms.map((r) => `${fmt(r.count)} ${r.rhythm}`))}.` : '.'), D.schedules?.src),
+  S('ed-repos', 14, 'The repositories', `${plural(D.repositories?.total, 'repository', 'repositories')} hold it all.` + (kinds[0] ? ` The largest kind is ${kinds[0].kind}, with ${fmt(kinds[0].count)}.` : ''), D.repositories?.src),
+  S('ed-activity', 14, 'The last days', days.length ? `In ${plural(days.length, 'day')}: ${plural(sum(days, 'commits'), 'commit')}, ${plural(sum(days, 'cells_started'), 'cell')} started and ${plural(sum(days, 'film_versions'), 'film version')}.` + (busiest ? ` The busiest day was ${day(busiest.date)}, with ${fmt(busiest.commits)} commits.` : '') : 'No activity was read for these days.', D.activity?.src),
+  S('ed-waiting', 18, 'What waits on you', waiting.length ? `${plural(waiting.length, 'thing')} wait on you, each with its link on the debrief page. First: ${waiting[0].what.replace(/\.$/, '')}.` : 'Nothing waits on you today.', [...new Set(waiting.flatMap((w) => w.src || []))]),
+  S('ed-end', 6, 'End card', `The estate runs. ${plural(waiting.length, 'thing')} need you. Read it all on the debrief page.`, []),
+];
+const total = scenes.reduce((s, x) => s + x.seconds, 0);
+const vdir = join(root, 'site/video', version), base = `/video/${version}/`;
+const production = {
+  id: 'estate-debrief', version, player: 2, title: 'Estate debrief', theme: 'navy', format: { w: 1280, h: 720 },
+  label: 'Made by AI agents · no voice · sources on the page', brand_logo: `${base}assets/brand/sws-wordmark-navy.svg`, brand_corner: true,
+  captions_in_frame: true, studio_line: false, label_end_only: false,
+  from: { what: 'The brief, from Dinis Cruz\'s words of 30 Nov 2026', page: 'https://github.com/SovereignWebsite/Site__Agent__Maestro__Claude__1/blob/dev/site/factory/dinis-cruz/cl-1/studio/estate-debrief-brief.md' },
+  data: { file: 'estate.json', read_at: D.read_at, schema: D.schema }, scenes,
+};
+
+// ---- page shell: the site's own head, styles and footer, with this page's title, words and address
+const shell = readFileSync(join(root, 'tools/film/shell.html'), 'utf8');
+function page({ path, title, description, body, head = '', scripts = '' }) {
+  let h = shell.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
+    .replace(/(<meta (?:name|property)="(?:description|og:description|twitter:description)" content=")[^"]*"/g, `$1${esc(description)}"`)
+    .replace(/(<meta (?:property|name)="(?:og:title|twitter:title)" content=")[^"]*"/g, `$1${esc(title)}"`)
+    .replace(/(<meta property="og:url" content=")[^"]*"/, `$1${SITE}${path}"`).replace(/(<link rel="canonical" href=")[^"]*"/, `$1${SITE}${path}"`)
+    .replace('</style>', `</style>\n${head}`);
+  h = h.replace(/<main id="main">[\s\S]*?<footer>/, `<main id="main">\n${body}\n<footer>`).replace('</body>', `${scripts}</body>`);
+  const own = '<a href="/video/">The film</a>\n    <a href="/debrief/">The debrief</a>\n    ';
+  return h.replace('<nav class="own" aria-label="This site">\n    ', `<nav class="own" aria-label="This site">\n    ${own}`);
+}
+const STYLE = `<style>
+main{max-width:60rem}.wide{max-width:60rem}
+.lede{font-size:1.1rem;color:var(--fg)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.8rem;margin:1.2rem 0;padding:0;list-style:none}
+.stats li{border:1px solid var(--line);border-radius:10px;padding:.7rem .9rem;margin:0}.stats b{display:block;font-size:2rem;line-height:1.1;color:var(--fg)}.stats span{color:var(--muted);font-size:.9rem}
+.chart{width:100%;height:auto;max-width:44rem;display:block;margin:.6rem 0 1rem}.chart text{fill:var(--fg);font:13px system-ui,sans-serif}.chart .dim{fill:var(--muted)}
+.chart .bar{fill:var(--accent)}.chart .hi{fill:#b37800}.chart .alt{fill:#2f7f9a}
+@media (prefers-color-scheme:dark){.chart .hi{fill:#ffc857}.chart .alt{fill:#5fd0c5}}
+.tbl{overflow-x:auto}table{border-collapse:collapse;font-size:.92rem;margin:.6rem 0 1rem;width:100%}th,td{border:1px solid var(--line);padding:.35rem .55rem;text-align:left;vertical-align:top;color:var(--fg)}th{font-weight:700}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.src{font-size:.85rem;color:var(--muted)}.src a{overflow-wrap:anywhere}
+ol.wait li{margin:.6rem 0;color:var(--fg)}ol.wait .who{display:block;font-size:.88rem;color:var(--muted)}
+.versions li{color:var(--fg)}
+</style>`;
+
+// ---- the film's version page and the live /video/ page
+function playerBlock(v, title) {
+  return `<section class="player" data-player data-src="/video/${v}/scenes.json" tabindex="0" aria-label="Player: ${esc(title)}">
+<div class="stage"><canvas width="1280" height="720" role="img" aria-label="An animation of ${scenes.length} scenes. Everything it shows and says is in the transcript below."></canvas></div>
+<p class="cap" data-role="caption" aria-hidden="true"></p>
+<div class="bar" role="group" aria-label="Player controls">
+<button type="button" class="primary" data-act="play" aria-pressed="false">Play</button>
+<button type="button" data-act="prev">Previous scene</button>
+<button type="button" data-act="next">Next scene</button>
+<label class="vh" for="seek-${v.replace('.', '-')}">Position in the film</label><input id="seek-${v.replace('.', '-')}" type="range" min="0" max="${total}" step="0.1" value="0" data-role="seek">
+<output data-role="time" for="seek-${v.replace('.', '-')}">0:00 / ${Math.floor(total / 60)}:${String(Math.round(total % 60)).padStart(2, '0')}</output>
+<button type="button" data-act="format">Portrait 9:16</button>
+<button type="button" data-act="full">Full screen</button>
+</div>
+<p data-role="status" role="status"></p>
+<div data-role="tele" hidden><div data-role="script"></div></div>
+<div data-role="out"></div>
+</section>`;
+}
+const transcript = `<h2 id="transcript">Transcript and sources</h2>\n<ol class="transcript">\n${scenes.map((s) => `<li><strong>${esc(s.title)}</strong> (${s.seconds} s). ${esc(s.narration)}${s.sources.length ? `<span class="src">Sources: ${s.sources.slice(0, 6).map((x) => `<a href="${esc(x.url)}">${esc(x.title)}</a>`).join(', ')}${s.sources.length > 6 ? `, and ${s.sources.length - 6} more on the debrief page` : ''}</span>` : ''}</li>`).join('\n')}\n</ol>`;
+
+const versionsFile = join(root, 'site/video/versions.json');
+const versions = existsSync(versionsFile) ? JSON.parse(readFileSync(versionsFile, 'utf8')) : [];
+if (existsSync(vdir) && !force) { console.error(`${version} exists: earlier versions are kept as they were. Use a new version, or --force to rebuild it.`); process.exit(1); }
+
+mkdirSync(join(vdir, 'lab'), { recursive: true });
+cpSync(join(root, 'tools/film/assets'), join(vdir, 'assets'), { recursive: true });
+for (const id of readdirSync(join(root, 'tools/film/lab'))) if (statSync(join(root, 'tools/film/lab', id)).isDirectory()) cpSync(join(root, 'tools/film/lab', id), join(vdir, 'lab', id), { recursive: true });
+writeFileSync(join(vdir, 'estate.json'), raw);
+writeFileSync(join(vdir, 'scenes.json'), JSON.stringify(production, null, 1) + '\n');
+const vtitle = `Estate debrief, film ${version}`, vdesc = `Version ${version} of the estate debrief film: ${scenes.length} scenes, ${Math.round(total)} seconds, every figure read from the data of ${String(D.read_at || '').slice(0, 10)}.`;
+const vbody = (live) => `<div class="mark">Estate debrief · the film</div>
+<h1>${live ? 'The film' : `The film, ${version}`}</h1>
+<p class="lede">${esc(scenes[0].narration)}</p>
+<p>Version ${version}${live ? ' (the latest)' : ''}, data read ${esc(String(D.read_at || 'n/a').replace('T', ' '))} UTC. It plays in your browser, silent with the words on screen; no voice yet. In review: not yet approved by Dinis Cruz.</p>
+${playerBlock(version, vtitle)}
+<p>The same story as a page, with every link: <a href="/debrief/">the debrief</a>. The data: <a href="/video/${version}/estate.json">estate.json for this version</a>.</p>
+${live ? '<h2>Versions</h2>\n<ul class="versions">\n' + [{ version, date: new Date().toISOString().slice(0, 16).replace('T', ' '), note }, ...versions.filter((x) => x.version !== version)].map((x) => `<li><a href="/video/${x.version}/">${x.version}</a>, ${esc(x.date)} UTC${x.note ? `: ${esc(x.note)}` : ''}</li>`).join('\n') + '\n</ul>' : ''}
+${transcript}`;
+const scripts = `<script type="module" src="/video/${version}/assets/player2.js"></script>\n`, phead = `<link rel="stylesheet" href="/video/${version}/assets/player.css">\n${STYLE}`;
+writeFileSync(join(vdir, 'index.html'), page({ path: `/video/${version}/`, title: vtitle, description: vdesc, body: vbody(false), head: phead, scripts }));
+writeFileSync(join(root, 'site/video/index.html'), page({ path: '/video/', title: 'The film: Estate debrief', description: vdesc, body: vbody(true), head: phead, scripts }));
+const nv = [{ version, date: new Date().toISOString().slice(0, 16).replace('T', ' '), note }, ...versions.filter((x) => x.version !== version)];
+writeFileSync(versionsFile, JSON.stringify(nv, null, 1) + '\n');
+
+// ---- the debrief page: inline SVG charts (no script), tables, sources, and what needs Dinis today
+function hbars(rows, { w = 640, row = 26, label = 170 } = {}) {
+  const max = Math.max(1, ...rows.map((r) => r.value || 0)), h = rows.length * row + 8;
+  return `<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(rows.map((r) => `${r.label}: ${fmt(r.value)}`).join('; '))}">${rows.map((r, i) => { const bw = ((w - label - 60) * (r.value || 0)) / max, y = i * row + 4; return `<text x="0" y="${y + row * 0.62}">${esc(String(r.label).slice(0, 26))}</text><rect class="${i === 0 ? 'hi' : 'bar'}" x="${label}" y="${y + 4}" width="${bw.toFixed(1)}" height="${row - 9}" rx="3"/><text x="${(label + bw + 6).toFixed(1)}" y="${y + row * 0.62}">${fmt(r.value)}</text>`; }).join('')}</svg>`;
+}
+function columns(ds) {
+  const w = 640, h = 220, pad = 30, max = Math.max(1, ...ds.map((d) => d.commits || 0)), cw = (w - pad) / Math.max(1, ds.length);
+  return `<svg class="chart" viewBox="0 0 ${w} ${h + 40}" role="img" aria-label="Commits per day: ${esc(ds.map((d) => `${day(d.date)} ${fmt(d.commits)}`).join('; '))}">${ds.map((d, i) => { const bh = (h - 30) * (d.commits || 0) / max, x = pad + i * cw; return `<rect class="bar" x="${(x + cw * 0.15).toFixed(1)}" y="${(h - bh).toFixed(1)}" width="${(cw * 0.7).toFixed(1)}" height="${bh.toFixed(1)}" rx="3"/><text x="${(x + cw / 2).toFixed(1)}" y="${(h - bh - 6).toFixed(1)}" text-anchor="middle">${fmt(d.commits)}</text><text class="dim" x="${(x + cw / 2).toFixed(1)}" y="${h + 18}" text-anchor="middle">${esc(day(d.date).split(' ').slice(0, 2).join(' '))}</text>`; }).join('')}</svg>`;
+}
+const srcLine = (ids) => { const s = sourcesOf(ids); return s.length ? `<p class="src">Source: ${s.map((x) => `<a href="${esc(x.url)}">${esc(x.title)}</a>`).join(', ')}</p>` : ''; };
+const hasExc = existsSync(join(dirname(dataPath), 'excluded.md'));
+const link = (u, t) => (u && /^https:\/\//.test(u) ? `<a href="${esc(u)}">${esc(t)}</a>` : esc(t));
+const dbody = `<div class="mark">Estate debrief · the written debrief</div>
+<h1>The estate on ${esc(String(D.read_at || '').slice(0, 10) || 'n/a')}</h1>
+<p class="lede">${esc(scenes[0].narration)}</p>
+<p>Read from public GitHub at ${esc(String(D.read_at || 'n/a').replace('T', ' '))} UTC, from ${plural((D.sources || []).length, 'source file')}. Every figure here comes from <a href="/data/estate.json">estate.json</a>, made by cl-1.data-analyst; ${hasExc ? 'what was left out on purpose, by kind, is in <a href="/data/excluded.md">excluded.md</a>.' : 'what was left out on purpose is listed by kind in the data.'} The film tells the same story: <a href="/video/">watch it</a>.</p>
+<ul class="stats">
+<li><b>${fmt(accounts.length)}</b><span>accounts</span></li><li><b>${fmt(cells.length)}</b><span>cells</span></li><li><b>${fmt(D.agents?.total)}</b><span>agents</span></li>
+<li><b>${fmt(D.sessions?.total)}</b><span>sessions described</span></li><li><b>${fmt(D.schedules?.total)}</b><span>schedules</span></li><li><b>${fmt(D.repositories?.total)}</b><span>repositories</span></li>
+</ul>
+<h2 id="needs">What needs Dinis today</h2>
+${waiting.length ? `<ol class="wait">\n${waiting.map((w) => `<li>${link(w.link, w.what)}<span class="who">Asked by ${esc(w.who || 'n/a')}${w.since ? `, since ${esc(w.since)}` : ''}</span></li>`).join('\n')}\n</ol>` : '<p>Nothing waits on you today.</p>'}
+${srcLine([...new Set(waiting.flatMap((w) => w.src || []))])}
+<h2 id="accounts">Each account and what it runs</h2>
+<div class="tbl"><table><thead><tr><th scope="col">Account</th><th scope="col">What it runs</th><th scope="col" class="num">Agents</th><th scope="col" class="num">Cells</th><th scope="col" class="num">Sessions</th><th scope="col" class="num">Schedules</th></tr></thead><tbody>
+${accounts.map((a) => `<tr><th scope="row">${esc(a.label || a.id)}</th><td>${esc(a.role || '')}</td><td class="num">${fmt(a.agents)}</td><td class="num">${fmt(a.cells)}</td><td class="num">${fmt(a.sessions)}</td><td class="num">${fmt(a.schedules)}</td></tr>`).join('\n')}
+</tbody></table></div>
+${srcLine([...new Set(accounts.flatMap((a) => a.src || []))])}
+<h2 id="cells">The cells and their films</h2>
+<p>${esc(scenes[2].narration)} ${esc(scenes[3].narration)}</p>
+<div class="tbl"><table><thead><tr><th scope="col">Cell</th><th scope="col">Status</th><th scope="col">Started</th><th scope="col">Films</th></tr></thead><tbody>
+${cells.map((c) => `<tr><th scope="row">${link(c.address, c.title || c.name)}</th><td>${esc(c.status || 'n/a')}</td><td>${esc(c.started || '')}</td><td>${films.filter((f) => f.cell === (c.title || c.name)).map((f) => `${esc(f.title)}: ${esc(f.version || '')}, ${plural(f.versions, 'version')} (${esc(f.status || 'n/a')})`).join('; ') || 'none yet'}</td></tr>`).join('\n')}
+</tbody></table></div>
+${srcLine([...new Set(cells.flatMap((c) => c.src || []))])}
+<h2 id="agents">The agents by team</h2>
+<p>${esc(scenes[4].narration)}</p>
+${hbars(teams.map((t) => ({ label: t.team, value: t.count })))}
+${srcLine(D.agents?.src)}
+<h2 id="sessions">Sessions and schedules</h2>
+<p>${esc(scenes[5].narration)}${D.sessions?.how_counted ? ` How counted: ${esc(D.sessions.how_counted)}` : ''}</p>
+${srcLine(D.sessions?.src)}
+<p>${esc(scenes[6].narration)}${D.schedules?.how_counted ? ` How counted: ${esc(D.schedules.how_counted)}` : ''}</p>
+${rhythms.length ? hbars(rhythms.map((r) => ({ label: r.rhythm, value: r.count }))) : ''}
+${srcLine(D.schedules?.src)}
+<h2 id="repositories">The repositories by kind</h2>
+<p>${esc(scenes[7].narration)}</p>
+${hbars(kinds.map((k) => ({ label: k.kind, value: k.count })))}
+${srcLine(D.repositories?.src)}
+<h2 id="activity">The last days</h2>
+<p>${esc(scenes[8].narration)}</p>
+${days.length ? columns(days) : ''}
+${days.length ? `<div class="tbl"><table><thead><tr><th scope="col">Day</th><th scope="col" class="num">Commits</th><th scope="col" class="num">Cells started</th><th scope="col" class="num">Film versions</th></tr></thead><tbody>\n${days.map((d) => `<tr><th scope="row">${esc(day(d.date))}</th><td class="num">${fmt(d.commits)}</td><td class="num">${fmt(d.cells_started)}</td><td class="num">${fmt(d.film_versions)}</td></tr>`).join('\n')}\n</tbody></table></div>` : ''}
+${(D.activity?.top_repos || []).length ? `<h3>Busiest repositories</h3>${hbars(D.activity.top_repos.slice(0, 8).map((r) => ({ label: String(r.repo).replace(/^SovereignWebsite\//, ''), value: r.commits })), { label: 260 })}` : ''}
+${(D.activity?.top_agents || []).length ? `<h3>Busiest agents</h3>${hbars(D.activity.top_agents.slice(0, 8).map((r) => ({ label: r.agent, value: r.commits })), { label: 260 })}` : ''}
+${srcLine(D.activity?.src)}
+<h2 id="sources">Sources</h2>
+<ol class="src">\n${(D.sources || []).map((s) => `<li>${link(srcUrl(s), `${s.repo || ''} ${s.path || ''}`.trim())}${s.commit ? ` at ${esc(String(s.commit).slice(0, 7))}` : ''}</li>`).join('\n')}\n</ol>
+<p class="src">Built by cl-1.productions.estate-debrief from the data with tools/build-film.mjs, film ${version}. Made by AI agents of Sovereign Web Studio; not yet approved by Dinis Cruz.</p>`;
+mkdirSync(join(root, 'site/debrief'), { recursive: true });
+writeFileSync(join(root, 'site/debrief/index.html'), page({ path: '/debrief/', title: 'The debrief: Estate debrief', description: `The estate on ${String(D.read_at || '').slice(0, 10)}: ${scenes[0].narration}`, body: dbody, head: STYLE }));
+mkdirSync(join(root, 'site/data'), { recursive: true });
+writeFileSync(join(root, 'site/data/estate.json'), raw);
+const exc = join(dirname(dataPath), 'excluded.md'); if (existsSync(exc)) writeFileSync(join(root, 'site/data/excluded.md'), readFileSync(exc));
+
+// ---- check every file this build wrote against the never-list too
+const out = [join(vdir, 'scenes.json'), join(vdir, 'index.html'), join(root, 'site/video/index.html'), join(root, 'site/debrief/index.html')];
+const late = out.flatMap((f) => scan(readFileSync(f, 'utf8'), f.slice(root.length + 1)));
+if (late.length) { console.error('Never-list check failed on the output (remove the files before committing):\n ' + late.join('\n ')); process.exit(1); }
+for (const c of curated) console.log('curated: ' + c);
+console.log(`Built ${version}: ${scenes.length} scenes, ${Math.round(total)} s; /video/, /video/${version}/, /debrief/, /data/estate.json.`);
