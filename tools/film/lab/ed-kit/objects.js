@@ -228,21 +228,92 @@ function briefs(c, x, y, w, h, t, o) {
   }
 }
 
-// A page with its real heading and question marks popping in, one per question the title counts
+// A page with its real heading and question marks popping in, one per question the title counts. The page is a dark
+// panel so the marks are mint (amber is only ever the ask's own node and number).
 function questions(c, x, y, w, h, t, o) {
-  const U = o.U, fs = FLOOR * U, n = o.n || 3, ph = h, pw = Math.min(w, ph * 1.25), px = x + (w - pw) / 2, k = ease(win(t, 0, 0.7));
+  const U = o.U, fs = FLOOR * U, n = o.n || 3, ph = h, pw = Math.min(w, ph * 1.3), px = x + (w - pw) / 2, k = ease(win(t, 0, 0.7));
   c.save(); c.globalAlpha *= k; c.translate(0, (1 - k) * U * 2);
-  shadow(c, px + pw * 0.53, y + ph + 6, pw * 0.55, 8, 0.6);
-  c.beginPath(); c.roundRect(px, y, pw, ph, U * 0.6); c.fillStyle = paper(c, px, y, pw, ph); c.fill();
+  panel(c, px, y, pw, ph, U * 0.9);
   const hl = o.head ? fitLines(c, o.head, pw - U * 4, U, 2, { weight: 800 }) : null, headH = hl ? hl.length * fs * 1.2 + U * 1.4 : U * 2;
-  if (hl) words(c, hl, px + U * 2, y + U * 1.2 + fs * 0.85, U, 1, { color: C.navy, weight: 800, lh: 1.2 });
+  if (hl) words(c, hl, px + U * 2, y + U * 1.2 + fs * 0.85, U, 1, { color: C.ink, weight: 800, lh: 1.2 });
   const top = y + headH + U, bh = y + ph - U - top;
-  for (let j = 0; j < 2; j++) rrect(c, px + U * 2, top + bh * (0.82 + j * 0.12), (pw - U * 4) * (0.45 + 0.5 * hash(j + 31)), Math.max(2, U * 0.4), 2, '#cdd8e6');
+  for (let j = 0; j < 2; j++) rrect(c, px + U * 2, top + bh * (0.82 + j * 0.12), (pw - U * 4) * (0.45 + 0.5 * hash(j + 31)), Math.max(2, U * 0.4), 2, 'rgba(255,255,255,0.22)');
   const qs = Math.max(fs, Math.min((pw - U * 4) / n * 0.9, bh * 0.6));
   for (let i = 0; i < n; i++) {
     const p = ease(win(t, 0.5 + i * 0.22, 0.85 + i * 0.22)), qx = px + U * 2 + (pw - U * 4) * (i + 0.5) / n, qy = top + bh * 0.4 + qs * 0.36 + Math.sin(t * 1.4 + i) * U * 0.3;
     c.save(); c.globalAlpha *= p; c.translate(qx, qy); c.scale(0.5 + 0.5 * p, 0.5 + 0.5 * p);
-    c.fillStyle = '#2f9a6a'; c.textAlign = 'center'; c.font = `800 ${Math.round(qs)}px ${FONT}`; c.fillText('?', 0, 0); c.restore();
+    c.fillStyle = C.mint; c.textAlign = 'center'; c.font = `800 ${Math.round(qs)}px ${FONT}`; c.fillText('?', 0, 0); c.restore();
+  }
+  c.restore();
+}
+
+// ---- outcomes: the object in its new state, small, for an outcome card. stateOf(object, choice) names the state from the
+// option's own words, or null when the option is not a change to the thing (then the card has no picture).
+export function stateOf(ob, choice) {
+  const s = String(choice || '').toLowerCase(), k = ob?.kind;
+  if (k === 'document') return /leave|draft/.test(s) ? 'grey' : /enforce/.test(s) && !/mode/.test(s) ? 'stamp' : null;
+  if (k === 'film') return /\bsign/.test(s) ? 'tick' : /change/.test(s) ? 'note' : /question|answer/.test(s) ? 'asked' : /watch/.test(s) ? 'play' : null;
+  if (k === 'merge') return /merge/.test(s) ? 'merged' : null;
+  if (k === 'key') return /\byes\b|run|sign|let/.test(s) ? 'turned' : null;
+  if (k === 'pr') return /merge/.test(s) ? 'prmerged' : null;
+  if (k === 'briefs') return /give the word|start/.test(s) ? 'start' : null;
+  if (k === 'questions') return /answer/.test(s) ? 'answered' : /leave/.test(s) ? 'grey' : null;
+  return null;
+}
+const tick = (c, cx, cy, r, U, { fill = C.mint, mark = C.navy } = {}) => {
+  c.fillStyle = fill; c.beginPath(); c.arc(cx, cy, r, 0, 7); c.fill();
+  c.strokeStyle = mark; c.lineWidth = Math.max(2, r * 0.28); c.lineCap = 'round'; c.lineJoin = 'round';
+  c.beginPath(); c.moveTo(cx - r * 0.45, cy + r * 0.02); c.lineTo(cx - r * 0.1, cy + r * 0.38); c.lineTo(cx + r * 0.48, cy - r * 0.35); c.stroke();
+};
+const playMark = (c, cx, cy, r) => { c.fillStyle = C.mint; c.beginPath(); c.arc(cx, cy, r, 0, 7); c.fill(); c.fillStyle = C.navy; c.beginPath(); c.moveTo(cx - r * 0.3, cy - r * 0.45); c.lineTo(cx + r * 0.5, cy); c.lineTo(cx - r * 0.3, cy + r * 0.45); c.closePath(); c.fill(); };
+function miniPage(c, x, y, w, h, U, { grey = false, dark = false } = {}) {
+  shadow(c, x + w * 0.55, y + h + 3, w * 0.5, 4, 0.5);
+  c.beginPath(); c.roundRect(x, y, w, h, 3); c.fillStyle = dark ? '#1c3868' : grey ? '#7d8aa0' : paper(c, x, y, w, h); c.fill();
+  if (grey) { c.save(); c.setLineDash([4, 3]); c.strokeStyle = 'rgba(255,255,255,0.5)'; c.lineWidth = 1.5; c.stroke(); c.restore(); }
+  for (let i = 0; i < 5; i++) rrect(c, x + w * 0.14, y + h * (0.18 + i * 0.15), w * (0.5 + 0.22 * hash(i + 3)), Math.max(1.5, h * 0.035), 1, grey ? 'rgba(255,255,255,0.35)' : dark ? 'rgba(255,255,255,0.3)' : '#9fb0c6');
+}
+function miniStrip(c, x, y, w, h, U) {
+  shadow(c, x + w * 0.55, y + h + 3, w * 0.5, 4, 0.5);
+  c.beginPath(); c.roundRect(x, y, w, h, 3); c.fillStyle = '#0b1731'; c.fill(); c.strokeStyle = 'rgba(255,255,255,0.8)'; c.lineWidth = 1.5; c.stroke();
+  const b = h * 0.2; c.fillStyle = '#1d3a6c'; c.fillRect(x + 2, y + b, w - 4, h - 2 * b);
+  for (let hx = x + 3; hx < x + w - 4; hx += h * 0.22) { c.fillStyle = C.navy; c.fillRect(hx, y + b * 0.3, h * 0.1, b * 0.45); c.fillRect(hx, y + h - b * 0.75, h * 0.1, b * 0.45); }
+}
+function miniCard(c, x, y, w, h, U, edge = 'rgba(255,255,255,0.8)') { panel(c, x, y, w, h, Math.min(6, h * 0.15), { edge, lw: 1.5 }); }
+export function drawState(c, st, x, y, w, h, t, a = 1, o = {}) {
+  if (!st || a <= 0) return; const U = o.U || 7.2, k = ease(win(t, 0, 0.6));
+  c.save(); c.globalAlpha = clamp(a) * k; c.translate(0, (1 - k) * U);
+  const r = Math.min(w, h) * 0.24;
+  if (st === 'stamp' || st === 'grey' || st === 'answered') {
+    const pw = Math.min(w * 0.7, h * 0.85), px = x + (w - pw) / 2 - r * 0.3; miniPage(c, px, y, pw, h, U, { grey: st === 'grey', dark: st === 'answered' });
+    if (st === 'stamp') { c.save(); c.translate(px + pw * 0.78, y + h * 0.68); c.rotate(-0.25); c.strokeStyle = C.mint; c.lineWidth = Math.max(2, r * 0.2); c.beginPath(); c.arc(0, 0, r * 1.05, 0, 7); c.stroke(); tick(c, 0, 0, r * 0.75, U); c.restore(); }
+    if (st === 'answered') for (let i = 0; i < 3; i++) tick(c, px + pw * 0.8, y + h * (0.22 + i * 0.28), Math.max(3, h * 0.09), U);
+  } else if (st === 'tick' || st === 'note' || st === 'play' || st === 'asked') {
+    const sh = h * 0.62; miniStrip(c, x, y + (h - sh) / 2 - h * 0.08, w * 0.86, sh, U);
+    if (st === 'tick') tick(c, x + w - r, y + h - r, r, U);
+    if (st === 'play') playMark(c, x + w * 0.43, y + h / 2 - h * 0.08, r * 0.9);
+    if (st === 'note' || st === 'asked') { c.save(); c.translate(x + w - r * 1.3, y + h - r * 1.2); c.rotate(0.12); const nw = r * 2.3, nh = r * 2.1;
+      shadow(c, 0, nh * 0.55, nw * 0.5, 3, 0.5); c.fillStyle = paper(c, -nw / 2, -nh / 2, nw, nh); c.fillRect(-nw / 2, -nh / 2, nw, nh);
+      if (st === 'note') for (let i = 0; i < 3; i++) rrect(c, -nw * 0.35, -nh * 0.25 + i * nh * 0.22, nw * (0.7 - i * 0.12), 2, 1, '#2f9a6a');
+      else { c.fillStyle = '#2f9a6a'; c.beginPath(); c.arc(0, nh * 0.25, nw * 0.07, 0, 7); c.fill(); c.strokeStyle = '#2f9a6a'; c.lineWidth = 2.5; c.beginPath(); c.arc(0, -nh * 0.12, nw * 0.17, Math.PI * 1.1, Math.PI * 2.3); c.lineTo(0, nh * 0.1); c.stroke(); }
+      c.restore(); }
+  } else if (st === 'merged') {
+    const bw = w * 0.56, bh = h * 0.62, bx = x + w - bw, by = y + (h - bh) / 2;
+    c.strokeStyle = C.mint; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y + h * 0.12); c.quadraticCurveTo(x + w * 0.3, y + h * 0.12, bx - 2, y + h / 2); c.moveTo(x, y + h * 0.88); c.quadraticCurveTo(x + w * 0.3, y + h * 0.88, bx - 2, y + h / 2); c.stroke();
+    miniCard(c, bx, by, bw, bh, U, C.mint); rrect(c, bx + bw * 0.14, by + bh * 0.2, bw * 0.08, bh * 0.6, 1, C.mint);
+    for (let i = 0; i < 3; i++) rrect(c, bx + bw * 0.34, by + bh * (0.28 + i * 0.22), bw * 0.5, 2, 1, 'rgba(255,255,255,0.55)');
+  } else if (st === 'turned') {
+    const cw = w * 0.92, ch = h * 0.72, cx0 = x, cy0 = y + (h - ch) / 2; miniCard(c, cx0, cy0, cw, ch, U, C.mint);
+    const hr = ch * 0.32, hx = cx0 + hr + ch * 0.18, hy = cy0 + ch / 2; c.fillStyle = C.navy; c.beginPath(); c.arc(hx, hy, hr, 0, 7); c.fill(); c.strokeStyle = C.mint; c.lineWidth = 2; c.stroke();
+    c.save(); c.translate(hx, hy); c.rotate(Math.PI / 2); const s = hr * 1.3; c.strokeStyle = C.mint; c.lineWidth = 2; c.beginPath(); c.arc(-s * 0.3, 0, s * 0.2, 0, 7); c.moveTo(-s * 0.1, 0); c.lineTo(s * 0.42, 0); c.moveTo(s * 0.3, 0); c.lineTo(s * 0.3, s * 0.15); c.stroke(); c.restore();
+    tick(c, cx0 + cw * 0.72, hy, Math.max(4, ch * 0.24), U);
+  } else if (st === 'prmerged') {
+    const cw = w * 0.86, ch = h * 0.86, cx0 = x, cy0 = y + (h - ch) / 2; miniCard(c, cx0, cy0, cw, ch, U);
+    for (let i = 0; i < 3; i++) rrect(c, cx0 + cw * 0.12, cy0 + ch * (0.3 + i * 0.2), cw * (0.6 - i * 0.1), 2.5, 1, i === 1 ? rgba(C.warn, 0.8) : rgba(C.mint, 0.8));
+    const mx = x + w - r, my = y + h - r; c.fillStyle = C.mint; c.beginPath(); c.arc(mx, my, r, 0, 7); c.fill();
+    c.strokeStyle = C.navy; c.lineWidth = 2; const q = r * 0.32; c.beginPath(); c.arc(mx - q, my - q * 1.3, q * 0.4, 0, 7); c.moveTo(mx - q, my - q * 0.9); c.lineTo(mx - q, my + q * 1.4); c.moveTo(mx - q, my - q * 0.6); c.quadraticCurveTo(mx + q * 1.2, my - q * 0.4, mx + q * 1.2, my + q * 1.2); c.stroke();
+  } else if (st === 'start') {
+    for (let i = 0; i < 3; i++) { const cw = w * 0.6, ch = h * 0.5, cx0 = x + i * w * 0.14, cy0 = y + i * h * 0.2; c.beginPath(); c.roundRect(cx0, cy0, cw, ch, 3); c.fillStyle = paper(c, cx0, cy0, cw, ch); c.fill(); rrect(c, cx0, cy0, cw * 0.1, ch, [3, 0, 0, 3], C.mint); }
+    playMark(c, x + w - r, y + h - r, r);
   }
   c.restore();
 }
