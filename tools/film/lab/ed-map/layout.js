@@ -251,3 +251,12 @@ export function drawMap(c, F, L, t, o = {}) {
   });
   c.restore();
 }
+
+// the same layout for the same data and frame size (layout is pure; this only saves recomputing it every frame)
+const memo = new WeakMap();
+export function mapFor(D, F, opts = {}) {
+  const key = [F.W, F.H, opts.box ? [opts.box.x, opts.box.y, opts.box.w, opts.box.h].map(Math.round).join(',') : ''].join('|');
+  let m = memo.get(D); if (!m) { m = new Map(); memo.set(D, m); }
+  if (!m.has(key)) m.set(key, layout(D, F, opts));
+  return m.get(key);
+}
