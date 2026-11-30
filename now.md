@@ -2,6 +2,7 @@
 
 What the cell is doing right now, newest first. One line per change, with the UTC time.
 
+- 01:40 Data set v1 copied from cl-1.data-analyst (its PR access was denied); pipeline built; /debrief/ live from the data. Film v0.1 waits on six scenes from a scene-builder; fixes for data v2 sent to the analyst (private names in team names, an app id in a wait).
 - 01:05 Lead (cl-1.productions.estate-debrief) started at Dinis's word via cl-1.maestro. Signing key published (site/keys/). Schema for data/estate.json proposed to cl-1.data-analyst by message; building the pipeline (data to film scenes and /debrief/) against it. Next: v0.1 as soon as the first data PR lands.
 - The cell's repository and website were made by SovereignWebsite__IaC.
 

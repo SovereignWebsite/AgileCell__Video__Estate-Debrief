@@ -14,7 +14,7 @@ const S = component({
   if (!n) { text(c, 'Nothing waits on you in this reading.', F.x0, top + 5 * U, { size: 3.2, weight: 500, color: C.dim, U, alpha: ease(win(t, 0.6, 1.4)) }); }
   const cols = !F.P && items.length > 5 ? 2 : 1, perCol = Math.ceil(items.length / cols) || 1, cg = 5 * U;
   const colW = (F.w - cg * (cols - 1)) / cols, rh = Math.min((bottom - top) / perCol, 13 * U);
-  const ws = 2.8, ms = 2.4, wl = ws * U * 1.25, badge = 4.2 * U, tx = badge + 1.6 * U, tw = colW - tx;
+  const ws = 2.8, ms = 2.4, wl = ws * U * 1.25, badge = 4.6 * U, tx = badge + 1.6 * U, tw = colW - tx;
   // two lines of what when the row has room for them and the meta line
   const lines = rh >= 2 * wl + ms * U * 1.6 + 1.5 * U ? 2 : 1;
   items.forEach((it, i) => {
@@ -24,7 +24,7 @@ const S = component({
     const blockH = (ls.length - 1) * wl + ws * U + 1.2 * U + ms * U, y0 = y + (rh - blockH) / 2 + ws * U * 0.85 + dy;
     c.save(); c.globalAlpha = a; c.strokeStyle = C.mint; c.lineWidth = Math.max(1, 0.25 * U);
     c.beginPath(); c.arc(x + badge / 2, y0 - ws * U * 0.33, badge / 2, 0, 7); c.stroke(); c.restore();
-    text(c, String(i + 1), x + badge / 2, y0 - ws * U * 0.33, { size: 2.6, weight: 800, color: C.mint, U, align: 'center', base: 'middle', alpha: a });
+    text(c, String(i + 1), x + badge / 2, y0 - ws * U * 0.33, { size: i >= 9 ? 2.4 : 2.6, weight: 800, color: C.mint, U, align: "center", base: "middle", alpha: a });
     ls.forEach((l, j) => text(c, l, x + tx, y0 + j * wl, { size: ws, weight: 600, U, alpha: a, max: tw }));
     const since = it?.since ? `since ${day(it.since, { month: true })}` : 'since n/a';
     text(c, `${it?.who ?? 'n/a'} · ${since}`, x + tx, y0 + (ls.length - 1) * wl + ms * U + 1.4 * U, { size: ms, weight: 500, color: C.dim, U, alpha: a, max: tw });
