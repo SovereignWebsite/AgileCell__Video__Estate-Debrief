@@ -20,7 +20,7 @@ const S = component({ id: 'ed2-end', title: 'End card', seconds: 7, beat: 'The p
   // the small map: the right third of the band (landscape), the lower part of the band (portrait)
   const box = F.P ? { x: F.x0 + F.w * 0.1, y: F.bottom - 30 * U, w: F.w * 0.8, h: 28 * U } : { x: F.x0 + F.w * 0.64, y: F.top + 6 * U, w: F.w * 0.36, h: F.h - 12 * U };
   // the asks map's own layout, scaled down into that box, so the nodes keep the places they had in the cover and the asks map
-  const L = mapFor(D, F, { box: asksBox(F) }), B = L.box, k = Math.min(box.w / B.w, box.h / B.h);
+  const L = mapFor(D, F, { box: asksBox(F), askScene: true }), B = L.box, k = Math.min(box.w / B.w, box.h / B.h);
   c.save(); c.translate(box.x + (box.w - B.w * k) / 2, box.y + (box.h - B.h * k) / 2); c.scale(k, k); c.translate(-B.x, -B.y);
   drawMap(c, F, L, t, { alpha: 0.38, asks: n, numbers: false, askAlpha: 2.2 }); c.restore();
   const colW = F.P ? F.w : F.w * 0.6, hs = F.P ? 6.4 : 6.2;

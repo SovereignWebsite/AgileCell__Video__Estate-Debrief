@@ -24,7 +24,7 @@ const S = component({
   const U = F.U, n = arr(D.waiting_on_dinis).length, nw = fmt(n);
   const yTop = F.P ? F.H * 0.23 : F.top + 1.5 * U, s = 7, big = F.P ? 15 : 14;
   const words = [nw, n === 1 ? 'ask' : 'asks', n === 1 ? 'waits' : 'wait', 'on', 'you', 'today.'];
-  const L = mapFor(D, F, { box: asksBox(F) }); // the same place for the nodes in the cover, the asks map and the end card
+  const L = mapFor(D, F, { box: asksBox(F), askScene: true }); // the same place for the nodes in the cover, the asks map and the end card
   drawMap(c, F, L, t, { alpha: 0.45, asks: n, numbers: true, askAlpha: 1 / 0.45 * 0.97 });
   bigHead(c, F, words, nw, yTop, s, big, F.w);
   const a = ease(win(t, 0.6, 1.3)); if (a <= 0) return;

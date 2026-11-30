@@ -65,7 +65,7 @@ function spiral(n) {
 }
 const rings = (n) => (n <= 1 ? 0 : n <= 7 ? 1 : n <= 19 ? 2 : 3);
 
-export function layout(D, F, { box: box0 } = {}) {
+export function layout(D, F, { box: box0, askScene = false } = {}) {
   const U = F.U, box = box0 || mapBox(F), k = box.w / F.w; // k: how small this map is next to the band's full width
   const S = Math.min(1, Math.max(0.35, Math.min(box.w / (F.P ? 86 * U : 120 * U), box.h / (F.P ? 66 * U : 36 * U)))); // scale of marks
   const accs = arr(D.accounts).filter((a) => a && a.id), ids = new Set(accs.map((a) => a.id));
@@ -164,7 +164,7 @@ export function layout(D, F, { box: box0 } = {}) {
   if (!ok) { askRow = true; const m = asks.length, sp = Math.min(minD * 1.2, box.w / Math.max(1, m)); asks.forEach((q, i) => { q.nx = box.x + box.w / 2 + (i - (m - 1) / 2) * sp; q.ny = box.y + box.h - nodeR; }); }
   // labels: one pill per account with agents (name and count, on its region), and one pill for the accounts with none
   const lh = FLOOR * U * 1.18, padX = 1.1 * U, padY = 0.55 * U, pills = [];
-  const obst = [...K.map((q) => ({ x: q.x, y: q.y, r: q.cr })), ...asks.map((q) => ({ x: q.nx, y: q.ny, r: nodeR + 0.4 * U }))]; // pills keep off the ask nodes too
+  const obst = [...K.map((q) => ({ x: q.x, y: q.y, r: q.cr })), ...(askScene ? asks.map((q) => ({ x: q.nx, y: q.ny, r: nodeR + 0.4 * U, wt: 60 })) : [])]; // in the asks scenes, pills keep off the nodes too
   const tryPlace = (lines, ax, ay, r, own, grid, extra) => {
     const cc = c0(), w = Math.max(...lines.map((x) => measure(cc, x, FLOOR, U, 650))) + padX * 2, h = lines.length * lh + padY * 2;
     // a name tag straddling the region's lower (or upper) edge first, then the clear spots around it
@@ -175,10 +175,11 @@ export function layout(D, F, { box: box0 } = {}) {
       return score({ x: ox, y: oy, w, h }, ci);
     });
     function score(rect, ci) { const w = rect.w, h = rect.h;
-      rect.x = clamp(rect.x, box.x, box.x + box.w - w); rect.y = clamp(rect.y, box.y - 1 * U, box.y + box.h + 3 * U - h);
+      rect.x = clamp(rect.x, box.x, box.x + box.w - w); rect.y = clamp(rect.y, box.y - 1 * U, box.y + box.h + 1.5 * U - h);
       let bad = ci * 0.5 + (extra ? extra(rect) : 0);
-      const ex = Math.max(0, box.x - rect.x) + Math.max(0, rect.x + w - box.x - box.w) + Math.max(0, box.y - 1 * U - rect.y) + Math.max(0, rect.y + h - box.y - box.h - 3 * U); bad += ex * 1e4;
-      for (const o of [...obst, ...R.filter((g) => g !== own).map((g) => ({ x: g.x, y: g.y, r: g.r * 0.9 }))]) { const qx = clamp(o.x, rect.x, rect.x + w), qy = clamp(o.y, rect.y, rect.y + h), dd = Math.hypot(o.x - qx, o.y - qy); if (dd < o.r) bad += (o.r - dd) * 20; }
+      if (own) { const qx = clamp(own.x, rect.x, rect.x + w), qy = clamp(own.y, rect.y, rect.y + h); bad += Math.max(0, Math.hypot(own.x - qx, own.y - qy) - own.r) * 60; } // a name stays on its own region
+      const ex = Math.max(0, box.x - rect.x) + Math.max(0, rect.x + w - box.x - box.w) + Math.max(0, box.y - 1 * U - rect.y) + Math.max(0, rect.y + h - box.y - box.h - 1.5 * U); bad += ex * 1e4;
+      for (const o of [...obst, ...R.filter((g) => g !== own).map((g) => ({ x: g.x, y: g.y, r: g.r * 0.9, wt: g.agents ? 120 : 20 }))]) { const qx = clamp(o.x, rect.x, rect.x + w), qy = clamp(o.y, rect.y, rect.y + h), dd = Math.hypot(o.x - qx, o.y - qy); if (dd < o.r) bad += (o.r - dd) * (o.wt || 20); }
       for (const p of pills) { const ox2 = Math.max(0, Math.min(rect.x + w, p.x + p.w) - Math.max(rect.x, p.x)), oy2 = Math.max(0, Math.min(rect.y + h, p.y + p.h) - Math.max(rect.y, p.y)); bad += ox2 * oy2 * 50; }
       return { rect, bad };
     }
@@ -272,7 +273,10 @@ export function drawMap(c, F, L, t, o = {}) {
   });
   // labels: a pill per account with agents, and one for the accounts with none
   if (labels > 0) {
-    const ls = L.regions.filter((g) => g.lab); ls.forEach((g, i) => { const a = alpha * ease(win(labels, i / (ls.length + 1) * 0.5, i / (ls.length + 1) * 0.5 + 0.5)); pill(c, F, g.lab.x, g.lab.y, g.lab.lines, { alpha: a }); });
+    const ls = L.regions.filter((g) => g.lab); ls.forEach((g, i) => {
+      // a name pill that an ask node would cover gives way as that node ignites (the nodes are what matters)
+      const R0 = g.lab, give = L.asks.reduce((m, q, j) => { const qx = clamp(q.nx, R0.x, R0.x + R0.w), qy = clamp(q.ny, R0.y, R0.y + R0.h); return Math.hypot(q.nx - qx, q.ny - qy) < L.nodeR + 0.3 * U ? Math.max(m, clamp((asks - j) * 2)) : m; }, 0);
+      const a = alpha * ease(win(labels, i / (ls.length + 1) * 0.5, i / (ls.length + 1) * 0.5 + 0.5)) * (1 - give); pill(c, F, g.lab.x, g.lab.y, g.lab.lines, { alpha: a }); });
     if (L.emptyLab && emptyLabel) pill(c, F, L.emptyLab.x, L.emptyLab.y, L.emptyLab.lines, { alpha: alpha * ease(win(labels, 0.5, 1)), color: C.dim });
   }
   // asks: amber nodes igniting one by one, the number inside in navy; lines to agents only when asked for
@@ -295,7 +299,7 @@ export function drawMap(c, F, L, t, o = {}) {
 // the same layout for the same data and frame size (layout is pure; this only saves recomputing it every frame)
 const memo = new WeakMap();
 export function mapFor(D, F, opts = {}) {
-  const key = [F.W, F.H, opts.box ? [opts.box.x, opts.box.y, opts.box.w, opts.box.h].map(Math.round).join(',') : ''].join('|');
+  const key = [F.W, F.H, opts.askScene ? 'a' : '', opts.box ? [opts.box.x, opts.box.y, opts.box.w, opts.box.h].map(Math.round).join(',') : ''].join('|');
   let m = memo.get(D); if (!m) { m = new Map(); memo.set(D, m); }
   if (!m.has(key)) m.set(key, layout(D, F, opts));
   return m.get(key);
