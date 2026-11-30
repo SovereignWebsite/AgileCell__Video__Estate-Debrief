@@ -11,48 +11,42 @@
    "repo": "SovereignWebsite/Site__Agent__Maestro",
    "path": "site/factory/dinis-cruz/account-b/now.md",
    "ref": "dev",
-   "commit": "e358464",
-   "url": "https://github.com/SovereignWebsite/Site__Agent__Maestro/blob/dev/site/factory/dinis-cruz/account-b/now.md"
+   "commit": "e358464"
   },
   {
    "id": "s10",
    "repo": "SovereignWebsite/AgileCell__Video__AWS-Debrief-01",
    "path": "cell.json",
    "ref": "dev",
-   "commit": "671ac7f",
-   "url": "https://github.com/SovereignWebsite/AgileCell__Video__AWS-Debrief-01/blob/dev/cell.json"
+   "commit": "671ac7f"
   },
   {
    "id": "s11",
    "repo": "SovereignWebsite/AgileCell__Video__Agile-Cells",
    "path": "cell.json",
    "ref": "dev",
-   "commit": "2c938a3",
-   "url": "https://github.com/SovereignWebsite/AgileCell__Video__Agile-Cells/blob/dev/cell.json"
+   "commit": "2c938a3"
   },
   {
    "id": "s12",
    "repo": "SovereignWebsite/AgileCell__Video__Agile-History",
    "path": "cell.json",
    "ref": "dev",
-   "commit": "1ae1178",
-   "url": "https://github.com/SovereignWebsite/AgileCell__Video__Agile-History/blob/dev/cell.json"
+   "commit": "1ae1178"
   },
   {
    "id": "s13",
    "repo": "SovereignWebsite/AgileCell__Video__Build-Not-Run",
    "path": "cell.json",
    "ref": "dev",
-   "commit": "1820b2d",
-   "url": "https://github.com/SovereignWebsite/AgileCell__Video__Build-Not-Run/blob/dev/cell.json"
+   "commit": "1820b2d"
   },
   {
    "id": "s14",
    "repo": "SovereignWebsite/AgileCell__Video__CRM",
    "path": "cell.json",
    "ref": "dev",
-   "commit": "5f65035",
-   "url": "https://github.com/SovereignWebsite/AgileCell__Video__CRM/blob/dev/cell.json"
+   "commit": "5f65035"
   },
   {
    "id": "s15",
@@ -67,136 +61,119 @@
    "repo": "SovereignWebsite/AgileCell__Video__Higgsfield-Showreel",
    "path": "cell.json",
    "ref": "dev",
-   "commit": "c5aa7fa",
-   "url": "https://github.com/SovereignWebsite/AgileCell__Video__Higgsfield-Showreel/blob/dev/cell.json"
+   "commit": "c5aa7fa"
   },
   {
    "id": "s17",
    "repo": "SovereignWebsite/AgileCell__Video__How-We-Publish",
    "path": "cell.json",
    "ref": "dev",
-   "commit": "d5af72e",
-   "url": "https://github.com/SovereignWebsite/AgileCell__Video__How-We-Publish/blob/dev/cell.json"
+   "commit": "d5af72e"
   },
   {
    "id": "s18",
    "repo": "SovereignWebsite/AgileCell__Video__Newsreel",
    "path": "cell.json",
    "ref": "dev",
-   "commit": "080afdc",
-   "url": "https://github.com/SovereignWebsite/AgileCell__Video__Newsreel/blob/dev/cell.json"
+   "commit": "080afdc"
   },
   {
    "id": "s19",
    "repo": "SovereignWebsite/AgileCell__Video__SGit",
    "path": "cell.json",
    "ref": "dev",
-   "commit": "edcc7b4",
-   "url": "https://github.com/SovereignWebsite/AgileCell__Video__SGit/blob/dev/cell.json"
+   "commit": "edcc7b4"
   },
   {
    "id": "s2",
    "repo": "SovereignWebsite/Site__Agent__Maestro",
    "path": "site/factory/dinis-cruz/account-c/restart.md",
    "ref": "dev",
-   "commit": "aebde9b",
-   "url": "https://github.com/SovereignWebsite/Site__Agent__Maestro/blob/dev/site/factory/dinis-cruz/account-c/restart.md"
+   "commit": "aebde9b"
   },
   {
    "id": "s20",
    "repo": "SovereignWebsite/AgileCell__Video__SSC-Folk-Heritage",
    "path": "cell.json",
    "ref": "dev",
-   "commit": "323f70a",
-   "url": "https://github.com/SovereignWebsite/AgileCell__Video__SSC-Folk-Heritage/blob/dev/cell.json"
+   "commit": "323f70a"
   },
   {
    "id": "s21",
    "repo": "SovereignWebsite/AgileCell__Video__Session-Refresh",
    "path": "cell.json",
    "ref": "dev",
-   "commit": "2224597",
-   "url": "https://github.com/SovereignWebsite/AgileCell__Video__Session-Refresh/blob/dev/cell.json"
+   "commit": "2224597"
   },
   {
    "id": "s22",
    "repo": "SovereignWebsite/AgileCell__Video__Sovereign-Creation",
    "path": "cell.json",
    "ref": "dev",
-   "commit": "ba8a76e",
-   "url": "https://github.com/SovereignWebsite/AgileCell__Video__Sovereign-Creation/blob/dev/cell.json"
+   "commit": "ba8a76e"
   },
   {
    "id": "s23",
    "repo": "SovereignWebsite/AgileCell__Video__Web-Summit-Galaxy",
    "path": "cell.json",
    "ref": "dev",
-   "commit": "b19c518",
-   "url": "https://github.com/SovereignWebsite/AgileCell__Video__Web-Summit-Galaxy/blob/dev/cell.json"
+   "commit": "b19c518"
   },
   {
    "id": "s24",
    "repo": "SovereignWebsite/SovereignWebsite__IaC",
    "path": "org/repos.json",
    "ref": "dev",
-   "commit": "f159228",
-   "url": "https://github.com/SovereignWebsite/SovereignWebsite__IaC/blob/dev/org/repos.json"
+   "commit": "f159228"
   },
   {
    "id": "s3",
    "repo": "SovereignWebsite/Site__Agent__Studio",
    "path": "site/productions/pipeline.json",
    "ref": "dev",
-   "commit": "051ee1f",
-   "url": "https://github.com/SovereignWebsite/Site__Agent__Studio/blob/dev/site/productions/pipeline.json"
+   "commit": "051ee1f"
   },
   {
    "id": "s4",
    "repo": "SovereignWebsite/AgileCell__Studio__Production-Office",
    "path": "slate.json",
    "ref": "dev",
-   "commit": "f36f7ec",
-   "url": "https://github.com/SovereignWebsite/AgileCell__Studio__Production-Office/blob/dev/slate.json"
+   "commit": "f36f7ec"
   },
   {
    "id": "s5",
    "repo": "SovereignWebsite/Site__Agent__Maestro",
    "path": "site/factory/**/agent.json",
    "ref": "dev",
-   "commit": "a6af6e4",
-   "url": "https://github.com/SovereignWebsite/Site__Agent__Maestro/tree/dev/site/factory/**/agent.json"
+   "commit": "a6af6e4"
   },
   {
    "id": "s6",
    "repo": "SovereignWebsite/SovereignWebsite__IaC",
    "path": "requests/",
    "ref": "dev",
-   "commit": "6ae9012",
-   "url": "https://github.com/SovereignWebsite/SovereignWebsite__IaC/tree/dev/requests/"
+   "commit": "6ae9012"
   },
   {
    "id": "s7",
    "repo": "SovereignWebsite/Site__Agent__Maestro",
    "path": "site/accounts/accounts.json",
    "ref": "dev",
-   "commit": "6a99608",
-   "url": "https://github.com/SovereignWebsite/Site__Agent__Maestro/blob/dev/site/accounts/accounts.json"
+   "commit": "6a99608"
   },
   {
    "id": "s8",
    "repo": "SovereignWebsite/AgileCell__Studio__Production-Office",
    "path": "cell.json",
    "ref": "dev",
-   "commit": "ae16541",
-   "url": "https://github.com/SovereignWebsite/AgileCell__Studio__Production-Office/blob/dev/cell.json"
+   "commit": "ae16541"
   },
   {
    "id": "s9",
    "repo": "SovereignWebsite/AgileCell__Video__ABP-Explainer",
    "path": "cell.json",
    "ref": "dev",
-   "commit": "bbade39",
-   "url": "https://github.com/SovereignWebsite/AgileCell__Video__ABP-Explainer/blob/dev/cell.json"
+   "commit": "bbade39"
   },
   {
    "id": "all",
@@ -1788,7 +1765,7 @@
   {
    "what": "Start the waiting film cells in cl-3.conductor's session.",
    "who": "cl-3.productions",
-   "link": "https://github.com/SovereignWebsite/Site__Agent__Studio/blob/dev/site/productions/pipeline.json",
+   "link": "",
    "from": "studio pipeline",
    "since": "2026-11-29",
    "current": true,
@@ -1799,7 +1776,7 @@
   {
    "what": "Review the SSC folk heritage films and sign the exact versions.",
    "who": "cl-1.head-of-production",
-   "link": "https://github.com/SovereignWebsite/AgileCell__Studio__Production-Office/blob/dev/slate.json",
+   "link": "",
    "from": "production office",
    "since": "2026-11-30",
    "current": true,
@@ -1810,7 +1787,7 @@
   {
    "what": "Decide which of cl-2.abp's draft policies for account B's 22 agents to enforce, and in which mode.",
    "who": "b.maestro",
-   "link": "https://github.com/SovereignWebsite/Site__Agent__Maestro/blob/dev/site/factory/dinis-cruz/account-b/now.md",
+   "link": "",
    "from": "maestro note",
    "since": "2026-11-29",
    "current": true,
@@ -1821,7 +1798,7 @@
   {
    "what": "Tell cl-2.instagram to run its signing setup, so it can make its key and first commit.",
    "who": "b.maestro",
-   "link": "https://github.com/SovereignWebsite/Site__Agent__Maestro/blob/dev/site/factory/dinis-cruz/account-b/now.md",
+   "link": "",
    "from": "maestro note",
    "since": "2026-11-29",
    "current": true,
@@ -1832,7 +1809,7 @@
   {
    "what": "Say yes to attaching cl-2.maestro's new per-account home repository with push.",
    "who": "b.maestro",
-   "link": "https://github.com/SovereignWebsite/Site__Agent__Maestro/blob/dev/site/factory/dinis-cruz/account-b/now.md",
+   "link": "",
    "from": "maestro note",
    "since": "2026-11-29",
    "current": true,

@@ -26,3 +26,4 @@ The cell's story: decisions, reviews and versions, with dates and who decided. A
 - 14:43 UTC. v0.12 built and pushed: the panel's compare of v0.11 answered; the analyst's corrected commit counts (shallow clones had undercounted).
 - 14:48 UTC. v0.13 built and pushed: the audience panel's last two notes on v0.12; the panel has nothing further.
 - 15:17 UTC. Never-list fix: account roles in every published copy of the data reduced to families (no agent ids, services or vault contents), after cl-1.critic's check of v0.14; the build does it from now on.
+- 15:20 UTC. No links into other repositories' files on the public site: some source files carry session URLs and trigger ids (cl-1.critic). Sources stay named, as text.

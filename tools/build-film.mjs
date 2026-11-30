@@ -10,6 +10,7 @@ import { readFileSync, writeFileSync, mkdirSync, cpSync, existsSync, readdirSync
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { scrubRole } from './scrub-roles.mjs';
+import { unlinkFile } from './unlink-sources.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
@@ -46,6 +47,8 @@ const curated = [];
   // a voice or model provider named in prose comes close to the never-list's service names: when unsure, leave it out
   const s1 = JSON.stringify(D); const s2 = s1.replace(/OpenRouter voice/g, 'AI voice').replace(/\bOpenRouter\b/g, 'a model service');
   if (s2 !== s1) { Object.assign(D, JSON.parse(s2)); curated.push('a model service named in prose replaced by a plain description'); }
+  // no links to source files: drop each source's url (repository, path and commit stay, as text)
+  { let n = 0; for (const x of D.sources || []) if ('url' in x) { delete x.url; n++; } if (n) curated.push(`sources: ${n} links to source files removed (some carry session URLs or trigger ids); repository and path kept as text`); }
   // the never-list: no per-agent map of reach. Account roles keep families only (cl-1.critic, 30 Nov): no agent ids, services or vault contents
   { let n = 0; for (const a of D.accounts || []) { const r = scrubRole(a.role, a.agents); if (r !== a.role) { a.role = r; n++; } } if (n) curated.push(`account roles: ${n} reduced to families (no agent ids, third-party services or vault contents)`); }
   // the studio writes "review" for most versions; on its own a viewer reads it as "waiting for me" (audience panel, round 3)
@@ -77,7 +80,10 @@ const sum = (a, k) => (a || []).reduce((s, x) => s + (n(x[k]) || 0), 0);
 const plural = (v, one, many) => `${fmt(v)} ${+v === 1 ? one : many || one + 's'}`;
 const list = (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
 const src = Object.fromEntries((D.sources || []).map((s) => [s.id, s]));
-const srcUrl = (s) => (s.url && !/[*]/.test(s.url) ? s.url : s.repo && /[*]/.test(s.url || s.path || '') ? `https://github.com/${s.repo}` : null) || (s.repo ? `https://github.com/${s.repo}/blob/${s.ref || 'dev'}/${s.path || ''}` : '');
+// no links to source files (cl-1.critic, 30 Nov): some public source files carry session URLs and trigger ids, so a page or a
+// social post must not point viewers at them. Sources are named as repository and path, in text.
+const srcUrl = () => '';
+const srcUrlOld = (s) => (s.url && !/[*]/.test(s.url) ? s.url : s.repo && /[*]/.test(s.url || s.path || '') ? `https://github.com/${s.repo}` : null) || (s.repo ? `https://github.com/${s.repo}/blob/${s.ref || 'dev'}/${s.path || ''}` : '');
 const sourcesOf = (ids) => (ids || []).map((id) => src[id]).filter(Boolean).map((s) => ({ title: `${s.repo || ''} ${s.path || ''}`.trim(), url: srcUrl(s) }));
 const day = (d) => { const x = new Date(d + 'T12:00:00Z'); return isNaN(x) ? d : x.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }); };
 
@@ -231,7 +237,7 @@ function playerBlock(v, title) {
 <div data-role="out"></div>
 </section>`;
 }
-const transcript = `<h2 id="transcript">Transcript and sources</h2>\n<ol class="transcript">\n${scenes.map((s) => `<li><strong>${esc(s.title)}</strong> (${s.seconds} s). ${esc(s.narration)}${s.sources.length ? `<span class="src">Sources: ${s.sources.slice(0, 6).map((x) => `<a href="${esc(x.url)}">${esc(x.title)}</a>`).join(', ')}${s.sources.length > 6 ? `, and ${s.sources.length - 6} more on the debrief page` : ''}</span>` : ''}</li>`).join('\n')}\n</ol>`;
+const transcript = `<h2 id="transcript">Transcript and sources</h2>\n<ol class="transcript">\n${scenes.map((s) => `<li><strong>${esc(s.title)}</strong> (${s.seconds} s). ${esc(s.narration)}${s.sources.length ? `<span class="src">Sources: ${s.sources.slice(0, 6).map((x) => (x.url ? `<a href="${esc(x.url)}">${esc(x.title)}</a>` : esc(x.title))).join(', ')}${s.sources.length > 6 ? `, and ${s.sources.length - 6} more on the debrief page` : ''}</span>` : ''}</li>`).join('\n')}\n</ol>`;
 
 const versionsFile = join(root, 'site/video/versions.json');
 const versions = existsSync(versionsFile) ? JSON.parse(readFileSync(versionsFile, 'utf8')) : [];
@@ -273,7 +279,7 @@ function columns(ds) {
   const w = 640, h = 220, pad = 30, max = Math.max(1, ...ds.map((d) => d.commits || 0)), cw = (w - pad) / Math.max(1, ds.length);
   return `<svg class="chart" viewBox="0 0 ${w} ${h + 40}" role="img" aria-label="Commits per day: ${esc(ds.map((d) => `${day(d.date)} ${fmt(d.commits)}`).join('; '))}">${ds.map((d, i) => { const bh = (h - 30) * (d.commits || 0) / max, x = pad + i * cw; return `<rect class="bar" x="${(x + cw * 0.15).toFixed(1)}" y="${(h - bh).toFixed(1)}" width="${(cw * 0.7).toFixed(1)}" height="${bh.toFixed(1)}" rx="3"/><text x="${(x + cw / 2).toFixed(1)}" y="${(h - bh - 6).toFixed(1)}" text-anchor="middle">${fmt(d.commits)}</text><text class="dim" x="${(x + cw / 2).toFixed(1)}" y="${h + 18}" text-anchor="middle">${esc(day(d.date).split(' ').slice(0, 2).join(' '))}</text>`; }).join('')}</svg>`;
 }
-const srcLine = (ids) => { const s = sourcesOf(ids); return s.length ? `<p class="src">Source: ${s.map((x) => `<a href="${esc(x.url)}">${esc(x.title)}</a>`).join(', ')}</p>` : ''; };
+const srcLine = (ids) => { const s = sourcesOf(ids); return s.length ? `<p class="src">Source: ${s.map((x) => link(x.url, x.title)).join(', ')}</p>` : ''; };
 const hasExc = existsSync(join(dirname(dataPath), 'excluded.md'));
 const link = (u, t) => (u && /^https:\/\//.test(u) ? `<a href="${esc(u)}">${esc(t)}</a>` : esc(t));
 const NWh = '<span class="nw">not written</span>';
@@ -343,6 +349,8 @@ mkdirSync(join(root, 'site/data'), { recursive: true });
 writeFileSync(join(root, 'site/data/estate.json'), raw);
 const exc = join(dirname(dataPath), 'excluded.md'); if (existsSync(exc)) writeFileSync(join(root, 'site/data/excluded.md'), readFileSync(exc));
 
+// ---- no links into other repositories' files (tools/unlink-sources.mjs)
+for (const f of [join(vdir, 'estate.json'), join(vdir, 'scenes.json'), join(vdir, 'index.html'), join(root, 'site/video/index.html'), join(root, 'site/debrief/index.html'), join(root, 'site/data/estate.json')]) unlinkFile(f);
 // ---- check every file this build wrote against the never-list too
 const out = [join(vdir, 'scenes.json'), join(vdir, 'index.html'), join(root, 'site/video/index.html'), join(root, 'site/debrief/index.html')];
 const late = out.flatMap((f) => scan(readFileSync(f, 'utf8'), f.slice(root.length + 1)));

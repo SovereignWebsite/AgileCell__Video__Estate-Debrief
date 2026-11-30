@@ -1,8 +1,8 @@
 [
  {
   "version": "v0.14",
-  "date": "2026-11-30 15:16",
-  "note": "a guard in the scene kit: no scene can stop the player on a negative or invalid size (the portrait render of v0.13 stopped at 37.8 s); otherwise v0.13. Account roles reduced to families (never-list, 30 Nov)"
+  "date": "2026-11-30 15:19",
+  "note": "a guard in the scene kit: no scene can stop the player on a negative or invalid size (the portrait render of v0.13 stopped at 37.8 s); otherwise v0.13. Account roles reduced to families; no links into source files (never-list, 30 Nov)"
  },
  {
   "version": "v0.13",
