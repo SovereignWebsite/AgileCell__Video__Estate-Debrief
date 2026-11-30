@@ -218,6 +218,7 @@ function page({ path, title, description, body, head = '', scripts = '' }) {
 }
 const STYLE = `<style>
 main{max-width:60rem}.wide{max-width:60rem}
+.fb{margin:.6rem 0 0;border:1px solid var(--line);border-radius:10px;padding:.5rem .8rem}.fb summary{cursor:pointer;font-weight:600}.fb-form{display:grid;gap:.4rem;margin-top:.5rem}.fb-form textarea{width:100%;box-sizing:border-box;font:inherit;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:8px;padding:.5rem}.fb-form button{justify-self:start;font:inherit;padding:.35rem .9rem;border-radius:8px;border:1px solid var(--line);cursor:pointer}.fb-help,.fb-status{margin:0;color:var(--muted);font-size:.9rem}
 .lede{font-size:1.1rem;color:var(--fg)}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.8rem;margin:1.2rem 0;padding:0;list-style:none}
 .stats li{border:1px solid var(--line);border-radius:10px;padding:.7rem .9rem;margin:0}.stats b{display:block;font-size:2rem;line-height:1.1;color:var(--fg)}.stats span{color:var(--muted);font-size:.9rem}
@@ -307,6 +308,10 @@ const actHere = (u) => { if (!u) return null; const g = String(u).match(/^https:
 const SESS = /^https:\/\/claude\.ai\/code\/session_[A-Za-z0-9]+$/;
 const agentsLine = (w) => { const a = (w.agents || []).filter((x) => x && x.agent); if (!a.length) return null;
   return a.map((x) => `${esc(x.agent)}: ${x.session_url && SESS.test(x.session_url) ? `<a class="sess" href="${esc(x.session_url)}">open its session</a> <span class="nw">(opens only when you are signed in to its account)</span>` : '<span class="nw">session not published</span>'}`).join('<br>'); };
+// a feedback box per ask (Dinis's "even better", 30 Nov): sealed in the browser to cl-1.maestro's lane (site/assets/feedback.js)
+const fbBox = (w, i) => { const ag = w.who || (w.blocks && (w.blocks.who || [])[0]) || ''; const acc = accounts.find((a) => a.id === String(ag).split('.')[0]);
+  const ses = ((w.agents || []).find((x) => x.agent === ag) || {}).session_url; const sOk = ses && SESS.test(ses) ? ses : '';
+  return `<details class="fb" data-ask-id="${esc(w.id || `ask-${i + 1}`)}" data-ask-title="${esc(w.title || w.what || '')}" data-account="${esc(acc ? acc.label || acc.id : '')}" data-agent="${esc(ag)}" data-session="${esc(sOk)}"><summary>Send feedback to ${esc(ag || 'this agent')}</summary><p class="fb-nojs">This needs JavaScript in your browser.</p></details>`; };
 const srcLine = (ids) => { const s = sourcesOf(ids); return s.length ? `<p class="src">Source: ${s.map((x) => link(x.url, x.title)).join(', ')}</p>` : ''; };
 const hasExc = existsSync(join(dirname(dataPath), 'excluded.md'));
 const link = (u, t) => (u && /^https:\/\//.test(u) ? `<a href="${esc(u)}">${esc(t)}</a>` : esc(t));
@@ -321,7 +326,7 @@ const askSections = `<p>${esc(D.waiting_order ? String(D.waiting_order).replace(
 ${fld('Options', opts.length ? `<ul>${opts.map((o) => `<li>${esc(o.choice)}${o.then ? `: ${/^our reading:/i.test(String(o.then)) ? '(our reading) ' : ''}then ${esc(String(o.then).replace(/^our reading:\s*/i, '').replace(/^then\s+/i, '').replace(/^([A-Z])(?=[a-z])/, (m) => m.toLowerCase()))}` : ''}${r && String(o.choice).toLowerCase().trim() === String(r.choice).toLowerCase().trim() ? ' <strong>(recommended)</strong>' : ''}</li>`).join('')}</ul>` : null)}
 ${fld('Advice', r ? `${esc(r.by || 'The team')} recommends: ${esc(r.choice)}${r.why ? `, because ${esc(String(r.why).replace(/^because\s+/i, ''))}` : ''}.` : 'No recommendation written.')}
 ${fld('Blocks', b.what ? `${esc(b.what)}${who.length ? ` (${esc(who.join(', '))})` : ''}` : null)}${fld('Waiting since', (b.since || w.since) && esc(day(b.since || w.since)))}${fld('Takes', w.time_to_act && esc(w.time_to_act))}
-${fld('Agents', agentsLine(w))}${fld('Act here', actHere(w.act_link || w.link))}</dl></section>`; }).join('\n');
+${fld('Agents', agentsLine(w))}${fld('Act here', actHere(w.act_link || w.link))}</dl>${fbBox(w, i)}</section>`; }).join('\n');
 const debriefLede = `${plural(waiting.length, 'ask')} wait on you today` + (() => { const by = byStatus(waiting, 'from').filter(([k]) => k !== 'unknown'); return by.length ? `, from ${list(by.map(([k, v]) => `${k === 'maestro note' ? "the maestros' notes" : 'the ' + k} (${fmt(v)})`))}` : ''; })() + `. Behind them: ${plural(accounts.length, 'account')}, ${plural(cells.length, 'cell')}, ${plural(D.agents?.total, 'agent')} and ${plural(D.repositories?.total, 'repository', 'repositories')}.`;
 const dbody = `<div class="mark">Estate debrief · the written debrief</div>
 <h1>The estate at ${esc(readNice)}</h1>
@@ -372,7 +377,7 @@ ${srcLine(D.activity?.src)}
 <ol class="src">\n${(D.sources || []).map((s) => `<li>${link(srcUrl(s), `${s.repo || ''} ${s.path || ''}`.trim())}${s.commit ? ` at ${esc(String(s.commit).slice(0, 7))}` : ''}</li>`).join('\n')}\n</ol>
 <p class="src">Built by cl-1.productions.estate-debrief from the data with tools/build-film.mjs, film ${version}. Made by AI agents of Sovereign Web Studio; not yet approved by Dinis Cruz.</p>`;
 mkdirSync(join(root, 'site/debrief'), { recursive: true });
-writeFileSync(join(root, 'site/debrief/index.html'), page({ path: '/debrief/', title: 'The debrief: Estate debrief', description: `The estate on ${String(D.read_at || '').slice(0, 10)}: ${scenes[0].narration}`, body: dbody, head: STYLE }));
+writeFileSync(join(root, 'site/debrief/index.html'), page({ path: '/debrief/', title: 'The debrief: Estate debrief', description: `The estate on ${String(D.read_at || '').slice(0, 10)}: ${scenes[0].narration}`, body: dbody, head: STYLE + `<meta name="site-version" content="${esc(version)}">\n`, scripts: '<script src="/assets/feedback.js" defer></script>\n' }));
 mkdirSync(join(root, 'site/data'), { recursive: true });
 writeFileSync(join(root, 'site/data/estate.json'), raw);
 const exc = join(dirname(dataPath), 'excluded.md'); if (existsSync(exc)) writeFileSync(join(root, 'site/data/excluded.md'), readFileSync(exc));
