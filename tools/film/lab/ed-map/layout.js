@@ -164,7 +164,7 @@ export function layout(D, F, { box: box0 } = {}) {
   if (!ok) { askRow = true; const m = asks.length, sp = Math.min(minD * 1.2, box.w / Math.max(1, m)); asks.forEach((q, i) => { q.nx = box.x + box.w / 2 + (i - (m - 1) / 2) * sp; q.ny = box.y + box.h - nodeR; }); }
   // labels: one pill per account with agents (name and count, on its region), and one pill for the accounts with none
   const lh = FLOOR * U * 1.18, padX = 1.1 * U, padY = 0.55 * U, pills = [];
-  const obst = K.map((q) => ({ x: q.x, y: q.y, r: q.cr }));
+  const obst = [...K.map((q) => ({ x: q.x, y: q.y, r: q.cr })), ...asks.map((q) => ({ x: q.nx, y: q.ny, r: nodeR + 0.4 * U }))]; // pills keep off the ask nodes too
   const tryPlace = (lines, ax, ay, r, own, grid, extra) => {
     const cc = c0(), w = Math.max(...lines.map((x) => measure(cc, x, FLOOR, U, 650))) + padX * 2, h = lines.length * lh + padY * 2;
     // a name tag straddling the region's lower (or upper) edge first, then the clear spots around it
@@ -228,7 +228,7 @@ export function strip(c, x, y, w, h, { frames = 1, lit = frames, color = C.mint,
 // ignited, fractional = the next one igniting), boost: extra light brightness 0..1, numbers: ask numbers in the nodes,
 // films: highlight cells with films 0..1, dustTo: 0..1 dust gathering to L.dustHome (set by a scene), lines: lines to agents
 export function drawMap(c, F, L, t, o = {}) {
-  const { alpha = 1, regions = 1, lights = 1, cells = 1, dust = 1, labels = 0, asks = 0, lines = 0, boost = 0, numbers = true, films = 0, askAlpha = 1, dustTo = 0, dustHome = null, dustAlpha = 1 } = o;
+  const { alpha = 1, regions = 1, lights = 1, cells = 1, dust = 1, labels = 0, asks = 0, lines = 0, boost = 0, numbers = true, films = 0, askAlpha = 1, dustTo = 0, dustHome = null, dustAlpha = 1, emptyLabel = true } = o;
   const U = F.U, S = L.S; c.save();
   // dust: a quiet texture everywhere, brighter by kind, slowly breathing; can gather to homes
   if (dust > 0) {
@@ -273,7 +273,7 @@ export function drawMap(c, F, L, t, o = {}) {
   // labels: a pill per account with agents, and one for the accounts with none
   if (labels > 0) {
     const ls = L.regions.filter((g) => g.lab); ls.forEach((g, i) => { const a = alpha * ease(win(labels, i / (ls.length + 1) * 0.5, i / (ls.length + 1) * 0.5 + 0.5)); pill(c, F, g.lab.x, g.lab.y, g.lab.lines, { alpha: a }); });
-    if (L.emptyLab) pill(c, F, L.emptyLab.x, L.emptyLab.y, L.emptyLab.lines, { alpha: alpha * ease(win(labels, 0.5, 1)), color: C.dim });
+    if (L.emptyLab && emptyLabel) pill(c, F, L.emptyLab.x, L.emptyLab.y, L.emptyLab.lines, { alpha: alpha * ease(win(labels, 0.5, 1)), color: C.dim });
   }
   // asks: amber nodes igniting one by one, the number inside in navy; lines to agents only when asked for
   if (asks > 0) L.asks.forEach((q, i) => {
@@ -299,4 +299,22 @@ export function mapFor(D, F, opts = {}) {
   let m = memo.get(D); if (!m) { m = new Map(); memo.set(D, m); }
   if (!m.has(key)) m.set(key, layout(D, F, opts));
   return m.get(key);
+}
+
+// the legend as one pill: a light, a hexagon and a pinch of dust, each mark before its words
+export function legendPill(c, F, x, y, alpha = 1, measureOnly = false) {
+  const U = F.U, items = [['agent light', 'light'], ['cell hex', 'hex'], ['repository dust', 'dust']], mark = 3.2 * U, gap = 2 * U, padX = 1.2 * U, padY = 0.55 * U;
+  const ws = items.map(([s]) => measure(c, s, FLOOR, U, 650)), w = padX * 2 + ws.reduce((a, b) => a + b, 0) + items.length * mark + gap * (items.length - 1), h = FLOOR * U * 1.18 + padY * 2;
+  if (measureOnly || alpha <= 0) return { w, h };
+  c.save(); c.globalAlpha = clamp(alpha); c.beginPath(); c.roundRect(x, y, w, h, h / 2); c.fillStyle = rgba(C.navy, 0.85); c.fill(); c.strokeStyle = C.line; c.lineWidth = Math.max(1, 0.15 * U); c.stroke();
+  let xx = x + padX; const cy = y + h / 2;
+  items.forEach(([s, kind], i) => {
+    const cx = xx + mark * 0.45;
+    if (kind === 'light') { const g = c.createRadialGradient(cx, cy, 0, cx, cy, 1.5 * U); g.addColorStop(0, rgba(C.mint, 0.8)); g.addColorStop(1, rgba(C.mint, 0)); c.fillStyle = g; c.beginPath(); c.arc(cx, cy, 1.5 * U, 0, 6.283); c.fill(); c.fillStyle = '#e9fff3'; c.beginPath(); c.arc(cx, cy, 0.5 * U, 0, 6.283); c.fill(); }
+    else if (kind === 'hex') { hexPath(c, cx, cy, 1.2 * U); c.fillStyle = rgba(C.mint, 0.55); c.fill(); c.strokeStyle = C.mint; c.lineWidth = Math.max(1, 0.18 * U); c.stroke(); }
+    else { [[-0.7, -0.4], [0.5, -0.6], [0, 0.3], [-0.5, 0.8], [0.8, 0.6]].forEach(([dx, dy]) => { c.fillStyle = rgba(C.dim, 0.8); c.beginPath(); c.arc(cx + dx * U, cy + dy * U, 0.32 * U, 0, 6.283); c.fill(); }); }
+    c.restore(); text(c, s, xx + mark, cy + FLOOR * U * 0.36, { size: FLOOR, U, weight: 650, color: C.ink, alpha }); c.save(); c.globalAlpha = clamp(alpha);
+    xx += mark + ws[i] + gap;
+  });
+  c.restore(); return { w, h };
 }

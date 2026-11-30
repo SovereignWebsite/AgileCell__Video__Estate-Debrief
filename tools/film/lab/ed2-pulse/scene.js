@@ -37,7 +37,8 @@ const S = component({
   // a soft glow running along the finished line, slowly, once every 2.5 s
   if (t > T1 + 0.3) { const gx = x0 + w * (((t - T1 - 0.3) / 2.5) % 1); const g = c.createRadialGradient(gx, base, 0, gx, base, 4 * U); g.addColorStop(0, rgba(C.mint, 0.45)); g.addColorStop(1, rgba(C.mint, 0)); c.fillStyle = g; c.beginPath(); c.arc(gx, base, 4 * U, 0, 6.283); c.fill(); }
   // day numbers under the beats, the month once
-  days.forEach((d, i) => { const a = ease(win(t, beatT(i) - 0.2, beatT(i) + 0.2)); const s = i === 0 ? day(d.date, { month: true }) : String(+String(d.date).slice(8, 10));
+  // every day labelled from the start (23 to 30), not only once the line has reached it
+  days.forEach((d, i) => { const a = ease(win(t, 0.3 + i * 0.05, 0.8 + i * 0.05)); const s = i === 0 ? day(d.date, { month: true }) : String(+String(d.date).slice(8, 10));
     text(c, s, X(i), yLab, { size: FLOOR, U, weight: d === part ? 700 : 500, color: d === part ? C.ink : C.dim, align: 'center', alpha: a }); });
   // two labels only: the peak day's count and the part day's "so far"
   const peakI = days.reduce((b, d, i) => (val(d) > val(days[b]) ? i : b), 0), labs = [[peakI, fmt(val(days[peakI]))]];
