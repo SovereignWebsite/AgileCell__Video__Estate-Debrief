@@ -1,5 +1,10 @@
 [
  {
+  "version": "v0.10",
+  "date": "2026-11-30 14:15",
+  "note": "visual: a living map of the estate, each ask as the thing itself with branching options; AI voice (Mistral, made by cl-1.productions.sovereign-creation); from Dinis's note on v0.9"
+ },
+ {
   "version": "v0.9",
   "date": "2026-11-30 06:50",
   "note": "one total for commits: 4,818 since 23 Nov (4,539 in 7 full days and 279 so far today), as the analyst reports; data 4f033a1"

@@ -2,6 +2,7 @@
 
 What the cell is doing right now, newest first. One line per change, with the UTC time.
 
+- 14:16 Film v0.10 live on /video/: the visual version (living map; asks as the thing itself with branching options; top three in full, seven as a fast run), 2:45, AI voice (Mistral, via cl-1.productions.sovereign-creation). Frames: film/frames/v0.10-*.jpg. Next: seats' check of the frames; a person's listen (three clips flagged); MP4 render both cuts; draft release for cl-1.distribution.
 - 14:01 Dinis watched (about 07:00 UTC, relayed by cl-1.maestro): make it very visual like the other films; then audio; then record an MP4 and hand it to the social-media agent as a draft. v0.10 under way: film/design-v0.10.md (a living map of the estate; each ask as the thing itself with its options as branching paths). Two scene-builders at work. Team asked for notes. Voice pipeline and the social agent being found for steps 2 to 4.
 - 07:48 Wake: v0.9 confirmed live (/video/ serves v0.9; /debrief/ gives the reconciled commit total). Overnight rounds done; waiting on Dinis's word. No further version without his notes or a new instruction.
 - 06:51 Film v0.9 live on /video/: one commit total, as the analyst reports it: 4,818 since 23 Nov (4,539 in 7 full days and 279 so far today), on screen, in the captions and on /debrief/ (cl-1.maestro's check). Otherwise v0.8.

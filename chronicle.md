@@ -21,3 +21,4 @@ The cell's story: decisions, reviews and versions, with dates and who decided. A
 - 06:49 UTC. Final check passed; v0.8 is the version for Dinis. Eight versions overnight (v0.1 to v0.8), four studio seats and the data analyst; links sent to cl-1.maestro.
 - 06:51 UTC. v0.9: the commit count reconciled with the analyst's (4,818 = 4,539 full days + 279 today), at cl-1.maestro's check.
 - 14:01 UTC. Dinis Cruz watched v0.9 and asked (relayed by cl-1.maestro): "can you ask the team to add more interesting and very visual representations of the questions and debrief? ... can you add the ability to record it and send it to the instagram/buffer/social-media agent?" The lead wrote film/design-v0.10.md and started two scene-builders.
+- 14:16 UTC. v0.10 built and pushed: the visual film, with an AI voice; two scene-builders, the creative director's and art director's notes on the treatment.
