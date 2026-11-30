@@ -74,7 +74,9 @@ const NEVER = [
   [/-----BEGIN [A-Z ]*PRIVATE KEY-----/, 'a private key'], [/\b(vault[_ -]?key|api[_-]?key|access[_-]?token|password)\s*[:=]/i, 'a secret field'],
   [/\b(allowlist|allowed_hosts|mcp server|connector id)\b/i, 'network or connector detail'], [/\b(Pro|Max|Team|Enterprise) plan\b/, 'a plan tier'],
 ];
-function scan(text, where) { const hits = NEVER.filter(([re]) => re.test(text)).map(([re, what]) => `${where}: ${what} (${text.match(re)[0].slice(0, 6)}...)`); return hits; }
+// the one exception (Dinis, 30 Nov): an ask's agent session link, in its own field or as the page's "sess" link
+const allowSess = (t) => String(t).replace(/("session_url":\s*"|<a class="sess" href=")https:\/\/claude\.ai\/code\/session_[A-Za-z0-9]+"/g, '$1(session link)"');
+function scan(text0, where) { const text = allowSess(text0); const hits = NEVER.filter(([re]) => re.test(text)).map(([re, what]) => `${where}: ${what} (${text.match(re)[0].slice(0, 6)}...)`); return hits; }
 const hits = [...scan(raw, 'data/estate.json'), ...(/Site__(Artist|Designer|Founder|Talent|Author|Manager|CV)__/.test(raw) ? ['data/estate.json: a private person\'s site name'] : [])];
 if (hits.length) { console.error('Never-list check failed; nothing built:\n ' + hits.join('\n ')); process.exit(1); }
 
@@ -299,6 +301,12 @@ function columns(ds) {
 // "Act here": a live page is linked; a file in another repository is named by its repository only (no path), since some of
 // those files hold session URLs and trigger ids (cl-1.critic, 30 Nov)
 const actHere = (u) => { if (!u) return null; const g = String(u).match(/^https:\/\/github\.com\/([^/]+\/[^/]+)\/(blob|tree|raw)\//); return g ? `in ${esc(g[1])}, in its agent's own session` : link(u, String(u).replace(/^https:\/\//, '')); };
+// Dinis, about 15:38 UTC 30 Nov (relayed by cl-1.maestro): "when referencing an agent, can you put the link to the actual
+// session, since those sessions are only available to the correct logged in session". His one exception to the never-list:
+// session links of the agents named in an ask, in waiting_on_dinis[].agents[].session_url and on this page only.
+const SESS = /^https:\/\/claude\.ai\/code\/session_[A-Za-z0-9]+$/;
+const agentsLine = (w) => { const a = (w.agents || []).filter((x) => x && x.agent); if (!a.length) return null;
+  return a.map((x) => `${esc(x.agent)}: ${x.session_url && SESS.test(x.session_url) ? `<a class="sess" href="${esc(x.session_url)}">open its session</a> <span class="nw">(opens only when you are signed in to its account)</span>` : '<span class="nw">session not published</span>'}`).join('<br>'); };
 const srcLine = (ids) => { const s = sourcesOf(ids); return s.length ? `<p class="src">Source: ${s.map((x) => link(x.url, x.title)).join(', ')}</p>` : ''; };
 const hasExc = existsSync(join(dirname(dataPath), 'excluded.md'));
 const link = (u, t) => (u && /^https:\/\//.test(u) ? `<a href="${esc(u)}">${esc(t)}</a>` : esc(t));
@@ -313,7 +321,7 @@ const askSections = `<p>${esc(D.waiting_order ? String(D.waiting_order).replace(
 ${fld('Options', opts.length ? `<ul>${opts.map((o) => `<li>${esc(o.choice)}${o.then ? `: ${/^our reading:/i.test(String(o.then)) ? '(our reading) ' : ''}then ${esc(String(o.then).replace(/^our reading:\s*/i, '').replace(/^then\s+/i, '').replace(/^([A-Z])(?=[a-z])/, (m) => m.toLowerCase()))}` : ''}${r && String(o.choice).toLowerCase().trim() === String(r.choice).toLowerCase().trim() ? ' <strong>(recommended)</strong>' : ''}</li>`).join('')}</ul>` : null)}
 ${fld('Advice', r ? `${esc(r.by || 'The team')} recommends: ${esc(r.choice)}${r.why ? `, because ${esc(String(r.why).replace(/^because\s+/i, ''))}` : ''}.` : 'No recommendation written.')}
 ${fld('Blocks', b.what ? `${esc(b.what)}${who.length ? ` (${esc(who.join(', '))})` : ''}` : null)}${fld('Waiting since', (b.since || w.since) && esc(day(b.since || w.since)))}${fld('Takes', w.time_to_act && esc(w.time_to_act))}
-${fld('Act here', actHere(w.act_link || w.link))}</dl></section>`; }).join('\n');
+${fld('Agents', agentsLine(w))}${fld('Act here', actHere(w.act_link || w.link))}</dl></section>`; }).join('\n');
 const debriefLede = `${plural(waiting.length, 'ask')} wait on you today` + (() => { const by = byStatus(waiting, 'from').filter(([k]) => k !== 'unknown'); return by.length ? `, from ${list(by.map(([k, v]) => `${k === 'maestro note' ? "the maestros' notes" : 'the ' + k} (${fmt(v)})`))}` : ''; })() + `. Behind them: ${plural(accounts.length, 'account')}, ${plural(cells.length, 'cell')}, ${plural(D.agents?.total, 'agent')} and ${plural(D.repositories?.total, 'repository', 'repositories')}.`;
 const dbody = `<div class="mark">Estate debrief · the written debrief</div>
 <h1>The estate at ${esc(readNice)}</h1>
