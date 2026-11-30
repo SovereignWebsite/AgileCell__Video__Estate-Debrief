@@ -28,3 +28,4 @@ The cell's story: decisions, reviews and versions, with dates and who decided. A
 - 15:17 UTC. Never-list fix: account roles in every published copy of the data reduced to families (no agent ids, services or vault contents), after cl-1.critic's check of v0.14; the build does it from now on.
 - 15:20 UTC. No links into other repositories' files on the public site: some source files carry session URLs and trigger ids (cl-1.critic). Sources stay named, as text.
 - 15:34 UTC. Dinis watched v0.14: 'the estate video is great'. His three notes (dead air in ask 1, no caption on its second half, the AI-voice pill in every scene) become v0.15.
+- 15:38 UTC. v0.15 built and pushed: Dinis's three notes on v0.14 answered; 3:08.

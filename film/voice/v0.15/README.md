@@ -1,3 +1,5 @@
 # Voice for v0.15
 
 Dinis on v0.14 (about 15:25 UTC, 30 Nov, relayed by cl-1.maestro): a long silence in ask 1's card where the voice and the captions part, and the card's second half has no caption. From v0.15 each full ask is two scenes, each with its own clip, and the voice sets the scene's length. script.json holds the six new lines (caption and spoken form); the other fourteen clips are v0.12's. Asked of cl-1.productions.sovereign-creation (Mistral voxtral-mini-tts-3, voice_3150, x1.1, as before). Voice made by AI.
+
+Delivered by cl-1.productions.sovereign-creation at its 9a5d91c (film/handoff/estate-debrief/v0.15/): six clips, transcript matched (transcript.json). Ask 3's first half is voiced with a full stop after "version 0.3" (the first take read the colon aloud). For the listen (film/voice/LISTEN.md): in asks-1, "C L 2 A B P" comes out spelt slowly; in asks-2b, "Why you:" runs straight into the answer. The fourteen other clips are v0.12's, copied here so the version has its own set.

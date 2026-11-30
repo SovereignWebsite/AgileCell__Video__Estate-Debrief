@@ -1,0 +1,147 @@
+1
+00:00:00,000 --> 00:00:05,659
+Here is what waits on you today, read from public GitHub at 14:38.
+
+2
+00:00:05,659 --> 00:00:08,060
+Then, the estate behind it.
+
+3
+00:00:08,760 --> 00:00:12,709
+Each light is an ask, placed where it lives in your estate.
+
+4
+00:00:12,709 --> 00:00:17,260
+They are ordered by how much each answer unblocks, not by priority.
+
+5
+00:00:17,960 --> 00:00:20,067
+4 asks are to watch and sign.
+
+6
+00:00:20,067 --> 00:00:25,370
+Signing is your yes to one exact version; until then, nothing is posted.
+
+7
+00:00:26,070 --> 00:00:29,847
+Ask 1: Account B's draft behaviour policies.
+
+8
+00:00:29,847 --> 00:00:40,320
+3 choices: say which of the policies to enforce; ask cl-2.abp to define enforcement modes first; or leave them as drafts.
+
+9
+00:00:41,020 --> 00:00:43,055
+Answering it unblocks 22.
+
+10
+00:00:43,055 --> 00:00:49,566
+Why you: the policies file says they wait for your word, in cl-2.abp's session.
+
+11
+00:00:49,566 --> 00:00:56,810
+Held until you answer: account B's agent policies stay drafts, since Sunday 29 November.
+
+12
+00:00:57,510 --> 00:01:02,353
+Ask 2: Newsreel v0.4 and v0.5, and five questions.
+
+13
+00:01:02,353 --> 00:01:08,650
+2 choices: sign the exact version; or answer the five questions.
+
+14
+00:01:09,350 --> 00:01:11,014
+Answering it unblocks 5.
+
+15
+00:01:11,014 --> 00:01:17,463
+Why you: nothing is posted or published to any channel before you approve the exact version.
+
+16
+00:01:17,463 --> 00:01:24,050
+Held until you answer: the next newsreel version and any public cut, since Sunday 29 November.
+
+17
+00:01:24,750 --> 00:01:29,940
+Ask 3: ABP film treatment v0.3: five open questions.
+
+18
+00:01:29,940 --> 00:01:35,530
+2 choices: answer section 7's questions; or leave them.
+
+19
+00:01:36,230 --> 00:01:38,241
+Answering it unblocks 5.
+
+20
+00:01:38,241 --> 00:01:41,594
+Why you: the treatment says you decide.
+
+21
+00:01:41,594 --> 00:01:48,047
+cl-3.productions-abp recommends: keep both agent numbers, with their scopes.
+
+22
+00:01:48,047 --> 00:01:53,830
+Held until you answer: the ABP film build, since Sunday 29 November.
+
+23
+00:01:54,530 --> 00:02:00,168
+The next 7 are short; each has its detail on the debrief page.
+
+24
+00:02:00,168 --> 00:02:06,170
+Ask 4: AgileCells IaC: set its variable and secret, merge its PR.
+
+25
+00:02:06,870 --> 00:02:10,310
+Ask 5: Start three waiting film cells.
+
+26
+00:02:11,010 --> 00:02:14,559
+Ask 6: Higgsfield showreel v0.4.
+
+27
+00:02:14,559 --> 00:02:17,110
+It takes a 2:16 watch.
+
+28
+00:02:17,810 --> 00:02:22,030
+Ask 7: SSC folk heritage: two films.
+
+29
+00:02:22,730 --> 00:02:26,900
+Ask 8: Merge two agent home repositories.
+
+30
+00:02:27,600 --> 00:02:30,710
+Ask 9: How we publish v0.4.
+
+31
+00:02:30,710 --> 00:02:33,360
+It takes a 1:31 watch.
+
+32
+00:02:34,060 --> 00:02:39,380
+Ask 10: Let cl-2.instagram make its key.
+
+33
+00:02:40,080 --> 00:02:50,050
+Behind them: 11 accounts, 75 agents, 73 sessions, 16 cells, 159 repositories and 8 written schedules.
+
+34
+00:02:50,750 --> 00:02:54,320
+The cells list 11 films in 60 versions.
+
+35
+00:02:55,020 --> 00:03:01,490
+5,268 commits since Monday 23 November; the busiest day was Sunday.
+
+36
+00:03:02,190 --> 00:03:03,431
+10 asks need you.
+
+37
+00:03:03,431 --> 00:03:07,300
+The detail, with every link, is on the debrief page.

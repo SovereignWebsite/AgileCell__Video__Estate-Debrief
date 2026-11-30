@@ -1,0 +1,142 @@
+[
+ {
+  "id": "ed2-cover",
+  "audio": "audio/01-ed2-cover.mp3",
+  "lead": 0.25,
+  "tail": 0.7,
+  "seconds": 8.76
+ },
+ {
+  "id": "ed2-asksmap",
+  "audio": "audio/02-ed2-asksmap.mp3",
+  "lead": 0.25,
+  "tail": 0.7,
+  "seconds": 9.2
+ },
+ {
+  "id": "ed2-sign",
+  "audio": "audio/03-ed2-sign.mp3",
+  "lead": 0.25,
+  "tail": 0.7,
+  "seconds": 8.11
+ },
+ {
+  "id": "ed2-asks-1",
+  "audio": "audio/v15-ed2-asks-1.mp3",
+  "lead": 0.25,
+  "tail": 0.7,
+  "seconds": 14.95
+ },
+ {
+  "id": "ed2-asks-1b",
+  "audio": "audio/v15-ed2-asks-1b.mp3",
+  "lead": 0.25,
+  "tail": 0.7,
+  "seconds": 16.49
+ },
+ {
+  "id": "ed2-asks-2",
+  "audio": "audio/v15-ed2-asks-2.mp3",
+  "lead": 0.25,
+  "tail": 0.7,
+  "seconds": 11.84
+ },
+ {
+  "id": "ed2-asks-2b",
+  "audio": "audio/v15-ed2-asks-2b.mp3",
+  "lead": 0.25,
+  "tail": 0.7,
+  "seconds": 15.4
+ },
+ {
+  "id": "ed2-asks-3",
+  "audio": "audio/v15-ed2-asks-3.mp3",
+  "lead": 0.25,
+  "tail": 0.7,
+  "seconds": 11.48
+ },
+ {
+  "id": "ed2-asks-3b",
+  "audio": "audio/v15-ed2-asks-3b.mp3",
+  "lead": 0.25,
+  "tail": 0.7,
+  "seconds": 18.3
+ },
+ {
+  "id": "ed2-asksrun-4",
+  "audio": "audio/07-ed2-asksrun-4.mp3",
+  "lead": 0.25,
+  "tail": 0.7,
+  "seconds": 12.34
+ },
+ {
+  "id": "ed2-asksrun-5",
+  "audio": "audio/08-ed2-asksrun-5.mp3",
+  "lead": 0.25,
+  "tail": 0.7,
+  "seconds": 4.14
+ },
+ {
+  "id": "ed2-asksrun-6",
+  "audio": "audio/09-ed2-asksrun-6.mp3",
+  "lead": 0.25,
+  "tail": 0.7,
+  "seconds": 6.8
+ },
+ {
+  "id": "ed2-asksrun-7",
+  "audio": "audio/10-ed2-asksrun-7.mp3",
+  "lead": 0.25,
+  "tail": 0.7,
+  "seconds": 4.92
+ },
+ {
+  "id": "ed2-asksrun-8",
+  "audio": "audio/11-ed2-asksrun-8.mp3",
+  "lead": 0.25,
+  "tail": 0.7,
+  "seconds": 4.87
+ },
+ {
+  "id": "ed2-asksrun-9",
+  "audio": "audio/12-ed2-asksrun-9.mp3",
+  "lead": 0.25,
+  "tail": 0.7,
+  "seconds": 6.46
+ },
+ {
+  "id": "ed2-asksrun-10",
+  "audio": "audio/13-ed2-asksrun-10.mp3",
+  "lead": 0.25,
+  "tail": 0.7,
+  "seconds": 6.02
+ },
+ {
+  "id": "ed2-estate",
+  "audio": "audio/14-ed2-estate.mp3",
+  "lead": 0.25,
+  "tail": 0.7,
+  "seconds": 10.67
+ },
+ {
+  "id": "ed2-films",
+  "audio": "audio/14-ed2-films.mp3",
+  "lead": 0.25,
+  "tail": 0.7,
+  "seconds": 4.27
+ },
+ {
+  "id": "ed2-pulse",
+  "audio": "audio/15-ed2-pulse.mp3",
+  "lead": 0.25,
+  "tail": 0.7,
+  "seconds": 7.17
+ },
+ {
+  "id": "ed2-end",
+  "audio": "audio/18-ed2-end.mp3",
+  "lead": 0.25,
+  "tail": 0.7,
+  "seconds": 5.81
+ }
+]

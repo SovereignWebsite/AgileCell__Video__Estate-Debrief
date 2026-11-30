@@ -1,0 +1,33 @@
+[
+ {
+  "id": "ed2-asks-1",
+  "say": "Ask one: Account B's draft behaviour policies. Three choices: say which of the policies to enforce; ask C L 2 A B P to define enforcement modes first; or leave them as drafts.",
+  "heard": "Ask 1. Account B's draft behavior policies. Three choices. Say which of the policies to enforce. Ask C, L2, A, B, P to define enforcement modes first, or leave them as drafts."
+ },
+ {
+  "id": "ed2-asks-1b",
+  "say": "Answering it unblocks twenty-two. Why you: the policies file says they wait for your word, in C L 2 A B P's session. Held until you answer: account B's agent policies stay drafts, since Sunday the twenty-ninth of November.",
+  "heard": "Answering it unblocks 22. Why you? The policies file says they wait for your word in CL2ABP's session. Held until you answer. Account B's agent policies stay drafts since Sunday, the 29th of November."
+ },
+ {
+  "id": "ed2-asks-2",
+  "say": "Ask two: Newsreel version 0.4 and version 0.5, and five questions. Two choices: sign the exact version; or answer the five questions.",
+  "heard": "Ask two. Newsreel version 0.4 and version 0.5 and five questions. Two choices. Sign the exact version or answer the five questions."
+ },
+ {
+  "id": "ed2-asks-2b",
+  "say": "Answering it unblocks five. Why you: nothing is posted or published to any channel before you approve the exact version. Held until you answer: the next newsreel version and any public cut, since Sunday the twenty-ninth of November.",
+  "heard": "Answering it unblocks 5. Why you nothing is posted or published to any channel before you approve the exact version. Held until you answer. The next newsreel version and any public cut since Sunday the 29th of November."
+ },
+ {
+  "id": "ed2-asks-3",
+  "say": "Ask three: A B P film treatment, version 0.3. Five open questions. Two choices: answer section seven's questions; or leave them.",
+  "heard": "Ask 3. ABP Film Treatment, version 0.3. Five open questions, two choices, answer Section 7's questions, or leave them.",
+  "note": "Spoken with a full stop for the colon after 'version 0.3' (the first take read the colon aloud); words unchanged."
+ },
+ {
+  "id": "ed2-asks-3b",
+  "say": "Answering it unblocks five. Why you: the treatment says you decide. C L 3 productions A B P recommends: keep both agent numbers, with their scopes. Held until you answer: the A B P film build, since Sunday the twenty-ninth of November.",
+  "heard": "Answering it unblocks 5. Why you, the treatment says you decide. CL3 Productions, ABP recommends. Keep both agent numbers with their scopes. Held until you answer. The ABP Film Build, since Sunday the 29th of November."
+ }
+]

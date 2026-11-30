@@ -1725,7 +1725,7 @@
    "who": "cl-2.abp",
    "from": "maestro note",
    "context": "cl-2.abp drafted Agent Behaviour Policies for account B. Its now.md says 22 agents from the maestro's today page plus itself; the file, updated 30 Nov 00:45, holds more roles, and no file says how they relate. They are data only. The file holds 29 draft policies (one per agent role) under 14 core rules that apply to every agent, plus a media section; it lists no enforcement modes.",
-   "why_dinis": "The policies file says none is enforced until you say so, in cl-2.abp's session.",
+   "why_dinis": "The policies file says they wait for your word, in cl-2.abp's session.",
    "options": [
     {
      "choice": "Say which of the policies to enforce",
@@ -1748,7 +1748,7 @@
    ],
    "recommendation": null,
    "blocks": {
-    "what": "No policy for account B's agents is enforced.",
+    "what": "Account B's agent policies stay drafts.",
     "who": [
      "cl-2.abp"
     ],
@@ -2193,8 +2193,8 @@
   "agent": "cl-1.productions.estate-debrief",
   "what": [
    "sources: 39 links to source files removed; repository and path kept as text",
-   "agents.by_team: 34 teams folded into 8 families (cl-1.critic, 30 Nov)",
-   "activity.top_agents (agent ids with commit counts) removed (cl-1.critic, 30 Nov)"
+   "agents.by_team: 8 teams folded into 8 families",
+   "abp-policies: the enforcement line softened (posture)"
   ]
  }
 }
