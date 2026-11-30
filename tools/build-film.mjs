@@ -89,25 +89,34 @@ const topAcc = [...accounts].sort((a, b) => (b.agents || 0) - (a.agents || 0))[0
 // ---- the film: one scene per beat, narration made from the data, sources from the data
 const S = (id, seconds, title, narration, ids) => ({ id, kind: 'component', component: id, seconds, title, narration, sources: sourcesOf(ids) });
 const allSrc = Object.keys(src);
+// v0.2 order and wording: the payoff second (creative director, note 2), a shorter tour (note 3), and the story
+// editor's round 1 claims notes (phase not "open", say-so for "active", "not written" for wakes, part-days, the read time).
+const readHM = String(D.read_at || '').slice(11, 16), readDay = String(D.read_at || '').slice(0, 10);
+const fullDays = days.filter((d) => d.date < readDay), partDay = days.find((d) => d.date === readDay);
+const unknownAgents = (D.agents?.by_account || []).filter((a) => a.account === 'unknown').reduce((s2, a) => s2 + (a.count || 0), 0);
+const noWake = accounts.filter((a) => !(n(a.schedules) > 0)).map((a) => a.label || a.id);
 const scenes = [
-  S('ed-cover', 10, 'What waits on you', `${plural(waiting.length, 'thing')} wait on you today. Behind them: ${plural(accounts.length, 'account')}, ${plural(cells.length, 'cell')}, ${plural(D.agents?.total, 'agent')} and ${plural(D.repositories?.total, 'repository', 'repositories')}.`, allSrc),
-  S('ed-accounts', 14, 'The accounts', `${plural(accounts.length, 'account')} share the work.` + (topAcc ? ` ${topAcc.label || topAcc.id} has the most agents, ${fmt(topAcc.agents)}${topAcc.role ? `: ${topAcc.role.split(/[(;]/)[0].replace(/[,\s.]+$/, '')}` : ''}.` : ''), [...new Set(accounts.flatMap((a) => a.src || []))]),
-  S('ed-cells', 14, 'The cells', `${plural(cells.length, 'cell')} are open: ${list(byStatus(cells, cells.some((c) => c.phase) ? 'phase' : 'status').map(([s, k]) => `${fmt(k)} ${s}`))}. Each cell is one repository, one website and one team.`, [...new Set(cells.flatMap((c) => c.src || []))]),
-  S('ed-films', 14, 'The films', films.length ? `The cells have made ${plural(films.length, 'film')} in ${plural(filmVersions, 'version')}. By status: ${list(byStatus(films).map(([s, k]) => `${fmt(k)} ${s.replace(/\s*\(.*\)$/, '')}`))}.` : 'No cell has a film version yet.', [...new Set(cells.flatMap((c) => c.src || []))]),
-  S('ed-agents', 14, 'The agents', `${plural(D.agents?.total, 'agent')} work in ${plural(teamsRaw.length, 'team')}` + (families ? `, in ${plural(families.length, 'family', 'families')}.` : '.') + (teams[0] ? ` The largest ${families ? 'family' : 'team'} is ${teams[0].team.toLowerCase()}, with ${fmt(teams[0].count)}.` : ''), D.agents?.src),
-  S('ed-sessions', 14, 'The sessions', `Agents describe ${plural(D.sessions?.total, 'Claude session')} in their public areas; ${fmt(D.sessions?.active)} are active. Counted from what they write, never read from Claude.`, D.sessions?.src),
-  S('ed-schedules', 14, 'The schedules', (() => { const on = rhythms.filter((r) => !/off|not set/i.test(r.rhythm)), off = rhythms.filter((r) => /off|not set/i.test(r.rhythm)).reduce((a, r) => a + (r.count || 0), 0); return `Agents write ${plural(D.schedules?.total, 'schedule')} in their areas` + (on.length ? `: ${list(on.map((r) => `${fmt(r.count)} ${r.rhythm}`))}` : '') + (off ? `, and ${fmt(off)} off or not set.` : '.'); })(), D.schedules?.src),
-  S('ed-repos', 14, 'The repositories', `${plural(D.repositories?.total, 'repository', 'repositories')} hold it all.` + (kinds[0] ? ` The largest kind is ${kinds[0].kind}, with ${fmt(kinds[0].count)}.` : ''), D.repositories?.src),
-  S('ed-activity', 14, 'The last days', days.length ? `In ${plural(days.length, 'day')}: ${plural(sum(days, 'commits'), 'commit')}, ${plural(sum(days, 'cells_started'), 'cell')} started and ${plural(sum(days, 'film_versions'), 'film version')}.` + (busiest ? ` The busiest day was ${day(busiest.date)}, with ${fmt(busiest.commits)} commits.` : '') : 'No activity was read for these days.', D.activity?.src),
-  S('ed-waiting', 18, 'What waits on you', waiting.length ? `${plural(waiting.length, 'thing')} wait on you, each with its link on the debrief page. First: ${waiting[0].what.replace(/\.$/, '')}.` : 'Nothing waits on you today.', [...new Set(waiting.flatMap((w) => w.src || []))]),
-  S('ed-end', 6, 'End card', `The estate runs. ${plural(waiting.length, 'thing')} need you. Read it all on the debrief page.`, []),
+  S('ed-cover', 8, 'What waits on you', `The maestros' notes list ${plural(waiting.length, 'thing')} for you, read at ${readHM} UTC. Behind them: ${plural(accounts.length, 'account')}, ${plural(cells.length, 'cell')}, ${plural(D.agents?.total, 'agent')} and ${plural(D.repositories?.total, 'repository', 'repositories')}.`, allSrc),
+  S('ed-waiting', 16, 'What waits on you', waiting.length ? `First: ${waiting[0].what.replace(/\.$/, '')}. Each one has its link on the debrief page.` : 'Nothing waits on you today.', [...new Set(waiting.flatMap((w) => w.src || []))]),
+  S('ed-accounts', 9, 'The accounts', `${plural(accounts.length, 'account')} share the work.` + (topAcc ? ` Of the agents the maestros list, ${topAcc.label || topAcc.id} has the most: ${fmt(topAcc.agents)}.` : ''), [...new Set(accounts.flatMap((a) => a.src || []))]),
+  S('ed-cells', 9, 'The cells', `${plural(cells.length, 'cell')}, none archived: ${list(byStatus(cells, cells.some((c) => c.phase) ? 'phase' : 'status').map(([s, k]) => `${fmt(k)} ${s}`))}.`, [...new Set(cells.flatMap((c) => c.src || []))]),
+  S('ed-films', 9, 'The films', films.length ? `The cells list ${plural(films.length, 'film')} in ${plural(filmVersions, 'version')}.` : 'No cell lists a film version yet.', [...new Set(cells.flatMap((c) => c.src || []))]),
+  S('ed-agents', 9, 'The agents', `${plural(D.agents?.total, 'agent')} in ${families ? plural(families.length, 'family', 'families') : plural(teamsRaw.length, 'team')}` + (teams[0] ? `; the largest is ${teams[0].team.toLowerCase()}, with ${fmt(teams[0].count)}.` : '.') + (unknownAgents ? ` ${fmt(unknownAgents)} ${unknownAgents === 1 ? 'is' : 'are'} not tied to an account.` : ''), D.agents?.src),
+  S('ed-sessions', 8, 'The sessions', `Agents name ${plural(D.sessions?.total, 'Claude session')} in their public areas, and ${fmt(D.sessions?.active)} say they are active: counted from what they write, never read from Claude.`, D.sessions?.src),
+  S('ed-schedules', 8, 'The schedules', (() => { const on = rhythms.filter((r) => !/off|not set/i.test(r.rhythm)); return `Agents write down ${plural(D.schedules?.total, 'schedule')}` + (on.length ? `: ${list(on.map((r) => `${fmt(r.count)} ${r.rhythm}`))}.` : '.') + (noWake.length ? ` ${plural(noWake.length, 'account')} write none down.` : ''); })(), D.schedules?.src),
+  S('ed-repos', 9, 'The repositories', `${plural(D.repositories?.total, 'repository', 'repositories')}.` + (kinds[0] ? ` The largest kind is ${kinds[0].kind}, with ${fmt(kinds[0].count)}.` : ''), D.repositories?.src),
+  S('ed-activity', 10, 'The last days', days.length ? `${plural(sum(fullDays, 'commits'), 'commit')} in ${plural(fullDays.length, 'day')}` + (partDay ? `, and ${fmt(partDay.commits)} so far today` : '') + `, on default branches. ${plural(sum(days, 'cells_started'), 'cell')} started.` + (busiest ? ` The busiest day was ${day(busiest.date)}.` : '') : 'No activity was read for these days.', D.activity?.src),
+  S('ed-end', 7, 'End card', `${plural(waiting.length, 'thing')} need you. The estate as its agents describe it at ${readHM} UTC. Read it all on the debrief page.`, []),
 ];
+const said = (id) => scenes.find((x) => x.id === id)?.narration || '';
 const total = scenes.reduce((s, x) => s + x.seconds, 0);
 const vdir = join(root, 'site/video', version), base = `/video/${version}/`;
 const production = {
   id: 'estate-debrief', version, player: 2, title: 'Estate debrief', theme: 'navy', format: { w: 1280, h: 720 },
   label: 'Made by AI agents · no voice · sources on the page', brand_logo: `${base}assets/brand/sws-wordmark-navy.svg`, brand_corner: true,
   captions_in_frame: true, studio_line: false, label_end_only: false,
+  // v0.2: the pill wholly above the bottom fifth (creative director), the words band below it, scenes above both (kit F.bottom)
+  safe_area: { scale: 1, top: 0, captions: 0.86, label: 0.68, landscape: { captions: 0.9, label: 0.7 } },
   from: { what: 'The brief, from Dinis Cruz\'s words of 30 Nov 2026', page: 'https://github.com/SovereignWebsite/Site__Agent__Maestro__Claude__1/blob/dev/site/factory/dinis-cruz/cl-1/studio/estate-debrief-brief.md' },
   data: { file: 'estate.json', read_at: D.read_at, schema: D.schema }, scenes,
 };
@@ -208,32 +217,32 @@ ${waiting.length ? `<ol class="wait">\n${waiting.map((w) => `<li>${link(w.link, 
 ${srcLine([...new Set(waiting.flatMap((w) => w.src || []))])}
 <h2 id="accounts">Each account and what it runs</h2>
 <div class="tbl"><table><thead><tr><th scope="col">Account</th><th scope="col">What it runs</th><th scope="col" class="num">Agents</th><th scope="col" class="num">Cells</th><th scope="col" class="num">Sessions</th><th scope="col" class="num">Schedules</th></tr></thead><tbody>
-${accounts.map((a) => `<tr><th scope="row">${esc(a.label || a.id)}</th><td>${esc(a.role || '')}</td><td class="num">${fmt(a.agents)}</td><td class="num">${fmt(a.cells)}</td><td class="num">${fmt(a.sessions)}</td><td class="num">${fmt(a.schedules)}</td></tr>`).join('\n')}
+${accounts.map((a) => `<tr><th scope="row">${esc(a.label || a.id)}</th><td>${esc(a.role || '')}</td><td class="num">${fmt(a.agents)}</td><td class="num">${fmt(a.cells)}</td><td class="num">${fmt(a.sessions)}</td><td class="num">${n(a.schedules) > 0 ? fmt(a.schedules) : 'not written'}</td></tr>`).join('\n')}
 </tbody></table></div>
 ${srcLine([...new Set(accounts.flatMap((a) => a.src || []))])}
 <h2 id="cells">The cells and their films</h2>
-<p>${esc(scenes[2].narration)} ${esc(scenes[3].narration)}</p>
+<p>${esc(said('ed-cells'))} ${esc(said('ed-films'))}</p>
 <div class="tbl"><table><thead><tr><th scope="col">Cell</th><th scope="col">Status</th><th scope="col">Started</th><th scope="col">Films</th></tr></thead><tbody>
 ${cells.map((c) => `<tr><th scope="row">${link(c.address, c.title || c.name)}</th><td>${esc(c.phase || '')}${c.phase && c.status && c.status !== c.phase ? ` (${esc(c.status)})` : esc(c.phase ? '' : c.status || 'n/a')}</td><td>${esc(c.started || '')}</td><td>${films.filter((f) => f.cell === (c.title || c.name)).map((f) => `${esc(f.title)}: ${esc(f.version || '')}, ${plural(f.versions, 'version')} (${esc(f.status || 'n/a')})`).join('; ') || 'none yet'}</td></tr>`).join('\n')}
 </tbody></table></div>
 ${srcLine([...new Set(cells.flatMap((c) => c.src || []))])}
 <h2 id="agents">The agents by team</h2>
-<p>${esc(scenes[4].narration)}</p>
+<p>${esc(said('ed-agents'))}</p>
 ${hbars(teams.map((t) => ({ label: t.team, value: t.count })))}
 ${families ? `<details><summary>All ${teamsRaw.length} teams</summary>${hbars(teamsRaw.map((t) => ({ label: t.team, value: t.count })), { label: 200 })}</details>` : ''}
 ${srcLine(D.agents?.src)}
 <h2 id="sessions">Sessions and schedules</h2>
-<p>${esc(scenes[5].narration)}${D.sessions?.how_counted ? ` How counted: ${esc(D.sessions.how_counted)}` : ''}</p>
+<p>${esc(said('ed-sessions'))}${D.sessions?.how_counted ? ` How counted: ${esc(D.sessions.how_counted)}` : ''}</p>
 ${srcLine(D.sessions?.src)}
-<p>${esc(scenes[6].narration)}${D.schedules?.how_counted ? ` How counted: ${esc(D.schedules.how_counted)}` : ''}</p>
+<p>${esc(said('ed-schedules'))}${D.schedules?.how_counted ? ` How counted: ${esc(D.schedules.how_counted)}` : ''}</p>
 ${rhythms.length ? hbars(rhythms.map((r) => ({ label: r.rhythm, value: r.count }))) : ''}
 ${srcLine(D.schedules?.src)}
 <h2 id="repositories">The repositories by kind</h2>
-<p>${esc(scenes[7].narration)}</p>
+<p>${esc(said('ed-repos'))}</p>
 ${hbars(kinds.map((k) => ({ label: k.kind, value: k.count })))}
 ${srcLine(D.repositories?.src)}
 <h2 id="activity">The last days</h2>
-<p>${esc(scenes[8].narration)}</p>
+<p>${esc(said('ed-activity'))}${D.activity?.note ? ` How counted: ${esc(D.activity.note)}` : ''}</p>
 ${days.length ? columns(days) : ''}
 ${days.length ? `<div class="tbl"><table><thead><tr><th scope="col">Day</th><th scope="col" class="num">Commits</th><th scope="col" class="num">Cells started</th><th scope="col" class="num">Film versions</th></tr></thead><tbody>\n${days.map((d) => `<tr><th scope="row">${esc(day(d.date))}</th><td class="num">${fmt(d.commits)}</td><td class="num">${fmt(d.cells_started)}</td><td class="num">${fmt(d.film_versions)}</td></tr>`).join('\n')}\n</tbody></table></div>` : ''}
 ${(D.activity?.top_repos || []).length ? `<h3>Busiest repositories</h3>${hbars(D.activity.top_repos.slice(0, 8).map((r) => ({ label: String(r.repo).replace(/^SovereignWebsite\//, ''), value: r.commits })), { label: 260 })}` : ''}
