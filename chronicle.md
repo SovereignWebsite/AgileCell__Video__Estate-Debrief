@@ -22,3 +22,4 @@ The cell's story: decisions, reviews and versions, with dates and who decided. A
 - 06:51 UTC. v0.9: the commit count reconciled with the analyst's (4,818 = 4,539 full days + 279 today), at cl-1.maestro's check.
 - 14:01 UTC. Dinis Cruz watched v0.9 and asked (relayed by cl-1.maestro): "can you ask the team to add more interesting and very visual representations of the questions and debrief? ... can you add the ability to record it and send it to the instagram/buffer/social-media agent?" The lead wrote film/design-v0.10.md and started two scene-builders.
 - 14:16 UTC. v0.10 built and pushed: the visual film, with an AI voice; two scene-builders, the creative director's and art director's notes on the treatment.
+- 14:29 UTC. v0.11 built and pushed: the creative director's last note, the art director's frame check and the audience panel's read of v0.10 answered; the voice re-cut to 2:22 and matched to the 14:19 data.

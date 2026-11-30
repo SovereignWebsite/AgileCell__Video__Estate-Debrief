@@ -1,0 +1,119 @@
+1
+00:00:00,000 --> 00:00:07,410
+Here is what waits on you today, read from public GitHub at 14:19, then the estate behind it.
+
+2
+00:00:08,110 --> 00:00:12,059
+Each light is an ask, placed where it lives in your estate.
+
+3
+00:00:12,059 --> 00:00:16,610
+They are ordered by how much each answer unblocks, not by priority.
+
+4
+00:00:17,310 --> 00:00:19,417
+4 asks are to watch and sign.
+
+5
+00:00:19,417 --> 00:00:24,720
+Signing is your yes to one exact version; until then, nothing is posted.
+
+6
+00:00:25,420 --> 00:00:28,596
+Ask 1: Account B's draft behaviour policies.
+
+7
+00:00:28,596 --> 00:00:29,390
+3 choices.
+
+8
+00:00:29,390 --> 00:00:34,370
+Held until you answer: no policy for account B's agents is enforced.
+
+9
+00:00:35,070 --> 00:00:39,475
+Ask 2: Newsreel v0.4 and v0.5, and five questions.
+
+10
+00:00:39,475 --> 00:00:40,444
+2 choices.
+
+11
+00:00:40,444 --> 00:00:48,460
+Held until you answer: the next newsreel version and any public cut; nothing is published.
+
+12
+00:00:49,160 --> 00:00:54,255
+Ask 3: ABP film treatment v0.3: five open questions.
+
+13
+00:00:54,255 --> 00:00:55,333
+2 choices.
+
+14
+00:00:55,333 --> 00:01:02,877
+cl-3.productions-abp recommends: Keep both agent numbers, with their scopes.
+
+15
+00:01:02,877 --> 00:01:07,090
+Held until you answer: the ABP film build.
+
+16
+00:01:07,790 --> 00:01:13,428
+The next 7 are short; each has its detail on the debrief page.
+
+17
+00:01:13,428 --> 00:01:19,430
+Ask 4: AgileCells IaC: set its variable and secret, merge its PR.
+
+18
+00:01:20,130 --> 00:01:23,570
+Ask 5: Start three waiting film cells.
+
+19
+00:01:24,270 --> 00:01:27,819
+Ask 6: Higgsfield showreel v0.4.
+
+20
+00:01:27,819 --> 00:01:30,370
+It takes a 2:16 watch.
+
+21
+00:01:31,070 --> 00:01:35,290
+Ask 7: SSC folk heritage: two films.
+
+22
+00:01:35,990 --> 00:01:40,160
+Ask 8: Merge two agent home repositories.
+
+23
+00:01:40,860 --> 00:01:43,970
+Ask 9: How we publish v0.4.
+
+24
+00:01:43,970 --> 00:01:46,620
+It takes a 1:31 watch.
+
+25
+00:01:47,320 --> 00:01:52,640
+Ask 10: Let cl-2.instagram make its key.
+
+26
+00:01:53,340 --> 00:02:03,310
+Behind them: 11 accounts, 75 agents, 73 sessions, 16 cells, 159 repositories and 8 written schedules.
+
+27
+00:02:04,010 --> 00:02:07,580
+The cells list 11 films in 60 versions.
+
+28
+00:02:08,280 --> 00:02:15,610
+4,908 commits since Monday 23 November; the busiest day was Sunday.
+
+29
+00:02:16,310 --> 00:02:17,551
+10 asks need you.
+
+30
+00:02:17,551 --> 00:02:21,420
+The detail, with every link, is on the debrief page.

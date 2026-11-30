@@ -53,11 +53,18 @@
   "due": "2026-11-30T07:00Z",
   "versions": [
     {
+      "version": "v0.11",
+      "url": "https://estate-debrief.video.cells.sovereignweb.site/video/v0.11/",
+      "data": "Site__Agent__Data-Analyst 705964d (read 14:19 UTC)",
+      "voice": "Mistral voxtral-mini-tts-3, made by cl-1.productions.sovereign-creation (its 76e7a64 and earlier)",
+      "status": "in review: the candidate for Dinis and for the social draft"
+    },
+    {
       "version": "v0.10",
       "url": "https://estate-debrief.video.cells.sovereignweb.site/video/v0.10/",
       "data": "Site__Agent__Data-Analyst 4f033a1 (read 04:51 UTC)",
       "voice": "Mistral voxtral-mini-tts-3, made by cl-1.productions.sovereign-creation (its b5df84a)",
-      "status": "in review: the visual version, from Dinis's note on v0.9"
+      "status": "superseded by v0.11"
     },
     {
       "version": "v0.9",
