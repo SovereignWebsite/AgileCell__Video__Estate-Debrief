@@ -93,6 +93,7 @@ function film(c, x, y, w, h, t, o) {
   const lt = c.createRadialGradient(fx + fw * 0.25, fy + fh * 0.15, 0, fx + fw * 0.25, fy + fh * 0.15, fw * 0.8); lt.addColorStop(0, 'rgba(143,184,255,0.2)'); lt.addColorStop(1, 'rgba(143,184,255,0)'); c.fillStyle = lt; c.fillRect(fx, fy, fw, fh);
   for (let yy = fy + 2; yy < fy + fh; yy += 4) { c.fillStyle = 'rgba(255,255,255,0.025)'; c.fillRect(fx, yy, fw, 1); }
   const tl = o.title ? (fitLines(c, o.title, fw - U * 3, U, Math.max(1, Math.floor((fh - U) / (fs * 1.25))), { weight: 700 })) : null;
+  if (!o.title) { c.fillStyle = rgba(C.mint, 0.35); c.beginPath(); c.moveTo(fx + fw * 0.08, fy + fh); c.lineTo(fx + fw * 0.35, fy + fh * 0.45); c.lineTo(fx + fw * 0.55, fy + fh * 0.75); c.lineTo(fx + fw * 0.72, fy + fh * 0.55); c.lineTo(fx + fw * 0.95, fy + fh); c.closePath(); c.fill(); c.fillStyle = 'rgba(255,255,255,0.45)'; c.beginPath(); c.arc(fx + fw * 0.8, fy + fh * 0.3, fh * 0.1, 0, 7); c.fill(); }
   if (tl) words(c, tl, fx + fw / 2, fy + fh / 2 - (tl.length - 1) * fs * 0.62 + fs * 0.36, U, ease(win(t, 0.6, 1.2)), { weight: 700, align: 'center' });
   c.strokeStyle = 'rgba(255,255,255,0.5)'; c.lineWidth = 1; c.strokeRect(fx - 0.5, fy - 0.5, fw + 1, fh + 1);
   c.strokeStyle = 'rgba(255,255,255,0.3)'; c.beginPath(); c.moveTo(x + 9, sy + 3.5); c.lineTo(x + w - 9, sy + 3.5); c.stroke();
@@ -119,13 +120,13 @@ function film(c, x, y, w, h, t, o) {
 // A document with ruled lines, one per policy when the context gives a count; its real heading; a few lines lit in turn.
 function document(c, x, y, w, h, t, o) {
   const U = o.U, fs = FLOOR * U, n = Math.max(1, o.lines || 12), lab = o.label ? fitLines(c, o.label, w, U, 1) : null;
-  const ph = h - (lab ? fs * 1.5 : 0), pw = Math.min(w, ph * 0.95), px = x + (w - pw) / 2, py = y, fold = Math.min(pw, ph) * 0.14;
+  const ph = h - (lab ? fs * 1.5 : 0), pw = Math.min(w * 0.92, ph * 1.35), px = x + (w - pw) / 2, py = y, fold = Math.min(pw, ph) * 0.14;
   const k = ease(win(t, 0, 0.8)); c.save(); c.translate(0, (1 - k) * U * 2); c.globalAlpha *= k;
   shadow(c, px + pw * 0.53, py + ph + 6, pw * 0.55, 8, 0.6);
   c.beginPath(); c.moveTo(px, py); c.lineTo(px + pw - fold, py); c.lineTo(px + pw, py + fold); c.lineTo(px + pw, py + ph); c.lineTo(px, py + ph); c.closePath();
   c.fillStyle = paper(c, px, py, pw, ph); c.fill();
   c.fillStyle = '#b9c7d9'; c.beginPath(); c.moveTo(px + pw - fold, py); c.lineTo(px + pw - fold, py + fold); c.lineTo(px + pw, py + fold); c.closePath(); c.fill();
-  const hl = o.head ? fitLines(c, o.head, pw * 0.8 - fold * 0.5, U, 2, { weight: 800 }) : null, headH = hl ? hl.length * fs * 1.2 + U : ph * 0.08;
+  const hl = o.head ? fitLines(c, o.head, pw * 0.86 - fold * 0.6, U, 2, { weight: 800 }) : null, headH = hl ? hl.length * fs * 1.2 + U : ph * 0.08;
   if (hl) words(c, hl, px + pw * 0.08, py + U * 1.2 + fs * 0.85, U, 1, { color: C.navy, weight: 800, lh: 1.2 });
   else rrect(c, px + pw * 0.1, py + ph * 0.05, pw * 0.5, U * 1.2, U * 0.6, C.navy);
   const top = py + headH + U * 1.6, bot = py + ph - U * 1.4, sp = (bot - top) / n, lw = Math.max(1.5, Math.min(sp * 0.5, U * 0.75));
@@ -144,16 +145,16 @@ function repo(c, x, y, w, h, U, name, { glow = 0 } = {}) {
   panel(c, x, y, w, h, U * 1.2, { edge: glow ? C.mint : 'rgba(255,255,255,0.8)' });
   if (glow) { c.save(); c.strokeStyle = rgba(C.mint, 0.35 * glow); c.lineWidth = U * 0.8; c.beginPath(); c.roundRect(x - U * 0.4, y - U * 0.4, w + U * 0.8, h + U * 0.8, U * 1.5); c.stroke(); c.restore(); }
   rrect(c, x + U * 1.2, y + U * 1.2, U * 0.7, h - U * 2.4, 2, C.mint);
-  const nl = name ? fitLines(c, name, w - U * 4.4, U, Math.max(1, Math.floor((h - U * 1.6) / (FLOOR * U * 1.2))), { weight: 600, font: MONO }) : null;
-  if (nl) words(c, nl, x + U * 3, y + h / 2 - (nl.length - 1) * FLOOR * U * 0.6 + FLOOR * U * 0.34, U, 1, { font: MONO, weight: 600, lh: 1.2 });
+  const nl = name ? fitLines(c, name, w - U * 4.2, U, Math.max(1, Math.floor((h - U * 1.2) / (FLOOR * U * 1.12))), { weight: 600 }) : null;
+  if (nl) words(c, nl, x + U * 3, y + h / 2 - (nl.length - 1) * FLOOR * U * 0.56 + FLOOR * U * 0.34, U, 1, { weight: 600, lh: 1.12 });
   else [0.32, 0.5, 0.68].forEach((f, i) => rrect(c, x + U * 3, y + h * f - 1.5, (w - U * 5) * (0.8 - i * 0.18), 3, 1.5, 'rgba(255,255,255,0.5)'));
 }
 // Two real repositories with arrows joining into one
 function merge(c, x, y, w, h, t, o) {
-  const U = o.U, nm = o.names || [], bw = w * 0.7, bh = (h - U * 2) / 2, k1 = ease(win(t, 0, 0.6)), k2 = ease(win(t, 0.2, 0.8));
+  const U = o.U, nm = o.names || [], bw = w * 0.76, bh = (h - U * 1.6) / 2, k1 = ease(win(t, 0, 0.6)), k2 = ease(win(t, 0.2, 0.8));
   c.save(); c.globalAlpha *= k1; repo(c, x + (1 - k1) * -U * 3, y, bw, bh, U, nm[0]); c.restore();
   c.save(); c.globalAlpha *= k2; repo(c, x + (1 - k2) * -U * 3, y + h - bh, bw, bh, U, nm[1]); c.restore();
-  const mw = w - bw - U * 4.5, mh = Math.min(bh * 0.9, mw * 1.1), mx = x + w - mw, my = y + h / 2 - mh / 2, g = ease(win(t, 0.7, 1.7));
+  const mw = w - bw - U * 3.6, mh = Math.min(bh * 0.9, mw * 1.1), mx = x + w - mw, my = y + h / 2 - mh / 2, g = ease(win(t, 0.7, 1.7));
   [[x + bw, y + bh / 2], [x + bw, y + h - bh / 2]].forEach(([sx, sy]) => {
     const ex = mx - U * 0.8, ey = y + h / 2, pts = [];
     for (let i = 0; i <= 30 * g; i++) { const u = i / 30, b = 1 - u; pts.push([b * b * b * sx + 3 * b * b * u * (sx + (ex - sx) * 0.7) + 3 * b * u * u * (sx + (ex - sx) * 0.3) + u * u * u * ex, b * b * b * sy + 3 * b * b * u * sy + 3 * b * u * u * ey + u * u * u * ey]); }
@@ -236,10 +237,10 @@ function questions(c, x, y, w, h, t, o) {
   const hl = o.head ? fitLines(c, o.head, pw - U * 4, U, 2, { weight: 800 }) : null, headH = hl ? hl.length * fs * 1.2 + U * 1.4 : U * 2;
   if (hl) words(c, hl, px + U * 2, y + U * 1.2 + fs * 0.85, U, 1, { color: C.navy, weight: 800, lh: 1.2 });
   const top = y + headH + U, bh = y + ph - U - top;
-  for (let j = 0; j < 4; j++) rrect(c, px + U * 2, top + bh * (0.12 + j * 0.25), (pw - U * 4) * (0.45 + 0.5 * hash(j + 31)), Math.max(2, U * 0.4), 2, '#cdd8e6');
-  const qs = Math.max(fs, Math.min((pw - U * 4) / n * 0.9, bh * 0.75));
+  for (let j = 0; j < 2; j++) rrect(c, px + U * 2, top + bh * (0.82 + j * 0.12), (pw - U * 4) * (0.45 + 0.5 * hash(j + 31)), Math.max(2, U * 0.4), 2, '#cdd8e6');
+  const qs = Math.max(fs, Math.min((pw - U * 4) / n * 0.9, bh * 0.6));
   for (let i = 0; i < n; i++) {
-    const p = ease(win(t, 0.5 + i * 0.22, 0.85 + i * 0.22)), qx = px + U * 2 + (pw - U * 4) * (i + 0.5) / n, qy = top + bh * 0.5 + qs * 0.36 + Math.sin(t * 1.4 + i) * U * 0.3;
+    const p = ease(win(t, 0.5 + i * 0.22, 0.85 + i * 0.22)), qx = px + U * 2 + (pw - U * 4) * (i + 0.5) / n, qy = top + bh * 0.4 + qs * 0.36 + Math.sin(t * 1.4 + i) * U * 0.3;
     c.save(); c.globalAlpha *= p; c.translate(qx, qy); c.scale(0.5 + 0.5 * p, 0.5 + 0.5 * p);
     c.fillStyle = '#2f9a6a'; c.textAlign = 'center'; c.font = `800 ${Math.round(qs)}px ${FONT}`; c.fillText('?', 0, 0); c.restore();
   }

@@ -135,7 +135,7 @@ export function drawAsk(c, F, D, idx, tl, mode = 'full') {
     const sm = full ? ease(win(tl, 2.6, 3.4)) : 1, L = (p, q) => p + (q - p) * sm;
     if (!full) Object.assign(small, { x: F.x0 + 3.5 * U, w: F.w - 3.5 * U, h: Math.min(F.H * 0.44 - R0 - 5 * U, F.w * 0.5) });
     OB = full ? { x: L(big.x, small.x), y: L(big.y, small.y), w: L(big.w, small.w), h: L(big.h, small.h) } : small;
-    N = [F.x0 + 1.4 * U, OB.y + OB.h + 2.6 * U]; ox = F.x0 + 5 * U; tx = ox + 2.4 * U; tw = F.x1 - tx;
+    N = [F.x0 + 1.4 * U, OB.y + OB.h + 3.4 * U]; ox = F.x0 + 5 * U; tx = ox + 2.4 * U; tw = F.x1 - tx;
     const blk = b.what ? whole(c, `Blocks: ${b.what}`, U, F.w, 500).slice(0, 2) : [];
     const strip3 = full ? (blk.length + 3) * lh + 2.5 * U * 1 + 3.4 * U : 2 * lh + 3 * U;
     top3 = N[1] + 2.4 * U; bot2 = F.bottom - U; bot3 = F.bottom - strip3 - 1.6 * U; beside = { wl, blk, small };
@@ -157,7 +157,8 @@ export function drawAsk(c, F, D, idx, tl, mode = 'full') {
     it.cl = whole(c, it.choice, U, tw, 700); it.tl = full && it.then && !it.extra ? whole(c, it.then, U, tw, 500) : [];
     it.pw = it.rec ? measure(c, recLbl, FLOOR, U, 700) + fs * 0.9 : 0;
     it.why = it.rec && recWhy && it.pw + U * 1.5 + measure(c, recWhy, FLOOR, U, 500) <= tw ? recWhy : null;
-    it.h2 = it.extra ? 0 : (it.cl.length + it.tl.length) * lh; it.h3 = it.cl.length * lh + (it.rec && full ? fs * 1.4 + 0.8 * U : 0);
+    it.whyBelow = it.rec && recWhy && !it.why && measure(c, recWhy, FLOOR, U, 500) <= tw ? recWhy : null;
+    it.h2 = it.extra ? 0 : (it.cl.length + it.tl.length) * lh; it.h3 = it.cl.length * lh + (it.rec && full ? fs * 1.4 + 1.2 * U + (it.whyBelow ? lh : 0) : 0);
   });
   const tail = [];
   if (more > 0) tail.push(`+${more} option${more === 1 ? '' : 's'} on the debrief page, ask ${idx + 1}`);
@@ -181,9 +182,10 @@ export function drawAsk(c, F, D, idx, tl, mode = 'full') {
     lines(c, it.cl, tx, by, U, ta * dim, { weight: 700 });
     if (it.tl.length) lines(c, it.tl, tx, by + it.cl.length * lh, U, ta * thenA, { color: rgba(C.ink, 0.92) });
     if (it.rec && full) {
-      const pa = ease(win(tl, 12.8, 13.4)), py = by + (it.cl.length - 1) * lh + 0.6 * U;
+      const pa = ease(win(tl, 12.8, 13.4)), py = by + (it.cl.length - 1) * lh + 1.0 * U;
       const pw = pill(c, recLbl, tx, py, U, pa);
       if (it.why) text(c, it.why, tx + pw + U * 1.2, py + fs * 0.7 + fs * 0.36, { size: FLOOR, weight: 500, color: C.dim, U, alpha: pa });
+      if (it.whyBelow) text(c, it.whyBelow, tx, py + fs * 1.4 + fs * 1.05, { size: FLOOR, weight: 500, color: C.dim, U, alpha: pa });
     }
   });
   // what follows the list: "+N options" and "No recommendation written."
@@ -204,11 +206,11 @@ export function drawAsk(c, F, D, idx, tl, mode = 'full') {
       let y = bot3 + 1.6 * U + fs * 0.85; const blk = beside.blk;
       if (blk.length) { labelled(c, 'Blocks:', blk, F.x0, y, U, ua, C.ink); y += blk.length * lh; }
       else { text(c, `Blocks: ${NW}`, F.x0, y, { size: FLOOR, weight: 500, color: C.dim, U, alpha: ua }); y += lh; }
-      let cx = F.x0; const ca = ease(win(tl, 13.4, 14));
+      y += 0.5 * U; let cx = F.x0; const ca = ease(win(tl, 13.4, 14));
       if (since) cx += chip(c, `since ${day(since, { month: true })}`, cx, y - fs * 0.95, U, ca) + U;
       if (a.time_to_act) chip(c, `takes ${a.time_to_act}`, cx, y - fs * 0.95, U, ca);
       y += lh + 0.6 * U; text(c, link, F.x0, y, { size: FLOOR, weight: 500, color: C.dim, U, alpha: ease(win(tl, 13.8, 14.4)) });
-      const gx = F.x1 - gridW, gy = bot3 + 1.6 * U + fs * 0.85;
+      const gx = F.x1 - (Math.min(12, Math.min(24, unb)) - 1) * 2.5 * U, gy = bot3 + 1.6 * U + fs * 0.85;
       text(c, uLbl, F.x1, gy, { size: FLOOR, weight: 700, color: C.mint, U, align: 'right', alpha: ua });
       const pr = points(c, gx, gy + 2.2 * U, unb, U, t0, tl, ua);
       if (pr.more) text(c, pr.more, F.x1, gy + 2.2 * U + pr.h + 3.2 * U, { size: FLOOR, weight: 700, color: C.mint, U, align: 'right', alpha: ua });
@@ -219,7 +221,8 @@ export function drawAsk(c, F, D, idx, tl, mode = 'full') {
       text(c, link, F.x0, y + lh + 1.2 * U, { size: FLOOR, weight: 500, color: C.dim, U, alpha: ease(win(tl, 2.6, 3.2)) });
     }
   } else {
-    let y = bot3 + 1.6 * U + fs * 0.85;
+    const end = full ? s2.y + (s3.y - s2.y) * m : s2.y, extraT = (tail.length + (noRec ? 1 : 0)) * (lh + 1.6 * U);
+    let y = end + extraT + 1.6 * U + fs * 0.85;
     const w = text(c, uLbl, F.x0, y, { size: FLOOR, weight: 700, color: C.mint, U, alpha: ua });
     const cols = Math.max(4, Math.min(24, Math.floor((F.x1 - (F.x0 + w + 2.4 * U)) / (2.5 * U)) - 1)), pr = points(c, F.x0 + w + 2.4 * U, y - fs * 0.36, unb, U, t0, tl, ua, { cols: Math.min(cols, 12) });
     if (pr.more) text(c, pr.more, F.x1, y + pr.h + 2.6 * U + fs * 0.36, { size: FLOOR, weight: 700, color: C.mint, U, align: 'right', alpha: ua });
@@ -228,7 +231,7 @@ export function drawAsk(c, F, D, idx, tl, mode = 'full') {
       const blk = beside.blk;
       if (blk.length) { labelled(c, 'Blocks:', blk, F.x0, y, U, ua, C.ink); y += blk.length * lh; }
       else { text(c, `Blocks: ${NW}`, F.x0, y, { size: FLOOR, weight: 500, color: C.dim, U, alpha: ua }); y += lh; }
-      let cx = F.x0; const ca = ease(win(tl, 13.4, 14));
+      y += 0.5 * U; let cx = F.x0; const ca = ease(win(tl, 13.4, 14));
       if (since) cx += chip(c, `since ${day(since, { month: true })}`, cx, y - fs * 0.95, U, ca) + U;
       if (a.time_to_act) { const cw = measure(c, `takes ${a.time_to_act}`, FLOOR, U, 600) + fs * 0.9; if (cx + cw > F.x1) { cx = F.x0; y += fs * 1.7; } chip(c, `takes ${a.time_to_act}`, cx, y - fs * 0.95, U, ca); }
       y += lh + 0.8 * U;

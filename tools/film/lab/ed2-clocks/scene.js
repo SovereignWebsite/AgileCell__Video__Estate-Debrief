@@ -26,7 +26,8 @@ const S = component({
   id: 'ed2-clocks', title: 'The clocks: wake schedules written down', seconds: 5,
   beat: 'One clock per rhythm, ticking at it; accounts with agents and no written wake named.',
 }, (c, F, t, D) => {
-  const U = F.U, rh = arr(D.schedules?.by_rhythm).filter((x) => num(x?.count) > 0), total = num(D.schedules?.total) ?? rh.reduce((a, x) => a + num(x.count), 0);
+  const ORDER = ['hourly', 'every 2 hours', 'a few times a day', 'other', 'off or not set'], rank = (x) => { const i = ORDER.indexOf(String(x?.rhythm).toLowerCase()); return i < 0 ? 3.5 : i; };
+  const U = F.U, rh = arr(D.schedules?.by_rhythm).filter((x) => num(x?.count) > 0).sort((a, b) => rank(a) - rank(b)), total = num(D.schedules?.total) ?? rh.reduce((a, x) => a + num(x.count), 0);
   const yh = head(c, F, [fmt(total), total === 1 ? 'schedule' : 'schedules', 'written', 'down'], null, t);
   const accs = arr(D.accounts), lab = (id) => { const a = accs.find((x) => x?.id === id); return a?.label && a.label !== id ? a.label : id; };
   const wr = arr(D.schedules?.by_account).filter((x) => num(x?.count) > 0).sort((a, b) => num(b.count) - num(a.count));
@@ -38,7 +39,7 @@ const S = component({
   const n = rh.length || 1;
   if (!F.P) {
     // a row of clocks, each with its pill under it
-    const step = F.w / n, r = Math.min(step * 0.3, 6.6 * U), cy = yh + 6 * U + r;
+    const step = F.w / n, r = Math.min(step * 0.34, 8.4 * U), cy = yh + 5.6 * U + r;
     rh.forEach((x, i) => { const a = ease(win(t, 0.3 + i * 0.18, 0.9 + i * 0.18)), cx = F.x0 + step * (i + 0.5); clock(c, U, cx, cy, r, x.rhythm, t, a);
       const lines = [String(x.rhythm), `${fmt(x.count)} ${num(x.count) === 1 ? 'schedule' : 'schedules'}`], { w, h } = pill(c, F, 0, 0, lines, { alpha: 0 });
       pill(c, F, Math.min(F.x1 - w, Math.max(F.x0, cx - w / 2)), cy + r + 1.8 * U, lines, { alpha: a }); });

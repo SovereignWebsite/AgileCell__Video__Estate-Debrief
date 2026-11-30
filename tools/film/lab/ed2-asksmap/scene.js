@@ -10,7 +10,7 @@ const S = component({
 }, (c, F, t, D) => {
   const U = F.U, L = mapFor(D, F), n = arr(D.waiting_on_dinis).length, nw = fmt(n);
   const ig0 = 1.4, ig1 = 6.2, asks = n ? clampN((t - ig0) / ((ig1 - ig0) / n), n) : 0;
-  drawMap(c, F, L, t, { regions: win(t, 0, 1.2), lights: win(t, 0.4, 1.8), cells: win(t, 0.8, 2.0), dust: win(t, 0.2, 1.6), alpha: 0.75, asks, numbers: true });
+  drawMap(c, F, L, t, { regions: win(t, 0, 1.2), lights: win(t, 0.4, 1.8), cells: win(t, 0.8, 2.0), dust: win(t, 0.2, 1.6), alpha: 0.75, asks, numbers: true, askAlpha: 1 / 0.75 });
   head(c, F, [nw, n === 1 ? 'ask' : 'asks', n === 1 ? 'waits' : 'wait', 'on', 'you'], nw, t);
   const order = String(D.waiting_order || 'ordered by things unblocked, not by priority'), line = order.charAt(0).toUpperCase() + order.slice(1);
   para(c, line, F.x0, L.box.y + L.box.h + (F.P ? 5.4 : 5.4) * U, { size: FLOOR, U, max: F.w, color: C.dim, weight: 500, alpha: ease(win(t, 2.0, 2.7)) });

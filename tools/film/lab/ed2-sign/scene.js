@@ -9,7 +9,7 @@ const LINES = ['Signing is your yes to one exact version.', 'Only then may it sa
 
 // a signature: a looping stroke, drawn up to fraction p
 function signature(c, x, y, w, h, p, U) {
-  const pts = []; for (let i = 0; i <= 160; i++) { const u = i / 160, s = u * Math.PI * 7; pts.push([x + w * (u + 0.05 * Math.sin(s * 1.0)), y - h * (0.35 * Math.sin(s) * (1 - u * 0.4) + 0.15 * Math.sin(s * 0.5 + 1))]); }
+  const pts = [], S = Math.PI * 9, R = w * 0.82 / S; for (let i = 0; i <= 160; i++) { const u = i / 160, s = u * S, d = R * (2.2 - 1.2 * u); pts.push([x + R * s - d * Math.sin(s), y - h * 0.3 - (h * 0.32) * Math.cos(s) * (1 - 0.5 * u) - h * 0.15 * Math.sin(u * 3)]); }
   c.save(); c.strokeStyle = C.ink; c.lineWidth = Math.max(2, U * 0.4); c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath();
   pts.slice(0, Math.max(1, Math.round(160 * p)) + 1).forEach(([px, py], i) => (i ? c.lineTo(px, py) : c.moveTo(px, py))); if (p > 0) c.stroke();
   // the pen nib at the stroke's end
@@ -19,7 +19,7 @@ function signature(c, x, y, w, h, p, U) {
 // a padlock: the shackle lifts and swings open with o (0..1)
 function lock(c, x, y, s, o, U) {
   const bw = s, bh = s * 0.78, by = y + s * 0.5, sr = s * 0.3;
-  const g = c.createRadialGradient(x, by + bh * 0.3, 0, x, by + bh * 0.3, s * 1.2 * o + 1); g.addColorStop(0, rgba(C.mint, 0.35 * o)); g.addColorStop(1, rgba(C.mint, 0)); c.fillStyle = g; c.beginPath(); c.arc(x, by + bh * 0.3, s * 1.2, 0, 7); c.fill();
+  const g = c.createRadialGradient(x, by + bh * 0.3, 0, x, by + bh * 0.3, s * 0.8 * o + 1); g.addColorStop(0, rgba(C.mint, 0.35 * o)); g.addColorStop(1, rgba(C.mint, 0)); c.fillStyle = g; c.beginPath(); c.arc(x, by + bh * 0.3, s * 0.8, 0, 7); c.fill();
   c.save(); c.translate(x + sr, by); c.rotate(-0.9 * o); c.translate(-(x + sr), -by - s * 0.18 * o);
   c.strokeStyle = o > 0.5 ? C.mint : '#c9d4e3'; c.lineWidth = Math.max(3, s * 0.12); c.lineCap = 'butt'; c.beginPath(); c.moveTo(x - sr, by + 2); c.lineTo(x - sr, by - s * 0.2); c.arc(x, by - s * 0.2, sr, Math.PI, 0); c.lineTo(x + sr, by + 2); c.stroke(); c.restore();
   const gb = c.createLinearGradient(x - bw / 2, by, x + bw / 2, by + bh); gb.addColorStop(0, '#2a4a80'); gb.addColorStop(1, '#14264a');

@@ -136,7 +136,7 @@ export function layout(D, F, { box: box0 } = {}) {
   // labels: one pill per account with agents (name and count, on its region), and one pill for the accounts with none
   const lh = FLOOR * U * 1.18, padX = 1.1 * U, padY = 0.55 * U, pills = [];
   const obst = K.map((q) => ({ x: q.x, y: q.y, r: q.cr }));
-  const tryPlace = (lines, ax, ay, r, own) => {
+  const tryPlace = (lines, ax, ay, r, own, grid, extra) => {
     const cc = c0(), w = Math.max(...lines.map((x) => measure(cc, x, FLOOR, U, 650))) + padX * 2, h = lines.length * lh + padY * 2;
     // a name tag straddling the region's lower (or upper) edge first, then the clear spots around it
     const cand = [['s', 1], ['s', -1], [0, 1], [0, -1], [1, 0], [-1, 0], [0.75, 0.75], [-0.75, 0.75], [0.75, -0.75], [-0.75, -0.75], [0, 0]].map(([dx, dy], ci) => {
@@ -146,12 +146,14 @@ export function layout(D, F, { box: box0 } = {}) {
       return score({ x: ox, y: oy, w, h }, ci);
     });
     function score(rect, ci) { const w = rect.w, h = rect.h;
-      let bad = ci * 0.5;
+      rect.x = clamp(rect.x, box.x, box.x + box.w - w); rect.y = clamp(rect.y, box.y - 1 * U, box.y + box.h + 3 * U - h);
+      let bad = ci * 0.5 + (extra ? extra(rect) : 0);
       const ex = Math.max(0, box.x - rect.x) + Math.max(0, rect.x + w - box.x - box.w) + Math.max(0, box.y - 1 * U - rect.y) + Math.max(0, rect.y + h - box.y - box.h - 3 * U); bad += ex * 1e4;
       for (const o of [...obst, ...R.filter((g) => g !== own).map((g) => ({ x: g.x, y: g.y, r: g.r * 0.9 }))]) { const qx = clamp(o.x, rect.x, rect.x + w), qy = clamp(o.y, rect.y, rect.y + h), dd = Math.hypot(o.x - qx, o.y - qy); if (dd < o.r) bad += (o.r - dd) * 20; }
       for (const p of pills) { const ox2 = Math.max(0, Math.min(rect.x + w, p.x + p.w) - Math.max(rect.x, p.x)), oy2 = Math.max(0, Math.min(rect.y + h, p.y + p.h) - Math.max(rect.y, p.y)); bad += ox2 * oy2 * 50; }
       return { rect, bad };
     }
+    if (grid) for (let gy = 0; gy <= 8; gy++) for (let gx = 0; gx <= 12; gx++) cand.push(score({ x: box.x + gx / 12 * (box.w - w), y: box.y - U + gy / 8 * (box.h + 4 * U - h), w, h }, 0));
     const best = cand.reduce((m, q) => (q.bad < m.bad ? q : m), cand[0]).rect; const pl = { ...best, lines, lh, padX, padY }; pills.push(pl); return pl;
   };
   R.forEach((g) => { g.lab = null; });
@@ -162,7 +164,8 @@ export function layout(D, F, { box: box0 } = {}) {
   if (showLabels && empties.length) {
     const ex = empties.reduce((s, g) => s + g.x, 0) / empties.length, ey = empties.reduce((s, g) => s + g.y, 0) / empties.length;
     const spread = Math.max(...empties.map((g) => Math.hypot(g.x - ex, g.y - ey) + g.r));
-    emptyLab = tryPlace([`${empties.length} ${empties.length === 1 ? 'account lists' : 'accounts list'} no agents`], ex, ey, Math.min(spread, 3 * U), null);
+    emptyLab = tryPlace([`${empties.length} ${empties.length === 1 ? 'account lists' : 'accounts list'} no agents`], ex, ey, Math.min(spread, 3 * U), null, true,
+      (rc) => 0.4 * Math.min(...empties.map((g) => Math.hypot(clamp(g.x, rc.x, rc.x + rc.w) - g.x, clamp(g.y, rc.y, rc.y + rc.h) - g.y))));
   }
   return { box, U, S, emptyLab, regions: R, clusters: K, cells, lights, dust, asks, nodeR, hs, total: { accounts: accs.length, agents: lights.length, cells: cells.length, repos: total } };
 }
@@ -245,11 +248,11 @@ export function drawMap(c, F, L, t, o = {}) {
   }
   // asks: amber nodes igniting one by one, the number inside in navy; lines to agents only when asked for
   if (asks > 0) L.asks.forEach((q, i) => {
-    const v = clamp(asks - i); if (v <= 0) return; const k = ease(v), aa = alpha * askAlpha;
+    const v = clamp(asks - i); if (v <= 0) return; const k = clamp(v * 2.5), aa = alpha * askAlpha;
     if (lines > 0) { c.strokeStyle = rgba(C.amber, 0.55 * k * aa * lines); c.lineWidth = Math.max(1, 0.18 * U * S);
       q.who.forEach((p) => { c.beginPath(); c.moveTo(q.nx, q.ny); c.lineTo(p.x, p.y); c.stroke(); c.fillStyle = rgba(C.ink, 0.9 * k * aa * lines); c.beginPath(); c.arc(p.x, p.y, Math.max(1.5, 0.45 * U * S), 0, 6.283); c.fill(); }); }
     if (Math.hypot(q.nx - q.x, q.ny - q.y) > L.nodeR * 0.9) { c.strokeStyle = rgba(C.amber, 0.6 * k * aa); c.lineWidth = Math.max(1, 0.15 * U * S); c.beginPath(); c.moveTo(q.x, q.y); c.lineTo(q.nx, q.ny); c.stroke(); c.fillStyle = rgba(C.amber, 0.85 * k * aa); c.beginPath(); c.arc(q.x, q.y, Math.max(1.2, 0.3 * U * S), 0, 6.283); c.fill(); }
-    const breathe = 1 + 0.04 * Math.sin(t * 2 + i), r = L.nodeR * (v < 1 ? 0.5 + 0.5 * k + 0.15 * Math.sin(v * Math.PI) : breathe);
+    const breathe = 1 + 0.04 * Math.sin(t * 2 + i), r = L.nodeR * (v < 1 ? 0.45 + 0.55 * ease(v) + 0.18 * Math.sin(v * Math.PI) : breathe);
     const gr = c.createRadialGradient(q.nx, q.ny, r * 0.6, q.nx, q.ny, r * 2.2); gr.addColorStop(0, rgba(C.amber, 0.35 * k * aa)); gr.addColorStop(1, rgba(C.amber, 0));
     c.fillStyle = gr; c.beginPath(); c.arc(q.nx, q.ny, r * 2.2, 0, 6.283); c.fill();
     c.fillStyle = rgba(C.amber, k * aa); c.beginPath(); c.arc(q.nx, q.ny, r, 0, 6.283); c.fill();

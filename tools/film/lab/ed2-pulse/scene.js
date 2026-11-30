@@ -13,8 +13,8 @@ const S = component({
   const part = days.find((d) => r && String(d.date).slice(0, 10) === r.iso), full = days.filter((d) => d !== part), fullSum = full.reduce((a, d) => a + val(d), 0);
   const n = days.length || 1, T0 = 0.5, T1 = 3.8, beatT = (i) => T0 + (T1 - T0) * (i + 0.5) / n; // when the head crosses each beat
   const boost = days.reduce((a, d, i) => a + Math.exp(-(((t - beatT(i)) / 0.22) ** 2)) * val(d) / max, 0);
-  drawMap(c, F, L, t, { alpha: 0.3, labels: 0, boost: Math.min(1, boost) });
-  const yh = head(c, F, [fmt(total), 'commits', 'since', ...day(days[0]?.date, { month: true }).split(' ')], null, t);
+  drawMap(c, F, L, t, { alpha: 0.22, labels: 0, boost: Math.min(1, boost) });
+  const yh = head(c, F, [fmt(total), 'commits', 'since', day(days[0]?.date, { month: true })], null, t);
   const sub = part ? `${fmt(fullSum)} in ${fmt(full.length)} full ${full.length === 1 ? 'day' : 'days'}, ${fmt(val(part))} so far today` : `${fmt(fullSum)} in ${fmt(full.length)} full ${full.length === 1 ? 'day' : 'days'}`;
   const ys = para(c, sub, F.x0, yh + 5.2 * U, { size: FLOOR, U, max: F.w, color: C.dim, weight: 500, alpha: ease(win(t, 0.3, 0.9)) });
   // geometry: the baseline low in the band, day numbers under it, the tallest beat reaching just under the line above
@@ -23,7 +23,7 @@ const S = component({
   // the heartbeat path as a list of points; segments of the part day are dashed
   const pts = []; pts.push([x0, base, -1]);
   days.forEach((d, i) => { const x = X(i), bw = step * 0.34, h = hh(d);
-    pts.push([x - bw, base, i], [x - bw * 0.55, base + h * 0.06, i], [x - bw * 0.2, base - h, i], [x + bw * 0.15, base + h * 0.14, i], [x + bw * 0.5, base, i], [x + bw, base, i]); });
+    pts.push([x - bw, base, i], [x - bw * 0.55, base + Math.min(h * 0.06, 0.6 * U), i], [x - bw * 0.2, base - h, i], [x + bw * 0.15, base + Math.min(h * 0.14, 1.3 * U), i], [x + bw * 0.5, base, i], [x + bw, base, i]); });
   pts.push([x0 + w, base, -1]);
   const head_ = x0 + w * ease(win(t, T0 - 0.2, T1 + 0.25)) ; // the drawing head
   c.save(); c.lineJoin = 'round'; c.lineCap = 'round';

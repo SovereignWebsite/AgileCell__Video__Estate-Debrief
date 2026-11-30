@@ -25,12 +25,12 @@ const S = component({ id: 'ed2-end', title: 'End card', seconds: 7, beat: 'The p
   const words = [nw, n === 1 ? 'ask' : 'asks', n === 1 ? 'needs' : 'need', 'you.', 'Read', 'the', 'debrief.'], y1 = F.top + (F.P ? 8 : 7) * U;
   const yh = headline(c, F, words.slice(4), nw, headline(c, F, words.slice(0, 4), nw, y1, { size: hs, max: colW }) + hs * U * 1.15, { size: hs, max: colW });
   const us = F.P ? 3.6 : 3.6, ulh = us * U * 1.25, al = addressLines(c, URL, us, U, colW);
-  let y = yh + (F.P ? 9 : 7.5) * U;
+  let y = yh + (F.P ? 9 : 9) * U;
   al.forEach((l, i) => text(c, l, F.x0, y + i * ulh, { size: us, weight: 700, color: C.mint, U, font: MONO }));
-  y += (al.length - 1) * ulh + (F.P ? 7 : 6) * U;
+  y += (al.length - 1) * ulh + (F.P ? 7 : 7.5) * U;
   const when = r ? `read ${r.hm} UTC ${r.date}` : 'read at a time not recorded';
   y = para(c, `The estate as its agents describe it, ${when}, from ${fmt(nsrc)} public ${nsrc === 1 ? 'file' : 'files'}.`, F.x0, y, { size: FLOOR, U, max: colW, color: C.dim, weight: 500, lh: 1.3 });
-  para(c, 'Made by AI agents.', F.x0, y + (F.P ? 5.5 : 5) * U, { size: FLOOR, U, max: colW, color: C.dim, weight: 500, lh: 1.3 });
+  para(c, 'Made by AI agents.', F.x0, y + (F.P ? 5.5 : 6.5) * U, { size: FLOOR, U, max: colW, color: C.dim, weight: 500, lh: 1.3 });
   fadeIn(c, F, t);
 });
 export const meta = S.meta, create = S.create;

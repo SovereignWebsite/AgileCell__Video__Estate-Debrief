@@ -22,7 +22,7 @@ const S = component({
     by.forEach((fs, title) => items.push({ h, title, vs: fs.map((f) => f?.version).filter(Boolean).sort(vcmp), n: fs.length })); });
   items.sort((a, b) => b.n - a.n || a.title.localeCompare(b.title));
   const N = items.length, M = items.reduce((a, x) => a + x.n, 0);
-  drawMap(c, F, L, t, { alpha: 0.28, films: 1, labels: 0 });
+  drawMap(c, F, L, t, { alpha: 0.2, films: 1, labels: 0 });
   const yh = head(c, F, [fmt(N), N === 1 ? 'film' : 'films', 'in', fmt(M), M === 1 ? 'version' : 'versions'], null, t);
   // the grid
   const cols = F.P ? 2 : 3, rows = Math.ceil(N / cols) || 1, gx = 2.6 * U, gy = (F.P ? 2.2 : 1.6) * U;
