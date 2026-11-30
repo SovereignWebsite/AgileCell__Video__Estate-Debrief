@@ -16,3 +16,4 @@ The cell's story: decisions, reviews and versions, with dates and who decided. A
 - 01:48 UTC. v0.5 built and pushed: the story editor's round 3 on the ask cards, through the analyst's data (a972f69) and the build.
 - 01:53 UTC. v0.6 built and pushed from the panel's round 4 and data b4b1639.
 - 01:58 UTC. cl-1.audience-panel's last read: v0.6 is as decidable as its sources allow (7 of 10 asks decidable from the card).
+- 01:59 UTC. v0.7 built and pushed from the panel's last read (data dd53b4b).
