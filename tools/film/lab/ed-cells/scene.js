@@ -52,7 +52,7 @@ const S = component({
     const f = latest(x.films);
     if (bW) {
       if (f) {
-        const bw = measure(c, f.version, fs, U, 700) + 1.6 * U, bh = Math.min(ch - 0.4 * U, fs * U * 1.15);
+        const bw = bW, bh = Math.min(ch - 0.4 * U, fs * U * 1.15);
         c.save(); c.globalAlpha = ki; rrect(c, right - bw, mid - bh / 2, bw, bh, 0.8 * U, null, C.mint, Math.max(1, 0.2 * U)); c.restore();
         text(c, f.version, right - bw / 2, base, { size: fs, weight: 700, color: C.mint, U, align: 'center', alpha: ki });
       }

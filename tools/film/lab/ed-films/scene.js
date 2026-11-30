@@ -27,8 +27,11 @@ const S = component({
   const sW = Math.max(...films.map((f) => measure(c, f.status, fs, U, 500))), vW = Math.max(...films.map((f) => measure(c, vers(f.versions), fs, U, 500)));
   const anyCell = films.some((f) => f.cell), g = 3 * U;
   // landscape: title | cell | badge | status | versions; portrait: title and badge, then status, versions (and cell) under it
-  const titleW = F.P ? F.w - bW - g : (F.w - bW - sW - vW - 3 * g) * (anyCell ? 0.6 : 1) - g;
-  const cellX = F.x0 + titleW + g, cellW = F.P ? F.w : F.w - bW - sW - vW - 4 * g - titleW;
+  // landscape packs the columns from the left: the title column is as wide as the longest title (wrapping only past the room)
+  const fixed = bW + sW + vW + 3 * g, longT = Math.max(...films.map((f) => measure(c, f.title, fs, U, 700))), longC = anyCell ? Math.max(...films.map((f) => measure(c, f.cell, fs, U, 500))) : 0;
+  const titleW = F.P ? F.w - bW - g : Math.min(longT, (F.w - fixed - (anyCell ? g : 0)) * (anyCell ? 0.6 : 1));
+  const cellX = F.x0 + titleW + g, cellW = F.P ? F.w : anyCell ? Math.min(longC, F.w - fixed - g - titleW) : 0;
+  const bxL = F.x0 + titleW + (anyCell ? g + cellW : 0) + g, sxL = bxL + bW + g, vxL = sxL + sW + g + vW; // landscape columns
   const layout = (f) => { const tl = wrap(c, f.title, fs, U, titleW, { weight: 700, lines: 2 }), cl = !F.P && f.cell ? wrap(c, f.cell, fs, U, cellW, { weight: 500, lines: 2 }) : [];
     return { tl, cl, nl: F.P ? tl.length + 1 : Math.max(tl.length, cl.length) }; };
   const L = films.map(layout), top = yh + 4 * U, minPad = 1.4 * U;
@@ -38,9 +41,9 @@ const S = component({
   let y = top;
   films.slice(0, k).forEach((f, i) => {
     const ki = ease(win(t, 0.3 + i * 0.16, 0.9 + i * 0.16)), { tl, cl, nl } = L[i], h = nl * lh + pad, b0 = y + pad / 2 + 0.8 * lh;
-    if (i) { c.save(); c.globalAlpha = ki; c.strokeStyle = C.line; c.lineWidth = Math.max(1, 0.2 * U); c.beginPath(); c.moveTo(F.x0, y); c.lineTo(F.x1, y); c.stroke(); c.restore(); }
+    if (i) { c.save(); c.globalAlpha = ki; c.strokeStyle = C.line; c.lineWidth = Math.max(1, 0.2 * U); c.beginPath(); c.moveTo(F.x0, y); c.lineTo(F.P ? F.x1 : vxL, y); c.stroke(); c.restore(); }
     tl.forEach((l, j) => text(c, l, F.x0, b0 + j * lh, { size: fs, weight: 700, U, alpha: ki, max: titleW }));
-    const bx = F.P ? F.x1 - bW : F.x1 - vW - sW - 2 * g - bW, bh = fs * U * 1.15;
+    const bx = F.P ? F.x1 - bW : bxL, bh = fs * U * 1.15;
     c.save(); c.globalAlpha = ki; rrect(c, bx, b0 - fs * U * 0.36 - bh / 2, bW, bh, 0.8 * U, null, C.mint, Math.max(1, 0.2 * U)); c.restore();
     text(c, f.version, bx + bW / 2, b0, { size: fs, weight: 700, color: C.mint, U, align: 'center', alpha: ki });
     const sc = /published|approved/.test(f.status) ? C.mint : C.dim;
@@ -50,8 +53,8 @@ const S = component({
       bits.forEach(([s, col], j) => { const w = text(c, (j ? ' · ' : '') + s, x, yl, { size: fs, weight: 500, color: j ? C.dim : col, U, alpha: ki, max: F.x1 - x }); x += w; });
     } else {
       cl.forEach((l, j) => text(c, l, cellX, b0 + j * lh, { size: fs, weight: 500, color: C.dim, U, alpha: ki, max: cellW }));
-      text(c, f.status, F.x1 - vW - g - sW, b0, { size: fs, weight: 500, color: sc, U, alpha: ki });
-      text(c, vers(f.versions), F.x1, b0, { size: fs, weight: 500, color: C.dim, U, align: 'right', alpha: ki });
+      text(c, f.status, sxL, b0, { size: fs, weight: 500, color: sc, U, alpha: ki });
+      text(c, vers(f.versions), vxL, b0, { size: fs, weight: 500, color: C.dim, U, align: 'right', alpha: ki });
     }
     y += h;
   });
