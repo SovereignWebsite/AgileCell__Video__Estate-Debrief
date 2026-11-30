@@ -92,6 +92,15 @@ export function component(meta, draw) {
     meta,
     async create({ canvas }) {
       const D = await load(), c = canvas.getContext('2d');
+      // guard (v0.14): a shrinking object can ask for a negative or non-finite gradient radius, which throws and stops the
+      // player (the portrait render of v0.13 stopped at 37.8 s); clamp the radii and coordinates instead
+      { const fin = (v, d = 0) => (Number.isFinite(v) ? v : d), rg = c.createRadialGradient.bind(c), lg = c.createLinearGradient.bind(c);
+        c.createRadialGradient = (x0, y0, r0, x1, y1, r1) => rg(fin(x0), fin(y0), Math.max(0, fin(r0)), fin(x1), fin(y1), Math.max(0.001, fin(r1, 0.001)));
+        c.createLinearGradient = (x0, y0, x1, y1) => lg(fin(x0), fin(y0), fin(x1), fin(y1));
+        const arc = c.arc.bind(c), ell = c.ellipse.bind(c), rr = c.roundRect.bind(c);
+        c.arc = (x, y, r, a0, a1, ccw) => arc(fin(x), fin(y), Math.max(0, fin(r)), fin(a0), fin(a1), ccw);
+        c.ellipse = (x, y, rx, ry, rot, a0, a1, ccw) => ell(fin(x), fin(y), Math.max(0, fin(rx)), Math.max(0, fin(ry)), fin(rot), fin(a0), fin(a1), ccw);
+        c.roundRect = (x, y, w, h, r) => rr(fin(x), fin(y), fin(w), fin(h), Array.isArray(r) ? r.map((v) => Math.max(0, fin(v))) : Math.max(0, fin(r))); }
       return { render(t, W, H) { if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; } draw(c, frame(c, W, H), t, D); }, dispose() {} };
     },
   };
