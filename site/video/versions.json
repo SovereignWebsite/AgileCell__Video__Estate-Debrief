@@ -1,5 +1,10 @@
 [
  {
+  "version": "v0.12",
+  "date": "2026-11-30 14:42",
+  "note": "the panel's compare of v0.11: why you back on the top three cards, consequences held, descriptions whole; commit counts corrected (full-history clones); data 61d0822 read 14:38"
+ },
+ {
   "version": "v0.11",
   "date": "2026-11-30 14:29",
   "note": "visual round 2: real forks to outcome cards, objects as heroes, no overlapping asks, labelled map, 2:22; voice matched to the 14:19 data; data 705964d"

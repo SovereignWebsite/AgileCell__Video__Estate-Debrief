@@ -2,6 +2,7 @@
 
 What the cell is doing right now, newest first. One line per change, with the UTC time.
 
+- 14:43 Film v0.12 live on /video/: 'why you' back on the top three cards, consequences held to the end, descriptions whole; corrected commit counts (5,268 since 23 Nov) with the basis stated on the debrief; voice matched. 2:22. MP4 renders of both cuts started.
 - 14:39 The analyst found its commit counts undercounted (shallow clones) and corrected them (61d0822, read 14:38: 5,268 since 23 Nov; the debrief states the change). The v0.11 MP4 renders were stopped (old figures). v0.12 under way: 'why you' back on the top three cards, consequences held, ask 2's description whole (panel's v0.11 compare); cover and pulse lines being re-voiced.
 - 14:29 Film v0.11 live on /video/: visual round 2 (real forks to outcome cards, objects as heroes, asks never overlap, labelled map, clocks on the estate map, 2:22), voice matched to the 14:19 data. Frames: film/frames/v0.11-*.jpg. Next: seats' check; MP4 renders (both cuts); draft release for cl-1.distribution; never-list check on rendered frames.
 - 14:16 Film v0.10 live on /video/: the visual version (living map; asks as the thing itself with branching options; top three in full, seven as a fast run), 2:45, AI voice (Mistral, via cl-1.productions.sovereign-creation). Frames: film/frames/v0.10-*.jpg. Next: seats' check of the frames; a person's listen (three clips flagged); MP4 render both cuts; draft release for cl-1.distribution.
