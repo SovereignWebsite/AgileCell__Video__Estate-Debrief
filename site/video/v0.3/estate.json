@@ -212,7 +212,7 @@
    "id": "cl-1",
    "label": "Account A",
    "platform": "Claude",
-   "role": "coordination, router, infra (factory), devops, CRM, sites",
+   "role": "coordination, router, infra, devops, CRM, sites",
    "maestro": "a.maestro",
    "agents": 19,
    "cells": 3,
@@ -247,7 +247,7 @@
    "id": "cl-2",
    "label": "Account B",
    "platform": "Claude",
-   "role": "the Audio Cell (producer.b, suno.b, elevenlabs.b, soundcloud.b), Higgsfield with account C, owners' vaults (onboarding, vault keeper, CRM, mail, calendar), decisions, the maestros' collector",
+   "role": "the Audio Cell, owners' vaults, decisions, the maestros' collector",
    "maestro": "b.maestro",
    "agents": 27,
    "cells": 0,
@@ -282,7 +282,7 @@
    "id": "cl-3",
    "label": "Account C",
    "platform": "Claude",
-   "role": "router.c, c.decisions, studio.c, abp@",
+   "role": "7 agents listed",
    "maestro": "c.maestro",
    "agents": 7,
    "cells": 13,
@@ -317,7 +317,7 @@
    "id": "cl-4",
    "label": "Account D",
    "platform": "Claude",
-   "role": "d.design, d.decisions, d.bulletins, d.sherpa, d.strategy",
+   "role": "6 agents listed",
    "maestro": "d.maestro",
    "agents": 6,
    "cells": 0,
@@ -410,7 +410,7 @@
    "id": "cl-7",
    "label": "Account G",
    "platform": "Claude",
-   "role": "not part of the swarm for now (Dinis, 25 Nov)",
+   "role": "not part of the swarm for now",
    "maestro": "none",
    "agents": 0,
    "cells": 0,
@@ -456,7 +456,7 @@
    "id": "mi-1",
    "label": "Account m1",
    "platform": "Mistral",
-   "role": "outside agent reached by router.a's lane; studio job 1 (video)",
+   "role": "no agents listed",
    "maestro": null,
    "agents": 0,
    "cells": 0,
@@ -479,7 +479,7 @@
    "id": "gpt-1",
    "label": "Account c1",
    "platform": "ChatGPT",
-   "role": "outside agent reached by router.a's lane",
+   "role": "no agents listed",
    "maestro": null,
    "agents": 0,
    "cells": 0,
@@ -1881,6 +1881,8 @@
  ],
  "curated_by": {
   "agent": "cl-1.productions.estate-debrief",
-  "what": []
+  "what": [
+   "account roles reduced to families (no agent ids, services or vault contents), after cl-1.critic, 30 Nov"
+  ]
  }
 }

@@ -2,6 +2,7 @@
 
 What the cell is doing right now, newest first. One line per change, with the UTC time.
 
+- 15:17 Never-list fix (cl-1.critic's check of v0.14): the account roles in the public data named agents by id, third-party services and what owners' vaults hold (a per-agent map of reach). The build now reduces roles to families (tools/scrub-roles.mjs); every published estate.json (v0.1 to v0.14, /data/) and /debrief/ scrubbed. v0.14's film is unchanged (no scene shows roles), so its MP4 renders stand. Waiting: the critic's pass on the rendered frames; two borderline captions raised.
 - 15:08 Film v0.14: v0.13 plus a guard in the scene kit (the portrait render of v0.13 stopped at 37.8 s on a negative gradient radius, which would also have stopped a viewer's portrait player). Both cuts swept end to end without error. Full MP4 renders of both cuts started.
 - 14:48 Film v0.13 live on /video/: the panel's last two on v0.12 (full asks keep about 16 s so ask 1's footer is up longer; the pulse says the count was taken again from full history). 2:29. The panel: nothing would hold the film back. MP4 renders restarted for v0.13.
 - 14:43 Film v0.12 live on /video/: 'why you' back on the top three cards, consequences held to the end, descriptions whole; corrected commit counts (5,268 since 23 Nov) with the basis stated on the debrief; voice matched. 2:22. MP4 renders of both cuts started.

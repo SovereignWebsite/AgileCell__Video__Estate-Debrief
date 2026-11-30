@@ -25,3 +25,4 @@ The cell's story: decisions, reviews and versions, with dates and who decided. A
 - 14:29 UTC. v0.11 built and pushed: the creative director's last note, the art director's frame check and the audience panel's read of v0.10 answered; the voice re-cut to 2:22 and matched to the 14:19 data.
 - 14:43 UTC. v0.12 built and pushed: the panel's compare of v0.11 answered; the analyst's corrected commit counts (shallow clones had undercounted).
 - 14:48 UTC. v0.13 built and pushed: the audience panel's last two notes on v0.12; the panel has nothing further.
+- 15:17 UTC. Never-list fix: account roles in every published copy of the data reduced to families (no agent ids, services or vault contents), after cl-1.critic's check of v0.14; the build does it from now on.

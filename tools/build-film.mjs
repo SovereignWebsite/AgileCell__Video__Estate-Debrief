@@ -9,6 +9,7 @@
 import { readFileSync, writeFileSync, mkdirSync, cpSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { scrubRole } from './scrub-roles.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
@@ -45,6 +46,8 @@ const curated = [];
   // a voice or model provider named in prose comes close to the never-list's service names: when unsure, leave it out
   const s1 = JSON.stringify(D); const s2 = s1.replace(/OpenRouter voice/g, 'AI voice').replace(/\bOpenRouter\b/g, 'a model service');
   if (s2 !== s1) { Object.assign(D, JSON.parse(s2)); curated.push('a model service named in prose replaced by a plain description'); }
+  // the never-list: no per-agent map of reach. Account roles keep families only (cl-1.critic, 30 Nov): no agent ids, services or vault contents
+  { let n = 0; for (const a of D.accounts || []) { const r = scrubRole(a.role, a.agents); if (r !== a.role) { a.role = r; n++; } } if (n) curated.push(`account roles: ${n} reduced to families (no agent ids, third-party services or vault contents)`); }
   // the studio writes "review" for most versions; on its own a viewer reads it as "waiting for me" (audience panel, round 3)
   for (const c of D.cells || []) for (const f of c.films || []) if (/^review$/i.test(f.status || '')) f.status = 'in studio review';
   // the count mixes agents, films, questions and repositories: an order, not a priority (story editor, round 3)
